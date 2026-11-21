@@ -11,3 +11,7 @@
 - Phân quyền rõ:
   - **UI/UX Agent (Antigravity):** Chỉ làm việc trong `Assets/Scripts/UI/` và `Assets/UI/` (ưu tiên UI Toolkit: `UXML`/`USS`). Tuyệt đối không sửa code trong `Gameplay` / `Core`.
   - **Gameplay Agent (Codex):** Làm việc trong `Assets/Scripts/Gameplay/` và `Assets/Scripts/Core/`.
+
+## Quy trình hiện hành
+
+Xem [Docs/Handoffs/](Handoffs/README.md) và [ownership](OWNERSHIP.md). Các mục bên trên ghi lại phân quyền ban đầu.
