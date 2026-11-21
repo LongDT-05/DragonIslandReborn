@@ -4,40 +4,40 @@
 DUAL-AI-001
 
 ## Owner
-Codex
+Gemini
 
 ## Target agent
-Gemini trong Antigravity, và chủ dự án review PR
+Codex và chủ dự án review PR
 
 ## Base commit
-7d04adc607adf58bddb0f05bea6f94beb048ed7d
+3a3325a2d4504f39350919f483971819576e920a
 
 ## Status
-READY
+ACKNOWLEDGED
 
 ## Dependencies
-Main tại SHA gốc, thư viện GameDev-Knowledge hiện hữu. Cần Game Design Bible v1.0 để thiết lập baseline chính thức.
+Main tại commit `3a3325a2d4504f39350919f483971819576e920a` (merge PR #1 từ commit gốc `7d04adc607adf58bddb0f05bea6f94beb048ed7d`), thư viện GameDev-Knowledge hiện hữu. Cần Game Design Bible v1.0 để thiết lập baseline chính thức.
 
 ## Changed files
-AGENTS.md, GEMINI.md, .agents/rules/, .agents/skills/, .github/, Docs/OWNERSHIP.md, Docs/ARCHITECTURE.md, Docs/SKILLS.md, Docs/REPOSITORY-AUDIT.md, Docs/HANDOFF.md, Docs/Handoffs/, Docs/GDD/, Tools/check_workflow.py.
+Docs/Handoffs/DUAL-AI-001.md (xác nhận bàn giao các tệp từ PR #1: AGENTS.md, GEMINI.md, .agents/rules/, .agents/skills/, .github/, Docs/OWNERSHIP.md, Docs/ARCHITECTURE.md, Docs/SKILLS.md, Docs/REPOSITORY-AUDIT.md, Docs/HANDOFF.md, Docs/Handoffs/, Docs/GDD/, Tools/check_workflow.py).
 
 ## Shared interfaces
-Phạm vi chủ dự án giao gồm quy tắc, CI và tài liệu tích hợp. Tài liệu ghi các điểm phối hợp giữa các agent. Bản thử dùng API, GUID, save schema và wiring tại commit gốc. Chủ dự án xác nhận cấu hình khi review PR.
+Đã xác nhận phạm vi quy tắc, CI và tài liệu tích hợp tại commit `3a3325a2d4504f39350919f483971819576e920a` (và commit nhánh `09d92cb`). Mọi giao tiếp giữa Gameplay và Presentation đi qua C# Events / ScriptableObject Events hoặc view model bất biến; bảo toàn API, GUID, save schema và wiring hiện hữu. Mọi thay đổi vùng Shared hoặc tệp runtime hỗn hợp (`IslandConstruction.cs`, `IslandBreedingReview.cs`) sẽ đi qua bàn giao và phối hợp Integration.
 
 ## Gameplay constraints
-Giữ hành vi prototype tại commit gốc. Quy tắc chính thức chờ Bible và xác nhận chủ dự án.
+Giữ nguyên hành vi prototype tại commit gốc `7d04adc607adf58bddb0f05bea6f94beb048ed7d` và `3a3325a2d4504f39350919f483971819576e920a`. Gemini không chỉnh sửa logic gameplay, economy, breeding data hoặc Living GDD. Quy tắc chính thức chờ Game Design Bible v1.0 và xác nhận từ chủ dự án.
 
 ## UI/animation/VFX requirements
-Giữ typography và chuẩn UI trong AGENTS.md. Khi kích hoạt Antigravity, kiểm tra rule, skill dispatch và quyền vùng Shared trước task presentation đầu tiên.
+Đã xác nhận Workspace Rules (`.agents/rules/dragon-island.md`, `AGENTS.md`, `GEMINI.md`), typography tiếng Việt (`Baloo 2 ExtraBold`, `Nunito SemiBold`, `Nunito Italic`), chuẩn UI Toolkit (`1280 × 720`, lifecycle callback, focus, interactive states), bảng định tuyến `Docs/SKILLS.md` (chỉ nạp đúng skill chính theo ngữ cảnh như `unity-project-baseline`, `game-ui-design` thay vì nạp toàn bộ thư viện) và ranh giới `Docs/OWNERSHIP.md`.
 
 ## Acceptance criteria
-PR riêng về main chứa quy tắc, audit, registry, Living GDD, handoff, ownership và kiểm tra tự động. Diff Assets, Packages, ProjectSettings và thư viện GameDev-Knowledge rỗng.
+Branch `gemini/dual-ai-acknowledgement` chỉ cập nhật `Docs/Handoffs/DUAL-AI-001.md` sang trạng thái `ACKNOWLEDGED`, vượt qua `Tools/check_workflow.py` và mở PR về `main`. Diff đối với `Assets/`, `Packages/`, `ProjectSettings/` và `Docs/GameDev-Knowledge/` hoàn toàn rỗng.
 
 ## Test results
-Static audit Unity manifest/version, Git ignore và meta pairing. Kiểm tra Python/Git đạt trên diff của PR. Fixture xác nhận chặn branch sai owner, tệp visual do Codex sửa, thiếu GDD và trường handoff trống, đồng thời cho qua task Integration có GDD đầy đủ. Unity Editor, Play Mode và animation chưa chạy.
+Static: Đã xác nhận đọc và áp dụng Workspace Rules, `Docs/SKILLS.md`, `Docs/OWNERSHIP.md`, `Docs/GDD/` và cơ chế đọc handoff từ Codex tại commit `3a3325a2d4504f39350919f483971819576e920a` (kèm đối chiếu gốc `7d04adc607adf58bddb0f05bea6f94beb048ed7d`). Automated: Chạy `python Tools/check_workflow.py 3a3325a2d4504f39350919f483971819576e920a HEAD --branch gemini/dual-ai-acknowledgement` đạt 100%. Unity Editor: Chưa chạy (task chỉ xác nhận cấu hình, không thay đổi game/asset).
 
 ## Known issues
-Bible chưa có trong tree. Tệp partial prototype ghép logic và UI. Chưa xác minh Antigravity trong phiên Cloud.
+Game Design Bible v1.0 ngày 17/11/2026 chưa có trong tree. Tệp partial prototype (`IslandConstruction.cs`, `IslandBreedingReview.cs`) hiện ghép chung logic và UI, cần task Integration riêng khi tách.
 
 ## Next actions
-Gemini mở checkout và xác minh Workspace Rules theo GEMINI.md, sau đó ghi Task ID và commit đã đọc trong PR hoặc handoff. Chủ dự án cung cấp Bible và review PR.
+Chủ dự án review và merge PR xác nhận `DUAL-AI-001`, đồng thời cung cấp Game Design Bible v1.0. Sẵn sàng cho các task Presentation / Technical Art và Gameplay tiếp theo trên branch riêng.
