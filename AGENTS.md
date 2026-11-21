@@ -2,7 +2,7 @@
 
 ## Trước khi sửa
 
-1. Xác định Task ID, agent, commit gốc và phạm vi từ `main`. Mở [ownership](Docs/OWNERSHIP.md), [handoffs](Docs/Handoffs/README.md), mục GDD và bằng chứng phê duyệt liên quan. Đọc [BAT-DAU.md](BAT-DAU.md) và [ghi chú phát triển](GHI-CHU-PHAT-TRIEN-GAME.md) theo phạm vi.
+1. Xác định Task ID, agent, commit gốc và phạm vi từ `main`. Mở [ownership](Docs/OWNERSHIP.md), [handoffs](Docs/Handoffs/README.md), [Living GDD](Docs/GDD/README.md), [Game Design Bible v1.0](Docs/GDD/GAME-DESIGN-BIBLE-v1.0.md) và bằng chứng phê duyệt liên quan. Đọc [BAT-DAU.md](BAT-DAU.md) và [ghi chú phát triển](GHI-CHU-PHAT-TRIEN-GAME.md) theo phạm vi.
 2. Dùng [skill registry](Docs/SKILLS.md) để chọn một skill chính và đọc SKILL.md cùng các mục tham chiếu cần thiết. Kiểm tra hướng dẫn lồng trong thư mục.
 3. Đối chiếu handoff đang mở và PR cùng phạm vi. Với vùng Shared, thống nhất tệp, serialization/API và tiêu chí nghiệm thu trước khi sửa. Chủ dự án phải đồng ý trước khi thay đổi gameplay hoặc thiết kế hình ảnh đã duyệt. Ghi liên kết quyết định trong handoff/PR.
 
@@ -23,4 +23,4 @@
 ## Giao việc
 
 - Dùng branch riêng `codex/`, `gemini/` hoặc `integration/` từ `main`. Với branch do Codex Cloud cấp, ghi owner trong PR và handoff. GitHub là nguồn chính thức. Tránh direct push vào `main`, force push, ghi đè thay đổi song song và tự merge.
-- Cập nhật handoff cho từng task. Với gameplay, cập nhật GDD liên quan, trạng thái triển khai, changelog và bằng chứng kiểm thử trong cùng commit. Ghi kết quả static, automated và Unity Editor riêng. Mở PR về `main` khi có quyền, hoặc chuẩn bị commit để dùng Create PR của Codex Web.
+- Cập nhật handoff cho từng task. Với gameplay, đối chiếu Game Design Bible trước khi sửa. Cập nhật Living GDD, trạng thái triển khai, changelog, bằng chứng kiểm thử và handoff trong cùng PR. Addendum cần đối chiếu quyết định của chủ dự án. Roadmap dùng để định hướng triển khai. Ghi kết quả static, automated và Unity Editor riêng. Mở PR về `main` khi có quyền, hoặc chuẩn bị commit để dùng Create PR của Codex Web.
