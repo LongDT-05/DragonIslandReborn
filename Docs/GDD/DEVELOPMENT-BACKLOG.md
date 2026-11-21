@@ -16,7 +16,7 @@
 | P2 · FIRE-QA-001 | Shared | Vòng đảo→nuôi→đội→trận→kết quả→đảo→lưu/tải, QA hồi quy và đo với 6–9 rồng, đóng gói ZIP và hướng dẫn tiếng Việt | Log Editor, smoke test Player, log hiệu năng, hướng dẫn thử/khôi phục và xác nhận chủ dự án |
 | P3 · EXPANSION-001 | Shared | Mốc mở rộng dữ liệu loài, đảo mới, chế độ online và hoạt động cộng đồng | Đợi nghiệm thu vòng Lửa và phê duyệt thiết kế từng mốc |
 
-GDB-002 đã có runner và kịch bản. Chờ Unity local theo [handoff](../Handoffs/GDB-002.md). DRAGON-001 đang ở bước thiết kế, chờ gate GDB-002 trước khi triển khai.
+GDB-002 đạt gate theo [bằng chứng Gemini](../Handoffs/GDB-001.md#test-results). DRAGON-001 đã có lát dữ liệu, lưu và quản lý rồng cho Đảo 1. Lát hợp đồng tích hợp, lồng ấp và điều kiện đói tiếp tục theo [handoff](../Handoffs/DRAGON-001.md).
 
 ## Quyết định còn mở
 

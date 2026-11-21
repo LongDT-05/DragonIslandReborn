@@ -15,4 +15,14 @@
 
 - **Tĩnh** — Base `2e72e703858fd970336f5a485d73aa70c1409343`. Đối chiếu runtime xây, lai, ấp và Load/Store trên main; bổ sung runner dưới `Assets/Tests/` và [runbook](GDB-002-BASELINE.md). Fixture trong runner là tổng hợp, không phải dữ liệu từng ghi bởi Play Mode.
 - **Tự động ngoài Unity** — `git diff --check`, xác minh đường dẫn/GUID và `python3 Tools/check_workflow.py origin/main HEAD --branch codex/gdb-002-baseline`. GitHub Actions chỉ kiểm tra ownership và hồ sơ task.
-- **Unity 6000.3.28f1** — Chưa chạy compile, bốn nhóm runner hoặc bốn smoke case. Chưa có log và save trước/sau. [Antigravity handoff](../Handoffs/GDB-002.md) ghi cách chạy và tiêu chí trả bằng chứng. Gate DRAGON-001 vẫn chờ.
+- **Unity 6000.3.28f1** — Chưa chạy compile, bốn nhóm runner hoặc bốn smoke case. Chưa có log và save trước/sau. [Antigravity handoff](../Handoffs/GDB-002.md) ghi cách chạy và tiêu chí trả bằng chứng. Tại thời điểm PR #4, gate DRAGON-001 đang chờ. Xem kết quả Gemini bên dưới.
+
+## GDB-002 · Kết quả Gemini
+
+Gemini chạy Unity 6000.3.28f1 trên Windows với SHA `7605952`. Batch đạt 4/4, exit 0. Bốn ca Play Mode đều đạt và đã đối chiếu JSON PlayerPrefs trước/sau restart. Ví, ô xây và mốc sản lượng được giữ, còn túi/lồng demo trở về seed phiên khi tải lại. PR #5 đã hợp nhất báo cáo và fixture trong [handoff của Gemini](../Handoffs/GDB-001.md#test-results). Gate DRAGON-001 lát 1 đã đạt.
+
+## DRAGON-001 · Hồ sơ rồng
+
+- **Tĩnh** — Base `04973c4d99657df2391985b839eb8297095e5bb1`. Đối chiếu GDB §3.1, §4, §5.1/5.3 và §7.2. Compile mã runtime và các ca chung cho `netstandard2.1`, dùng API tham chiếu Unity 2021.3.33 cho adapter, 0 lỗi và 0 cảnh báo.
+- **Tự động ngoài Unity** — Chạy chung [DragonRosterChecks](../../Assets/Tests/DragonRosterChecks.cs) qua .NET SDK 8.0.100 trên Linux. MIGRATION, CAPACITY, IDENTITY và RECOVERY đều PASS. Suite kiểm tra fixture thật của Gemini, 6→9, Adult trong túi, từ chối Baby làm Champion, giữ ID qua restart, từ chối stale, thử lỗi thay file và backup khi JSON hỏng, ID trùng hoặc version lạ.
+- **Unity 6000.3.28f1** — Môi trường Codex chưa có Editor. Gemini chạy `Unity -batchmode -projectPath <dự-án> -executeMethod DragonIslandReborn.DragonRosterValidation.RunBatch -logFile <log-mới>` hoặc mở menu **Dragon Island → Baseline → Run dragon roster checks**. Chờ marker `DRAGON-001 PASS 4/4` và exit 0. Chạy lại runner GDB-002 theo [runbook](GDB-002-BASELINE.md). Play Mode/Player của thay đổi mới chưa có bằng chứng.
