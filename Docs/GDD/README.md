@@ -1,17 +1,18 @@
 # Living Game Design Document
 
-Baseline yêu cầu là **Game Design Bible v1.0 ngày 17/11/2026**. Checkout audit chưa có tài liệu này. Chủ dự án cung cấp bản nguồn và xác nhận các quy tắc trước khi đưa chúng vào mục APPROVED.
+## Thứ tự đọc
+
+1. [Game Design Bible v1.0 · 17/11/2026](GAME-DESIGN-BIBLE-v1.0.md) là baseline chính thức theo xác nhận của chủ dự án. Giữ nguyên bản nguồn. Khi có quyết định mới được chủ dự án xác nhận, ghi nguồn quyết định và lịch sử trong Living GDD.
+2. [Addendum · 21/11/2026](GDB-ADDENDUM-2026-11-21.md) cung cấp chỉ mục, đề xuất kỹ thuật và ghi nhận lịch sử cần truy nguồn phê duyệt.
+3. [Roadmap · 17/11/2026](ROADMAP-2026-11-17.md) cung cấp định hướng triển khai. Các phiên bản, file và phản hồi lịch sử chỉ áp dụng cho bản được nêu trong tài liệu.
+4. [Design Traceability Matrix](DESIGN-TRACEABILITY.md) nối quy tắc với mã, tình trạng triển khai và kiểm thử. [Hiện trạng prototype](PROTOTYPE.md) tóm tắt độ tương thích. [Backlog theo ownership](DEVELOPMENT-BACKLOG.md) ghi ưu tiên và quyết định mở.
 
 | Nhãn | Ý nghĩa |
 | --- | --- |
-| APPROVED | Có quyết định của chủ dự án và nguồn truy xuất được |
-| PROVISIONAL | Thiết kế tạm hoặc hành vi prototype cần xác nhận |
-| IN DEVELOPMENT | Phạm vi đang triển khai, kèm task và nguồn thiết kế |
-| PROPOSED | Đề xuất đang chờ quyết định |
-| UNDECIDED | Chưa đủ dữ liệu để xác định thiết kế |
+| APPROVED | Quy tắc hoặc yêu cầu đã xác nhận trong baseline hoặc quyết định có nguồn của chủ dự án |
+| PROVISIONAL | Tạm duyệt hoặc hành vi prototype cần xác nhận |
+| IN DEVELOPMENT | Phạm vi đang phát triển theo nguồn nêu rõ, kể cả công việc được Bible ghi nhận trong bản lịch sử |
+| PROPOSED | Đề xuất đang chờ quyết định hoặc kế hoạch triển khai |
+| UNDECIDED | Thiết kế hoặc thông số chưa chốt |
 
-Mỗi mục tính năng ghi riêng nguồn thiết kế, nhãn, triển khai (kèm file/commit) và kiểm thử (kèm kết quả hoặc chưa chạy). Chỉ chủ dự án quyết định APPROVED. Mỗi task gameplay cập nhật mục tính năng, [changelog](CHANGELOG.md), [bằng chứng kiểm thử](TESTING.md) và handoff cùng commit. Với tệp hỗn hợp, giải thích tác động gameplay trong handoff.
-
-- [Hiện trạng prototype](PROTOTYPE.md)
-- [Changelog](CHANGELOG.md)
-- [Kiểm thử](TESTING.md)
+Mỗi mục ghi riêng nguồn quyết định, nhãn, bằng chứng triển khai và kiểm thử. Với mỗi PR thay đổi gameplay, đối chiếu baseline trước khi sửa và cập nhật mục Living GDD, [changelog](CHANGELOG.md), [testing evidence](TESTING.md) và [handoff](../Handoffs/README.md) trong cùng PR. Khi tệp thuộc Shared, ghi phạm vi, tác động contract và tiêu chí nghiệm thu theo [ownership](../OWNERSHIP.md). Chỉ chủ dự án phê duyệt thay đổi quy tắc và thông số chưa chốt.
