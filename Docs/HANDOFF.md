@@ -1,0 +1,13 @@
+# Bàn giao công việc (Handoff Log) · DragonIslandReborn
+
+> Tài liệu này ghi lại trạng thái bàn giao giữa **Codex (Gameplay & Core)** và **Antigravity / Gemini (UI/UX & UI Toolkit)**.
+> - Trước khi làm việc: Đọc mục mới nhất để nắm trạng thái hiện tại, các file đã thay đổi và hệ thống C# Events / ScriptableObject Events.
+> - Sau khi hoàn thành task: Cập nhật mục mới gồm danh sách file đã tạo/sửa, các Event mới hoặc yêu cầu phối hợp giữa UI và Gameplay.
+
+---
+
+## Trạng thái hiện tại
+- Đã khởi tạo Workspace Rules (`AGENTS.md`) và cấu hình liên kết kiến thức `Docs/GameDev-Knowledge/`.
+- Phân quyền rõ:
+  - **UI/UX Agent (Antigravity):** Chỉ làm việc trong `Assets/Scripts/UI/` và `Assets/UI/` (ưu tiên UI Toolkit: `UXML`/`USS`). Tuyệt đối không sửa code trong `Gameplay` / `Core`.
+  - **Gameplay Agent (Codex):** Làm việc trong `Assets/Scripts/Gameplay/` và `Assets/Scripts/Core/`.

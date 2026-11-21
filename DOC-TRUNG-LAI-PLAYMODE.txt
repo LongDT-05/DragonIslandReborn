@@ -1,0 +1,10 @@
+TRỨNG LAI · BẢN DUYỆT CHUYỂN ĐỘNG LẦN 5
+
+Gói tích lũy dùng với dự án Đảo 1 và bộ giao diện công trình đang có.
+Thoát Play Mode rồi giải nén thư mục Assets vào gốc dự án. Trong Unity
+6.3 LTS (6000.3.28f1), chọn Dragon Island → Chạy thử Trứng Lai.
+
+Trứng ngoài đảo nhấp nhô theo phương đứng với chu kỳ 3,2 giây. Họa tiết bên
+trong cả 12 cấp trứng sáng nhẹ theo nhịp chuyển động. Bấm vào trứng, chọn
+hai rồng rồi bấm Lai Rồng để xem đường cung vàng nghiêng lượn qua hai lớp
+trước và sau rồng, sau đó thu về tim. Lượt lai kéo dài 1,45 giây.

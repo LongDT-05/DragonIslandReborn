@@ -1,0 +1,169 @@
+schema_version: 1
+sources:
+- id: depthflow
+  url: https://github.com/BrokenSource/DepthFlow
+  kinds:
+  - software
+  topics:
+  - parallax
+  - animation
+  - asset-pipeline
+  current_commit: 4d002b49f0ee2172d38fac93dcbc50c487e12301
+  revisions:
+  - commit: 4d002b49f0ee2172d38fac93dcbc50c487e12301
+    version: 1.0.1 (pyproject.toml)
+    status: reviewed
+    runtime_validated: false
+    scope: Đọc mô tả render, metadata gói và lớp nạp ảnh/depth map; không đọc tài liệu website hoặc chạy render.
+    evidence:
+    - https://github.com/BrokenSource/DepthFlow/blob/4d002b49f0ee2172d38fac93dcbc50c487e12301/readme.md
+    - https://github.com/BrokenSource/DepthFlow/blob/4d002b49f0ee2172d38fac93dcbc50c487e12301/pyproject.toml
+    - https://github.com/BrokenSource/DepthFlow/blob/4d002b49f0ee2172d38fac93dcbc50c487e12301/depthflow/scene.py
+- id: aseprite
+  url: https://github.com/aseprite/aseprite
+  kinds:
+  - software
+  topics:
+  - sprite
+  - animation
+  - asset-pipeline
+  current_commit: eccf4ec292f66c0b8a4f814954ce7db160a8eb43
+  revisions:
+  - commit: eccf4ec292f66c0b8a4f814954ce7db160a8eb43
+    version: null
+    status: reviewed
+    runtime_validated: false
+    scope: Đọc tính năng, tóm tắt EULA trong README và tùy chọn xuất sheet; không chạy tool.
+    evidence:
+    - https://github.com/aseprite/aseprite/blob/eccf4ec292f66c0b8a4f814954ce7db160a8eb43/README.md
+    - https://github.com/aseprite/aseprite/blob/eccf4ec292f66c0b8a4f814954ce7db160a8eb43/src/app/commands/cmd_export_sprite_sheet.cpp
+- id: wan-2-2
+  url: https://github.com/Wan-Video/Wan2.2
+  kinds:
+  - ai-model
+  - inference-code
+  topics:
+  - ai-video
+  - animation
+  - asset-pipeline
+  current_commit: 1ea34ff48f87168174e12956e200b1d908b1c5ff
+  revisions:
+  - commit: 1ea34ff48f87168174e12956e200b1d908b1c5ff
+    version: Wan2.2 (họ mô hình, README)
+    status: reviewed
+    runtime_validated: false
+    scope: Đọc mô tả MoE/TI2V, ví dụ task và phần chuyển tham số vào pipeline; không tải checkpoint.
+    evidence:
+    - https://github.com/Wan-Video/Wan2.2/blob/1ea34ff48f87168174e12956e200b1d908b1c5ff/README.md
+    - https://github.com/Wan-Video/Wan2.2/blob/1ea34ff48f87168174e12956e200b1d908b1c5ff/generate.py
+- id: ltx-video
+  url: https://github.com/Lightricks/ltx-video
+  kinds:
+  - ai-model
+  - library
+  topics:
+  - ai-video
+  - animation
+  - asset-pipeline
+  current_commit: 50f0aef1297574a4b29acbdb874e3a363a6d5f2e
+  revisions:
+  - commit: 50f0aef1297574a4b29acbdb874e3a363a6d5f2e
+    version: LTX-Video legacy, preset 2B 0.9.8 distilled đã đọc
+    status: reviewed
+    runtime_validated: false
+    scope: Đọc hướng dẫn, entry point và cấu hình 2B hai pass; không đọc kho LTX-2 hoặc chạy inference.
+    evidence:
+    - https://github.com/Lightricks/ltx-video/blob/50f0aef1297574a4b29acbdb874e3a363a6d5f2e/README.md
+    - https://github.com/Lightricks/ltx-video/blob/50f0aef1297574a4b29acbdb874e3a363a6d5f2e/inference.py
+    - https://github.com/Lightricks/ltx-video/blob/50f0aef1297574a4b29acbdb874e3a363a6d5f2e/configs/ltxv-2b-0.9.8-distilled.yaml
+- id: framepack
+  url: https://github.com/lllyasviel/FramePack
+  kinds:
+  - ai-model-architecture
+  - software
+  topics:
+  - ai-video
+  - animation
+  - asset-pipeline
+  current_commit: 97fe5dbe06ac1f337ece08935b1076a35eefeeb9
+  revisions:
+  - commit: 97fe5dbe06ac1f337ece08935b1076a35eefeeb9
+    version: null
+    status: reviewed
+    runtime_validated: false
+    scope: Đọc mô tả kiến trúc, sanity check và xử lý seed, bucket, latent window trong demo; không đọc paper hoặc
+      chạy demo.
+    evidence:
+    - https://github.com/lllyasviel/FramePack/blob/97fe5dbe06ac1f337ece08935b1076a35eefeeb9/README.md
+    - https://github.com/lllyasviel/FramePack/blob/97fe5dbe06ac1f337ece08935b1076a35eefeeb9/demo_gradio.py
+- id: comfyui
+  url: https://github.com/Comfy-Org/ComfyUI
+  kinds:
+  - software
+  topics:
+  - ai-video
+  - asset-pipeline
+  current_commit: 1994420682258539f9ea1d22a9857a14df6acd32
+  revisions:
+  - commit: 1994420682258539f9ea1d22a9857a14df6acd32
+    version: null
+    status: reviewed
+    runtime_validated: false
+    scope: Đọc tính năng, mẫu payload API và các entry point thực thi/validation/queue; không chạy server hoặc custom
+      node.
+    evidence:
+    - https://github.com/Comfy-Org/ComfyUI/blob/1994420682258539f9ea1d22a9857a14df6acd32/README.md
+    - https://github.com/Comfy-Org/ComfyUI/blob/1994420682258539f9ea1d22a9857a14df6acd32/script_examples/basic_api_example.py
+    - https://github.com/Comfy-Org/ComfyUI/blob/1994420682258539f9ea1d22a9857a14df6acd32/execution.py
+- id: pmndrs-uikit
+  url: https://github.com/pmndrs/uikit
+  kinds:
+  - library
+  topics:
+  - ui
+  current_commit: 702be7dbd975fbbebf3f9a083ffceaf0b912ea5e
+  revisions:
+  - commit: 702be7dbd975fbbebf3f9a083ffceaf0b912ea5e
+    version: null
+    status: reviewed
+    runtime_validated: false
+    scope: Đọc ví dụ layout, metadata và vòng đời hover; không mở preview hoặc xác định bản npm từ version placeholder.
+    evidence:
+    - https://github.com/pmndrs/uikit/blob/702be7dbd975fbbebf3f9a083ffceaf0b912ea5e/README.md
+    - https://github.com/pmndrs/uikit/blob/702be7dbd975fbbebf3f9a083ffceaf0b912ea5e/packages/uikit/package.json
+    - https://github.com/pmndrs/uikit/blob/702be7dbd975fbbebf3f9a083ffceaf0b912ea5e/packages/react/package.json
+    - https://github.com/pmndrs/uikit/blob/702be7dbd975fbbebf3f9a083ffceaf0b912ea5e/packages/uikit/src/hover.ts
+- id: rive-react
+  url: https://github.com/rive-app/rive-react
+  kinds:
+  - library
+  topics:
+  - animation
+  - rigging
+  - ui
+  current_commit: 0750b02d5795b4712842f32be84fff3570e52d3d
+  revisions:
+  - commit: 0750b02d5795b4712842f32be84fff3570e52d3d
+    version: null
+    status: reviewed
+    runtime_validated: false
+    scope: Đọc vai trò Rive Editor/runtime React và các nhánh load/cleanup; không xác minh runtime Unity.
+    evidence:
+    - https://github.com/rive-app/rive-react/blob/0750b02d5795b4712842f32be84fff3570e52d3d/README.md
+    - https://github.com/rive-app/rive-react/blob/0750b02d5795b4712842f32be84fff3570e52d3d/src/hooks/useRive.tsx
+- id: oneuikit
+  url: https://github.com/DevsDaddy/OneUIKit
+  kinds:
+  - unity-kit
+  topics:
+  - ui
+  current_commit: b5531abb83def67cdd113cff1f9556d2f4badc85
+  revisions:
+  - commit: b5531abb83def67cdd113cff1f9556d2f4badc85
+    version: null
+    status: reviewed
+    runtime_validated: false
+    scope: Đọc ví dụ bind/navigate và mã điều khiển scene; không import unitypackage hoặc mở demo scene.
+    evidence:
+    - https://github.com/DevsDaddy/OneUIKit/blob/b5531abb83def67cdd113cff1f9556d2f4badc85/README.md
+    - https://github.com/DevsDaddy/OneUIKit/blob/b5531abb83def67cdd113cff1f9556d2f4badc85/DevsDaddy/OneUI/Demo/Scripts/SceneController.cs

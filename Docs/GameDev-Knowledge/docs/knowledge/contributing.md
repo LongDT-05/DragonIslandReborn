@@ -1,0 +1,8 @@
+# Bổ sung nguồn GitHub
+
+1. Kiểm tra ID, URL và nhóm kỹ thuật hiện có. Thêm nguồn vào skill hoặc tài liệu đang giải đúng bài toán trước khi tạo skill mới.
+2. Xác định commit được đọc, thêm tag/phiên bản nếu có bằng chứng. Chỉ lấy tệp văn bản cần thiết từ GitHub. Bắt đầu với README và tài liệu hoặc ví dụ, sau đó đối chiếu điểm quan trọng với mã. Ghi rõ tệp không truy cập được. Không tải weights, chạy script upstream hay cài toàn bộ công cụ để lập danh mục.
+3. Thêm bản ghi vào `sources.yaml`. Dùng `reviewed` khi đã xem README và bằng chứng kỹ thuật liên quan, `partial` khi mới đọc một phần và `unavailable` khi chưa đọc được nguồn. Mỗi phần tử `revisions` là một lần ghi nhận theo commit. Khi cập nhật, thêm revision và chuyển `current_commit` nếu đã chọn dùng bản mới. Giữ revision cũ, ghi chi tiết tính năng cũ hoặc đổi hành vi trong tài liệu liên quan.
+4. Tóm tắt bằng lời của mình và phân biệt kết luận từ tài liệu, suy luận áp dụng và kết quả xác minh trên runtime. Ghi điều kiện tương thích Unity, giấy phép riêng cho mã và tài sản, nơi áp dụng, hạn chế và cách kiểm tra. Trỏ trực tiếp tới tệp tại commit khi viện dẫn chi tiết.
+5. Nếu cần skill mới, đặt tại `.agents/skills/<name>/SKILL.md` với front matter YAML có `name` trùng tên thư mục và `description` nêu đúng điều kiện dùng. Thêm một dòng định tuyến trong `AGENTS.md` và một ca phân biệt với skill gần nhất trong `validation.md`. Nếu chỉ thêm nguồn vào skill hiện có, giữ nguyên đường dẫn skill.
+6. Mở từng link nội bộ, parse YAML, đối chiếu đường dẫn, cấu trúc và trạng thái nghiên cứu. Chạy `git diff --check` và xem toàn bộ diff. Ghi những phép thử thực sự đã chạy và những phép thử chỉ mô tả.
