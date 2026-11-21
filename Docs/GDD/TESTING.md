@@ -10,3 +10,9 @@
 - **Nguồn** — SHA-256 v1.0 `f5ae18b8d871788d042ea66ff6ae952dd9edea5f574e04f40614413a71894a06`. Đối chiếu byte cả ba tệp với blob của SHA audit và kiểm tra diff chỉ có tài liệu Markdown.
 - **Tự động** — Chạy `git diff --check` và `python3 Tools/check_workflow.py origin/main HEAD --branch codex/gdb-source-import`. Kết quả GitHub Actions được ghi trực tiếp trên PR và xác nhận quyền sở hữu/phạm vi tài liệu theo bộ kiểm tra của repo.
 - **Unity/Player** — Chưa chạy compile, Edit Mode, Play Mode, animation, build hoặc kiểm tra save trên Unity `6000.3.28f1` vì môi trường audit chưa có Editor. Menu `Kiểm tra cân bằng công trình` trong [IslandSceneMenu.cs](../../Assets/IslandPrototype/Editor/IslandSceneMenu.cs) là kiểm tra Editor hiện hữu. Tình trạng khớp tĩnh chưa phải nghiệm thu runtime.
+
+## GDB-002 · Baseline gameplay
+
+- **Tĩnh** — Base `2e72e703858fd970336f5a485d73aa70c1409343`. Đối chiếu runtime xây, lai, ấp và Load/Store trên main; bổ sung runner dưới `Assets/Tests/` và [runbook](GDB-002-BASELINE.md). Fixture trong runner là tổng hợp, không phải dữ liệu từng ghi bởi Play Mode.
+- **Tự động ngoài Unity** — `git diff --check`, xác minh đường dẫn/GUID và `python3 Tools/check_workflow.py origin/main HEAD --branch codex/gdb-002-baseline`. GitHub Actions chỉ kiểm tra ownership và hồ sơ task.
+- **Unity 6000.3.28f1** — Chưa chạy compile, bốn nhóm runner hoặc bốn smoke case. Chưa có log và save trước/sau. [Antigravity handoff](../Handoffs/GDB-002.md) ghi cách chạy và tiêu chí trả bằng chứng. Gate DRAGON-001 vẫn chờ.
