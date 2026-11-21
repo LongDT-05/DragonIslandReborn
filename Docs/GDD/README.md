@@ -16,3 +16,8 @@
 | UNDECIDED | Thiết kế hoặc thông số chưa chốt |
 
 Mỗi mục ghi riêng nguồn quyết định, nhãn, bằng chứng triển khai và kiểm thử. Với mỗi PR thay đổi gameplay, đối chiếu baseline trước khi sửa và cập nhật mục Living GDD, [changelog](CHANGELOG.md), [testing evidence](TESTING.md) và [handoff](../Handoffs/README.md) trong cùng PR. Khi tệp thuộc Shared, ghi phạm vi, tác động contract và tiêu chí nghiệm thu theo [ownership](../OWNERSHIP.md). Chỉ chủ dự án phê duyệt thay đổi quy tắc và thông số chưa chốt.
+
+## Giai đoạn phát triển
+
+- [GDB-002 · Runbook baseline](GDB-002-BASELINE.md) có bộ kiểm tra logic và ca smoke để ghi save thực tế.
+- [DRAGON-001 · Thiết kế dữ liệu và Shared Contracts](DRAGON-001-DESIGN.md) đang PROPOSED, chờ bằng chứng baseline và review phần tích hợp.

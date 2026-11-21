@@ -88,3 +88,14 @@ Audit tĩnh trên [main tại 1b533a8](https://github.com/LongDT-05/DragonIsland
 | Addendum §4, §6–8 | PROPOSED | Dùng để sắp xếp audit và QA. Các quyết định còn mở được theo dõi trong backlog |
 | [Roadmap](ROADMAP-2026-11-17.md), Fix04b và các file lịch sử | PROVISIONAL | Phản hồi chạy ổn trên bản ghép lịch sử. Không tìm thấy các file liệt kê ở mục hiện trạng, gồm `IslandController.cs`, `DragonCollectionSave.cs`, `BattlePrototype08B.cs`, `BattleDragonVisual.cs`, `FireDragonArticulatedRig46.cs`, `FireAdultHeadDeformer46c.cs` |
 | Roadmap 4.7–5.1, online và cộng đồng | PROPOSED | Dùng lập thứ tự phụ thuộc. Các mốc chưa được xác minh phát hành hoặc hiện diện trên checkout |
+
+## Bằng chứng kiểm thử GDB-002
+
+| Quy tắc | Kiểm tra trong checkout sau GDB-002 | Kết quả |
+| --- | --- | --- |
+| ISL-02 | BUILD, SAVE và PLAY-BUILD/RELOAD | Có runner Editor kiểm tra giá/trần/tích lũy và validator; Play Mode kiểm luồng thật. Chưa chạy Unity. |
+| BRD-01a, BRD-03a/b | BREED và PLAY-BREED | Có runner cho cast, hủy, chúc phúc, bán trong prototype. Chưa chạy Unity. |
+| DRG-02a/b | INCUBATE, PLAY-POD và PLAY-RELOAD | Có runner cho thu ấp một lần, kiểm stage/sao. Persist roster và nuôi bằng thức ăn vẫn thiếu. Chưa chạy Unity. |
+| ISL-01, DRG-01/03, CBT-01 | [Thiết kế DRAGON-001](DRAGON-001-DESIGN.md) và các ca nghiệm thu dự kiến | PROPOSED cho mô hình kỹ thuật. Chưa triển khai. |
+
+Xem [runbook](GDB-002-BASELINE.md) và [testing evidence](TESTING.md). Các nhãn thiết kế và chênh lệch đã ghi ở trên vẫn áp dụng.
