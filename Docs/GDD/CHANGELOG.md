@@ -39,3 +39,7 @@ Chốt mốc tham chiếu 30★ × 30★ là 1.000 Hồng Ngọc. Bảng phí th
 ## GDB-006 · Nguyên liệu Đột phá
 
 - Chốt tên Bụi Tiên và Đá Đột Phá. Nguồn nhận là đổi trong event và thưởng hoàn thành thành tựu. [Luật hiện hành](BREEDING-LIFE-2026-11-22.md#nguyên-liệu-đột-phá--approved)
+
+## GDB-007 · Giá từng mốc Đột phá
+
+- Tính bảng giá I–VIII từ mốc tham chiếu II là 100 Bụi Tiên và 2 Đá Đột Phá. Kiểm tra các mốc và tổng chi bằng Python. [Bảng giá đề xuất](BREEDING-LIFE-2026-11-22.md#giá-đột-phá--proposed)
