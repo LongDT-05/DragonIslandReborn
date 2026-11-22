@@ -414,76 +414,268 @@ public static class FireDragonPartExtractor
         }
     }
 
-    // Removes the image-generator's flat sliced-oval neck cross-section cap cleanly from Adult_Torso / Baby_Torso
-    // and smoothly feathers the top neck collar into shaded crimson so zero pink/white/red cut-edge ever peeks out!
-    public static void CleanNeckCap(string pngPath, float eraseTopFrac, float fadeEndFrac, bool tintBrightCap)
+    // Replaces the image-generator's flat sliced-oval neck cap with a 100% SOLID OPAQUE extended neck plug
+    // (dragon-skeletal-animation.md §1.1: "Vẽ dư phần gốc cổ... để chúng vẫn phủ nhau khi xoay").
+    // Never erases the neck into a transparent hole! Extends the canvas upward so the solid crimson/gold neck
+    // reaches deep inside the skull behind HeadClosed/HeadUpper (bound to Head bone -> 0% chance of neck gap!).
+    public static void BuildSolidExtendedNeck(string pngPath, float capBottomFrac, int extendPx, byte fillR, byte fillG, byte fillB)
     {
         byte[] bytes = File.ReadAllBytes(pngPath);
         using (var ms = new MemoryStream(bytes))
-        using (var bmp = new Bitmap(ms))
+        using (var src = new Bitmap(ms))
         {
-            int w = bmp.Width, h = bmp.Height;
-            var rect = new Rectangle(0, 0, w, h);
-            var data = bmp.LockBits(rect, ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);
-            int stride = data.Stride;
-            byte[] buf = new byte[stride * h];
-            Marshal.Copy(data.Scan0, buf, 0, buf.Length);
+            int sw = src.Width, sh = src.Height;
+            int outH = sh + extendPx;
 
-            int minY = h, maxY = 0;
-            for (int y = 0; y < h; y++)
-            {
-                int ro = y * stride;
-                for (int x = 0; x < w; x++)
-                    if (buf[ro + x * 4 + 3] > 20)
+            // Find vertical content bounds of src
+            int minY = sh, maxY = 0;
+            for (int y = 0; y < sh; y++)
+                for (int x = 0; x < sw; x++)
+                    if (src.GetPixel(x, y).A > 20)
                     {
                         if (y < minY) minY = y;
                         if (y > maxY) maxY = y;
                     }
-            }
-            float bh = Math.Max(1f, maxY - minY);
 
-            for (int y = minY; y <= maxY; y++)
+            int bh = Math.Max(1, maxY - minY);
+            // Row just below the image-generator's artificial flat oval cut cap
+            int cleanRow = Math.Min(maxY - 2, minY + (int)Math.Round(bh * capBottomFrac));
+
+            // Find horizontal span of the neck column at cleanRow (leftmost & rightmost opaque pixels in the neck half)
+            int neckLeft = sw, neckRight = 0;
+            int maxNeckSearchX = (int)(sw * 0.70f);
+            for (int x = 0; x < maxNeckSearchX; x++)
             {
-                float ny = (y - minY) / bh;
-                if (ny > fadeEndFrac + 0.06f) continue;
-                int ro = y * stride;
-                for (int x = 0; x < w; x++)
+                if (src.GetPixel(x, cleanRow).A > 180)
                 {
-                    int idx = ro + x * 4;
-                    byte a = buf[idx + 3];
-                    if (a == 0) continue;
+                    if (x < neckLeft) neckLeft = x;
+                    if (x > neckRight) neckRight = x;
+                }
+            }
+            if (neckRight <= neckLeft + 8)
+            {
+                neckLeft = (int)(sw * 0.16f);
+                neckRight = (int)(sw * 0.48f);
+            }
 
-                    if (ny < eraseTopFrac)
+            // Sample clean horizontal color profile across the neck at cleanRow (smoothly ignoring dark outlines at far edges)
+            Color[] colProfile = new Color[sw];
+            for (int x = 0; x < sw; x++)
+            {
+                Color c = src.GetPixel(x, cleanRow);
+                // Keep golden belly tint on front-left of neck, rich crimson across body of neck, dark crimson near back
+                colProfile[x] = c;
+            }
+
+            using (var dst = new Bitmap(sw, outH, PixelFormat.Format32bppArgb))
+            {
+                using (var g = Graphics.FromImage(dst))
+                {
+                    g.Clear(Color.Transparent);
+                    g.CompositingMode = CompositingMode.SourceCopy;
+                    // Draw original torso shifted DOWN by extendPx so extra solid neck fits above!
+                    g.DrawImage(src, new Rectangle(0, extendPx, sw, sh), new Rectangle(0, 0, sw, sh), GraphicsUnit.Pixel);
+                }
+
+                int cleanRowDst = cleanRow + extendPx;
+                int topPlugY = Math.Max(8, cleanRowDst - (int)(bh * capBottomFrac) - (int)(extendPx * 0.72f));
+                float plugH = Math.Max(1f, cleanRowDst - topPlugY);
+                float neckCx = (neckLeft + neckRight) * 0.5f;
+                float neckHalfW = Math.Max(8f, (neckRight - neckLeft) * 0.5f);
+
+                // First: erase ONLY the artificial flat oval cap strictly above cleanRowDst (keeping dorsal spikes on the far right if below neck top)
+                for (int y = 0; y < cleanRowDst; y++)
+                {
+                    for (int x = 0; x < sw; x++)
                     {
-                        buf[idx + 3] = 0;
-                        continue;
+                        if (x <= neckRight + 24)
+                            dst.SetPixel(x, y, Color.Transparent);
                     }
+                }
 
-                    if (ny < fadeEndFrac)
-                    {
-                        float t = (ny - eraseTopFrac) / Math.Max(0.001f, fadeEndFrac - eraseTopFrac);
-                        float smooth = t * t * (3f - 2f * t);
-                        buf[idx + 3] = (byte)Math.Round(a * smooth);
-                    }
+                // Second: paint a 100% SOLID OPAQUE organic rounded neck extension rising upward from cleanRowDst to topPlugY!
+                for (int y = topPlugY; y <= cleanRowDst; y++)
+                {
+                    float tUp = (cleanRowDst - y) / plugH; // 0 at cleanRowDst -> 1 at top of rounded skull plug
+                    // Gently narrow slightly as neck rises into skull so it NEVER peeks wider than the head/cheek!
+                    float widthScale = tUp < 0.62f
+                        ? (0.98f - tUp * 0.14f)
+                        : (0.893f * (float)Math.Sqrt(Math.Max(0.02f, 1f - Math.Pow((tUp - 0.62f) / 0.38f, 2))));
+                    // Slight natural forward-left tilt as neck rises into head
+                    float cx = neckCx - tUp * (neckHalfW * 0.12f);
+                    float hw = neckHalfW * widthScale;
 
-                    if (tintBrightCap && ny < fadeEndFrac + 0.05f)
+                    int x0 = Math.Max(0, (int)Math.Floor(cx - hw));
+                    int x1 = Math.Min(sw - 1, (int)Math.Ceiling(cx + hw));
+
+                    for (int x = x0; x <= x1; x++)
                     {
-                        // Suppress pale pink/white cross-section highlights at the very top of the neck
-                        byte b = buf[idx + 0], g = buf[idx + 1], r = buf[idx + 2];
-                        bool isPalePinkOrWhite = (b > 75 && g > 75 && r > 150) || (r > 185 && g < 85 && b < 85 && ny < fadeEndFrac + 0.02f);
-                        if (isPalePinkOrWhite)
+                        float u = (x - (cx - hw)) / Math.Max(1f, 2f * hw); // 0 = front-left edge, 1 = back-right edge
+                        int sampleX = Math.Max(neckLeft + 3, Math.Min(neckRight - 3, (int)Math.Round(neckLeft + u * (neckRight - neckLeft))));
+                        Color baseC = colProfile[sampleX];
+
+                        // Smoothly transition front golden belly plates into warm crimson inside upper skull plug
+                        float crimsonBlend = tUp < 0.22f ? 0f : Math.Min(1f, (tUp - 0.22f) / 0.42f);
+                        // Crisp thin natural 3px outline matching the artwork's line weight (tUp < 0.58)
+                        bool isSideOutline = (u < 0.026f || u > 0.974f) && tUp < 0.58f;
+                        int r, g2, b2;
+                        if (isSideOutline)
                         {
-                            buf[idx + 2] = (byte)Math.Min((int)r, 178);
-                            buf[idx + 1] = (byte)Math.Min((int)g, 38);
-                            buf[idx + 0] = (byte)Math.Min((int)b, 22);
+                            r = 58; g2 = 14; b2 = 10;
+                        }
+                        else
+                        {
+                            // Subtle depth shading toward the back of neck & underside of chin
+                            float shade = 1.0f - tUp * 0.12f - (u > 0.72f ? (u - 0.72f) * 0.45f : 0f);
+                            r = (int)Math.Round((baseC.R * (1f - crimsonBlend) + fillR * crimsonBlend) * shade);
+                            g2 = (int)Math.Round((baseC.G * (1f - crimsonBlend) + fillG * crimsonBlend) * shade);
+                            b2 = (int)Math.Round((baseC.B * (1f - crimsonBlend) + fillB * crimsonBlend) * shade);
+                        }
+
+                        r = Math.Max(0, Math.Min(255, r));
+                        g2 = Math.Max(0, Math.Min(255, g2));
+                        b2 = Math.Max(0, Math.Min(255, b2));
+                        dst.SetPixel(x, y, Color.FromArgb(255, r, g2, b2));
+                    }
+                }
+
+                // Softly blend the 4px seam right at cleanRowDst so there is zero horizontal line
+                for (int dy = -2; dy <= 2; dy++)
+                {
+                    int y = cleanRowDst + dy;
+                    if (y <= topPlugY || y >= outH - 1) continue;
+                    for (int x = neckLeft + 3; x <= neckRight - 3; x++)
+                    {
+                        Color ca = dst.GetPixel(x, y - 1);
+                        Color cb = dst.GetPixel(x, y);
+                        Color cc = dst.GetPixel(x, y + 1);
+                        if (ca.A > 200 && cb.A > 200 && cc.A > 200)
+                        {
+                            dst.SetPixel(x, y, Color.FromArgb(255,
+                                (ca.R + cb.R * 2 + cc.R) / 4,
+                                (ca.G + cb.G * 2 + cc.G) / 4,
+                                (ca.B + cb.B * 2 + cc.B) / 4));
                         }
                     }
                 }
-            }
 
-            Marshal.Copy(buf, 0, data.Scan0, buf.Length);
-            bmp.UnlockBits(data);
-            bmp.Save(pngPath, ImageFormat.Png);
+                dst.Save(pngPath, ImageFormat.Png);
+            }
+        }
+    }
+
+    // Prepares a near-side limb so it melts organically into the torso skin with ZERO plastic ball-joint,
+    // ZERO milky-white highlight fog, and ZERO hard black line cutting across the top shoulder/hip!
+    public static void PrepareSeamlessNearLimb(
+        string pngPath,
+        float cropTopFrac,
+        float seamTopFrac,
+        float widenX,
+        float shortenY,
+        byte torsoR, byte torsoG, byte torsoB)
+    {
+        byte[] bytes = File.ReadAllBytes(pngPath);
+        using (var ms = new MemoryStream(bytes))
+        using (var raw = new Bitmap(ms))
+        {
+            int rw = raw.Width, rh = raw.Height;
+            int minY = rh, maxY = 0;
+            for (int y = 0; y < rh; y++)
+                for (int x = 0; x < rw; x++)
+                    if (raw.GetPixel(x, y).A > 20)
+                    {
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                    }
+
+            int bh = Math.Max(1, maxY - minY);
+            int cropStartY = minY + (int)Math.Round(bh * cropTopFrac);
+            int keepH = Math.Max(16, rh - cropStartY);
+            int dstW = Math.Max(16, (int)Math.Round(rw * widenX));
+            int dstH = Math.Max(16, (int)Math.Round((keepH + 8) * shortenY));
+
+            using (var bmp = new Bitmap(dstW, dstH, PixelFormat.Format32bppArgb))
+            {
+                using (var g = Graphics.FromImage(bmp))
+                {
+                    g.Clear(Color.Transparent);
+                    g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                    g.DrawImage(raw, new Rectangle(0, 8, dstW, dstH - 8), new Rectangle(0, cropStartY, rw, keepH), GraphicsUnit.Pixel);
+                }
+
+                int w = bmp.Width, h = bmp.Height;
+                var rect = new Rectangle(0, 0, w, h);
+                var data = bmp.LockBits(rect, ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);
+                int stride = data.Stride;
+                byte[] buf = new byte[stride * h];
+                Marshal.Copy(data.Scan0, buf, 0, buf.Length);
+
+                int bMinY = h, bMaxY = 0;
+                for (int y = 0; y < h; y++)
+                {
+                    int ro = y * stride;
+                    for (int x = 0; x < w; x++)
+                        if (buf[ro + x * 4 + 3] > 20)
+                        {
+                            if (y < bMinY) bMinY = y;
+                            if (y > bMaxY) bMaxY = y;
+                        }
+                }
+                float nbh = Math.Max(1f, bMaxY - bMinY);
+
+                for (int y = bMinY; y <= bMaxY; y++)
+                {
+                    float ny = (y - bMinY) / nbh;
+                    if (ny > seamTopFrac + 0.14f) continue;
+                    int ro = y * stride;
+                    for (int x = 0; x < w; x++)
+                    {
+                        int idx = ro + x * 4;
+                        byte a = buf[idx + 3];
+                        if (a == 0) continue;
+
+                        byte b = buf[idx + 0], g2 = buf[idx + 1], r = buf[idx + 2];
+                        float luma = (0.299f * r + 0.587f * g2 + 0.114f * b) / 255f;
+
+                        // 1. Suppress milky pale-pink/white specular ball highlights in the upper shoulder/hip zone
+                        bool isPaleBallGlare = ny < seamTopFrac + 0.12f && (b > 58 && g2 > 68 && r > 170) && !(r > 210 && g2 > 140 && b < 75);
+                        if (isPaleBallGlare)
+                        {
+                            float k = Math.Max(0f, Math.Min(1f, 1f - ny / (seamTopFrac + 0.12f)));
+                            buf[idx + 2] = (byte)Math.Round(r * (1f - k * 0.85f) + torsoR * (k * 0.85f));
+                            buf[idx + 1] = (byte)Math.Round(g2 * (1f - k * 0.85f) + torsoG * (k * 0.85f));
+                            buf[idx + 0] = (byte)Math.Round(b * (1f - k * 0.85f) + torsoB * (k * 0.85f));
+                        }
+
+                        // 2. Recolor dark black top-rim outline ONLY inside the upper internal shoulder/hip seam
+                        //    to rich torso crimson so there is NEVER a dark cut-out ring across the body!
+                        if (ny < seamTopFrac && luma < 0.28f)
+                        {
+                            float k = 1f - ny / Math.Max(0.01f, seamTopFrac);
+                            float blend = Math.Min(1f, k * 1.45f);
+                            buf[idx + 2] = (byte)Math.Round(buf[idx + 2] * (1f - blend) + torsoR * blend);
+                            buf[idx + 1] = (byte)Math.Round(buf[idx + 1] * (1f - blend) + torsoG * blend);
+                            buf[idx + 0] = (byte)Math.Round(buf[idx + 0] * (1f - blend) + torsoB * blend);
+                        }
+
+                        // 3. Clean short crimson-matched alpha transition ONLY at the very top buried edge (ny < seamTopFrac * 0.65)
+                        float fadeBand = seamTopFrac * 0.65f;
+                        if (ny < fadeBand)
+                        {
+                            float t = Math.Max(0f, Math.Min(1f, ny / Math.Max(0.01f, fadeBand)));
+                            float smooth = t * t * (3f - 2f * t);
+                            buf[idx + 2] = (byte)Math.Round(buf[idx + 2] * t + torsoR * (1f - t));
+                            buf[idx + 1] = (byte)Math.Round(buf[idx + 1] * t + torsoG * (1f - t));
+                            buf[idx + 0] = (byte)Math.Round(buf[idx + 0] * t + torsoB * (1f - t));
+                            buf[idx + 3] = (byte)Math.Round(a * smooth);
+                        }
+                    }
+                }
+
+                Marshal.Copy(buf, 0, data.Scan0, buf.Length);
+                bmp.UnlockBits(data);
+                bmp.Save(pngPath, ImageFormat.Png);
+            }
         }
     }
 
@@ -708,18 +900,17 @@ Write-Output ([FireDragonPartExtractor]::ExtractCell($adultLimbs, 2, 3, 1, 0, $f
 Write-Output ([FireDragonPartExtractor]::ExtractCell($adultLimbs, 2, 3, 1, 1, $false, 8, (Join-Path $adultOut "Adult_HindLegNear.png")))
 Write-Output ([FireDragonPartExtractor]::ExtractCell($adultLimbs, 2, 3, 1, 2, $false, 8, (Join-Path $adultOut "Adult_HindLegFar.png")))
 
-[FireDragonPartExtractor]::FeatherInternalSocket((Join-Path $adultOut "Adult_ForeLegNear.png"), 0, 0.24)
-[FireDragonPartExtractor]::FeatherInternalSocket((Join-Path $adultOut "Adult_HindLegNear.png"), 0, 0.22)
-[FireDragonPartExtractor]::FeatherInternalSocket((Join-Path $adultOut "Adult_WingNear.png"),    2, 0.24)
-[FireDragonPartExtractor]::FeatherInternalSocket((Join-Path $adultOut "Adult_Tail.png"),        1, 0.16)
-[FireDragonPartExtractor]::CleanNeckCap((Join-Path $adultOut "Adult_Torso.png"), 0.145, 0.215, $true)
+[FireDragonPartExtractor]::PrepareSeamlessNearLimb((Join-Path $adultOut "Adult_ForeLegNear.png"), 0.17, 0.25, 1.00, 1.00, 218, 28, 22)
+[FireDragonPartExtractor]::PrepareSeamlessNearLimb((Join-Path $adultOut "Adult_HindLegNear.png"), 0.00, 0.20, 1.00, 1.00, 218, 28, 22)
+# Adult_WingNear & Adult_Tail stay 100% SOLID OPAQUE (zero blurry alpha fog!) tucked cleanly behind Torso!
+[FireDragonPartExtractor]::BuildSolidExtendedNeck((Join-Path $adultOut "Adult_Torso.png"), 0.215, 72, 218, 28, 22)
 [FireDragonPartExtractor]::GenerateMouthBack((Join-Path $adultOut "Adult_MouthBack.png"), $true)
 
 Write-Output "=== Extracting True Split-Jaw + Seamless Closed-Smile Baby Fire Dragon Parts ==="
 $babyCore = Join-Path $gen "baby_parts_core.jpg"
 Write-Output ([FireDragonPartExtractor]::ExtractCell($babySplit, 2, 2, 0, 0, $false, 8, (Join-Path $babyOut "Baby_Torso.png")))
 [FireDragonPartExtractor]::SculptPlumpBabyTorso((Join-Path $babyOut "Baby_Torso.png"))
-[FireDragonPartExtractor]::CleanNeckCap((Join-Path $babyOut "Baby_Torso.png"), 0.088, 0.165, $true)
+[FireDragonPartExtractor]::BuildSolidExtendedNeck((Join-Path $babyOut "Baby_Torso.png"), 0.155, 68, 232, 36, 24)
 
 # Complete seamless adorable smiling Baby head (used when jaw is closed — ZERO missing chin or collar stub!)
 Write-Output ([FireDragonPartExtractor]::ExtractCell($babyCore, 2, 2, 0, 1, $false, 8, (Join-Path $babyOut "Baby_HeadClosed.png")))
@@ -742,10 +933,9 @@ Write-Output ([FireDragonPartExtractor]::ExtractCell($babyLimbsV2, 2, 3, 1, 0, $
 Write-Output ([FireDragonPartExtractor]::ExtractCell($babyLimbsV2, 2, 3, 1, 1, $false, 8, (Join-Path $babyOut "Baby_HindLegNear.png")))
 Write-Output ([FireDragonPartExtractor]::ExtractCell($babyLimbsV2, 2, 3, 1, 2, $true,  8, (Join-Path $babyOut "Baby_HindLegFar.png")))
 
-[FireDragonPartExtractor]::FeatherInternalSocket((Join-Path $babyOut "Baby_ForeLegNear.png"), 0, 0.24)
-[FireDragonPartExtractor]::FeatherInternalSocket((Join-Path $babyOut "Baby_HindLegNear.png"), 0, 0.22)
-[FireDragonPartExtractor]::FeatherInternalSocket((Join-Path $babyOut "Baby_WingNear.png"),    2, 0.24)
-[FireDragonPartExtractor]::FeatherInternalSocket((Join-Path $babyOut "Baby_Tail.png"),        1, 0.16)
+[FireDragonPartExtractor]::PrepareSeamlessNearLimb((Join-Path $babyOut "Baby_ForeLegNear.png"), 0.08, 0.28, 1.18, 0.86, 232, 36, 24)
+[FireDragonPartExtractor]::PrepareSeamlessNearLimb((Join-Path $babyOut "Baby_HindLegNear.png"), 0.00, 0.22, 1.00, 1.00, 232, 36, 24)
+# Baby_WingNear & Baby_Tail stay 100% SOLID OPAQUE tucked cleanly behind Torso!
 [FireDragonPartExtractor]::GenerateMouthBack((Join-Path $babyOut "Baby_MouthBack.png"), $false)
 
 Write-Output "=== Generating Eyelid Overlays ==="
