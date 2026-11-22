@@ -27,7 +27,6 @@ namespace DragonIslandReborn.Art.FireDragon
         };
 
         SpriteRenderer body, bubble, flash;
-        FirePoseInterpolation interpolation;
         Transform visualRoot;
         DragonVisualState lastState;
         float phase;
@@ -40,7 +39,6 @@ namespace DragonIslandReborn.Art.FireDragon
 
         internal float AttackDuration => FireMotionSheet.Find("adult_attack")?.Duration ?? 1.32f;
         internal bool MotionAvailable { get; private set; }
-        internal bool IsInterpolating => interpolation != null && interpolation.IsInterpolating;
 
         internal void SetTint(Color value) => tint = value;
         internal void ResetPhase() => hasState = false;
@@ -89,9 +87,7 @@ namespace DragonIslandReborn.Art.FireDragon
             if (adult && state == DragonVisualState.Idle && forceClosed)
                 clip = "adult_sleep";
 
-            var timeline = FireMotionSheet.Find(clip);
-            var pose = timeline == null ? default : BodyBlend(timeline, at);
-            Sprite frame = timeline == null ? null : FireMotionSheet.GetFrame(timeline, pose.From);
+            Sprite frame = FireMotionSheet.Sample(clip, at);
             if (frame == null)
             {
                 SetVisible(false);
@@ -105,7 +101,6 @@ namespace DragonIslandReborn.Art.FireDragon
                 // Keep the layered FX with this dragon when several copies overlap.
                 visualRoot.gameObject.AddComponent<SortingGroup>();
                 body = CreateSprite("Body", 0);
-                interpolation = new FirePoseInterpolation(body);
                 bubble = CreateSprite("Hunger", 1);
                 flash = CreateSprite("Mouth charge", 2);
             }
@@ -114,9 +109,8 @@ namespace DragonIslandReborn.Art.FireDragon
             lift = sample >= 0f ? (flight ? 1f : 0f) : Mathf.MoveTowards(lift, flight ? 1f : 0f, delta / .12f);
             float bob = lift * ((adult ? .075f : .085f) + .007f * Mathf.Sin((flightClock * Mathf.PI * 2f / .85f) - 1.15f));
             visualRoot.localPosition = new Vector3(0f, bob, -.01f);
-            bool exactPose = (state == DragonVisualState.Idle && (forceClosed || blinkTime >= 0f))
-                || (adult && state == DragonVisualState.Rest);
-            interpolation.Draw(timeline, frame, exactPose ? default : pose, tint);
+            if (body.sprite != frame) body.sprite = frame;
+            body.color = tint;
 
             bubble.enabled = hungry && !flight;
             if (bubble.enabled)
@@ -167,17 +161,10 @@ namespace DragonIslandReborn.Art.FireDragon
             (first is DragonVisualState.Fly or DragonVisualState.CombatFly)
             && (second is DragonVisualState.Fly or DragonVisualState.CombatFly);
 
-        static FireMotionSheet.PoseBlend BodyBlend(FireMotionSheet.Clip clip, float at)
-        {
-            float hold = clip.name == "adult_attack" && clip.Frame(at) == 3 ? FireMotionSheet.Release : 0f;
-            return clip.Blend(at, hold);
-        }
-
-        Vector3 LocalMouth(float at)
+        static Vector3 LocalMouth(float at)
         {
             var clip = FireMotionSheet.Find("adult_attack");
-            var blend = BodyBlend(clip, at);
-            Vector2 pixel = Vector2.Lerp(AttackMouth[blend.From], AttackMouth[blend.Next], interpolation.IsInterpolating ? blend.Weight : 0f);
+            Vector2 pixel = AttackMouth[clip.Frame(at)];
             return new Vector3((pixel.x - clip.anchorX) / clip.ppu, (clip.anchorY - pixel.y) / clip.ppu, 0f);
         }
 

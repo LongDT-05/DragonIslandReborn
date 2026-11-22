@@ -87,3 +87,8 @@ Duyệt toàn bộ cặp bố mẹ 1–30★ và 12 cấp trứng theo bảng đ
 - Dùng `sprite-animation-pipeline` và `unity-tests`. Xác minh bản xuất từ 36 pose Adult giữ mọi giá trị RGB và kích thước frame. Có 26 pose thay đổi alpha ở cụm pixel nhỏ và vùng matte phía gáy. Mẫu Walk 1 tại (176, 152) từ alpha 255 về 0. Không đổi dữ liệu atlas Baby, VFX, catalog, rig, prefab hoặc animation timing.
 - Mẫu tổng hợp hai silhouette tách rời kiểm qua bảy mức nội suy. Mỗi mẫu chỉ giữ vùng phủ từ một pose nguồn. Chạy lại pipeline atlas và displacement rồi so byte. Ảnh trước/sau và GIF 0,35× là bản xuất ngoại tuyến.
 - Unity 6000.3.28f1 chưa chạy trong workspace này. Hồi quy local dùng `FireMotionRecoveryQA.RunBatch` và preview, kiểm Walk/Fly/Idle/Hungry, hai hướng, 0,35× và 1×.
+
+## FIRE-MOTION-STABLE-POSES
+
+- Đối chiếu ảnh Unity sau PR #26 với atlas Hungry. Kiểm cả bốn pose. Tại điểm mẫu bên trong khe, alpha đổi từ 255 xuống 0. Màu RGB và các điểm mẫu trên tai, cổ và cánh giữ nguyên. Atlas đóng gói khớp đầu ra pipeline.
+- Runtime C# compile trên API tham chiếu. Kiểm tra tĩnh không còn đường gọi shader warp. Editor runner đã đổi sang kiểm pose gốc ở giữa/cuối đoạn và renderer chuẩn trong Fly/Hungry. Giữ mốc nhả 0,60 giây. Unity 6000.3.28f1 và Play Mode chưa chạy ở Codex Cloud.

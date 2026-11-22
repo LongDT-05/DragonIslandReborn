@@ -19,7 +19,7 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
         public static void Validate()
         {
             ValidateSheets();
-            ValidateSmoothTiming();
+            ValidatePoseTiming();
             ValidatePrefabs();
             Debug.Log("FIRE-MOTION-RECOVERY PASS 3/3");
         }
@@ -130,26 +130,21 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             Debug.Log("FIRE-MOTION-RECOVERY SHEETS PASS");
         }
 
-        static void ValidateSmoothTiming()
+        static void ValidatePoseTiming()
         {
-            foreach (string name in new[] { "adult_walk", "adult_fly", "baby_walk", "baby_fly" })
+            foreach (string name in new[] { "adult_walk", "adult_fly", "adult_hungry", "baby_walk", "baby_fly" })
             {
                 var clip = FireMotionSheet.Find(name);
-                var opening = clip.Blend(clip.ends[0] * .5f);
-                var closing = clip.Blend(clip.Duration - .0001f);
-                Require(opening.From == clip.order[0] && opening.Next == clip.order[1]
-                    && Mathf.Abs(opening.Weight - .5f) < .001f, $"{name} must change pose between source frames.");
-                Require(closing.Next == clip.order[0] && closing.Weight > .99f
-                    && clip.Blend(clip.Duration).From == clip.order[0], $"{name} must close cleanly on the first frame.");
-                Require(Resources.Load<Texture2D>("FireMotionRecovery/PoseFlow/flow_" + name) != null,
-                    $"Missing flow atlas for {name}.");
+                Require(clip.Frame(clip.ends[0] * .5f) == clip.order[0]
+                    && clip.Frame(clip.ends[0]) == clip.order[1]
+                    && clip.Frame(clip.Duration) == clip.order[0], $"{name} source timing or loop changed.");
             }
+
             var attack = FireMotionSheet.Find("adult_attack");
-            var release = attack.Blend(FireMotionSheet.Release, FireMotionSheet.Release);
-            var recovery = attack.Blend(.63f, FireMotionSheet.Release);
-            Require(release.From == 3 && release.Weight == 0f && recovery.From == 3 && recovery.Weight > 0f
-                && attack.Blend(attack.Duration + .2f).Weight == 0f, "Preserve exact launch pose and hold the last attack pose.");
-            Debug.Log("FIRE-MOTION-RECOVERY SMOOTH TIMING PASS");
+            Require(attack.Frame(FireMotionSheet.Release) == 3
+                && attack.Frame(attack.Duration + .2f) == attack.order[attack.order.Length - 1],
+                "Preserve the launch and final pose.");
+            Debug.Log("FIRE-MOTION-RECOVERY POSE TIMING PASS");
         }
 
         static void ValidatePrefabs()
@@ -163,11 +158,15 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
                 Require(adult != null && baby != null && adult.Stage == DragonVisualStage.Adult && baby.Stage == DragonVisualStage.Baby,
                     "Missing base presentation binding.");
                 adult.ForceVisualStateForPreview(DragonVisualState.Fly, DragonFacing.Left, attackSampleTime: .065f);
-                var shader = Resources.Load<Shader>("FireMotionRecovery/PoseFlow/PoseInterpolation");
-                Require(shader != null, "Motion interpolation shader is missing.");
-                if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
-                    Require(shader.isSupported && adultObject.GetComponent<FireMotionRecoveryVisual>().IsInterpolating,
-                        "Unity could not enable the motion interpolation material.");
+                var body = Array.Find(adultObject.GetComponentsInChildren<SpriteRenderer>(),
+                    renderer => renderer.name == "Body");
+                Require(body != null && body.sprite == FireMotionSheet.Sample("adult_fly", .065f)
+                    && body.sharedMaterial.shader.name == "Sprites/Default",
+                    "Fly must render the authored pose with the standard sprite shader.");
+                adult.ForceVisualStateForPreview(DragonVisualState.Hungry, DragonFacing.Left, attackSampleTime: 1.32f);
+                Require(body.sprite == FireMotionSheet.Sample("adult_hungry", 1.32f)
+                    && body.sharedMaterial.shader.name == "Sprites/Default",
+                    "Hungry must render its cleaned pose with the standard sprite shader.");
                 adult.ForceVisualStateForPreview(DragonVisualState.CombatAttack, DragonFacing.Left, attackSampleTime: FireMotionSheet.Release);
                 var recovery = adultObject.GetComponent<FireMotionRecoveryVisual>();
                 Require(recovery != null && recovery.MotionAvailable

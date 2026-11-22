@@ -19,7 +19,25 @@ def rgba(path):
         return bitmap.convert("RGBA")
 
 
-def clean_adult_pose(frame, action):
+# Opaque fill between the neck contour and the near wing in each drawn Hungry pose.
+# These contours use the original 448x400 canvas, before atlas padding.
+HUNGRY_NAPE_CUTOUTS = (
+    ((217, 124), (211, 134), (205, 141), (209, 150), (210, 160), (206, 177),
+     (199, 192), (189, 201), (183, 205), (180, 199), (181, 185), (187, 170),
+     (194, 153), (198, 137), (200, 125)),
+    ((216, 131), (213, 144), (208, 154), (211, 165), (207, 178), (198, 193),
+     (188, 206), (181, 209), (180, 203), (183, 188), (189, 172), (195, 156),
+     (197, 145), (198, 135)),
+    ((226, 116), (221, 128), (213, 139), (216, 151), (214, 165), (207, 183),
+     (196, 197), (182, 206), (178, 203), (179, 187), (184, 171), (191, 154),
+     (198, 138), (203, 125), (207, 116)),
+    ((218, 125), (214, 137), (206, 145), (210, 156), (210, 168), (205, 179),
+     (195, 193), (182, 205), (179, 201), (181, 187), (187, 171), (194, 154),
+     (198, 138), (201, 126)),
+)
+
+
+def clean_adult_pose(frame, action, index):
     pixels = np.array(frame)
     alpha = pixels[..., 3]
     # Original poses carry small isolated matte fragments. Include their very faint fringes.
@@ -42,6 +60,12 @@ def clean_adult_pose(frame, action):
         at_matte = (cv2.dilate(likely_matte, np.ones((5, 5), np.uint8)) != 0) & mauve
         keep = np.clip((distance - 40) / 16, 0, 1)
         nape[..., 3] = np.where(at_matte, np.round(keep * nape[..., 3]), nape[..., 3])
+    if action == "hungry":
+        # Supersample the cutout to preserve the antialiased neck and wing edges.
+        mask = np.zeros((frame.height * 4, frame.width * 4), dtype=np.uint8)
+        cv2.fillPoly(mask, [np.asarray(HUNGRY_NAPE_CUTOUTS[index], dtype=np.int32) * 4], 255)
+        coverage = cv2.resize(mask, frame.size, interpolation=cv2.INTER_AREA)
+        alpha[:] = (alpha.astype(np.uint16) * (255 - coverage) + 127) // 255
     return Image.fromarray(pixels)
 
 
@@ -210,7 +234,7 @@ def main():
     for name, data in timing["clips"].items():
         paths = data["frames"]
         originals = [rgba(src / "web/dist" / path) for path in paths]
-        frames = [clean_adult_pose(frame, name) for frame in originals]
+        frames = [clean_adult_pose(frame, name, i) for i, frame in enumerate(originals)]
         is_air = name in ("fly", "attack")
         clips.append(pack(out, "adult_" + name, frames,
                           [paths.index(seg["frame"]) for seg in data["segments"]],
@@ -258,7 +282,7 @@ def main():
             clip = by_name[name]
             start = 2 + (BABY_PADDING if name == "baby_idle" else 0)
             stored = page.crop((start, start, start + reference.width, start + reference.height))
-            expected = clean_adult_pose(reference, "idle") if name == "adult_idle" else reference
+            expected = clean_adult_pose(reference, "idle", 0) if name == "adult_idle" else reference
             assert stored.tobytes() == expected.tobytes()
             comparison(reference, stored).save(args.qa / (name + "-art-compare.png"))
             if args.rig:
