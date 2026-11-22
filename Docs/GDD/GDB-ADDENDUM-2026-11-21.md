@@ -1,5 +1,7 @@
 # Dragon Island: Reborn — GDB Addendum
 
+> Các dòng Lai Rồng bên dưới là ghi nhận ngày 21-11. Luật hiện hành nằm ở [Quyết định ngày 22-11-2026](BREEDING-LIFE-2026-11-22.md).
+
 Ngày: 21/11/2026 | Trạng thái: bản bổ sung để chủ dự án review, không thay thế GDB v1.0.
 
 ## 1. Nguồn và thứ tự ưu tiên

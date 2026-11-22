@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | P0 · [GDB-002](GDB-002-BASELINE.md) | Codex | Tạo baseline QA Unity 6000.3.28f1. Compile, mở scene và ghi save mẫu, chạy menu kinh tế và smoke test xây/lai/ấp. Đối chiếu nguồn Fix04b riêng nếu được cung cấp | Log Editor, fixture/save hiện tại, danh sách lỗi và SHA. Đánh giá bản vá/GUID/diff trước khi đề xuất nhập |
 | P1 · [DRAGON-001](DRAGON-001-DESIGN.md) | Codex | ID, stage, nguyên tố, roster sở hữu, sức chứa/khúc gỗ 6→9, trạng thái đảo/túi/ấp, điều kiện đói, đổi tên, thông tin, Champion. Thiết kế lưu bền vững và tương thích save đang có | Thử tải/lưu, chặn vượt sức chứa và thao tác lặp; điều kiện đói chờ duyệt |
-| P1 · BREED-001 | Codex | Giao dịch hai Adult→Baby từ roster, một hệ từ bố/mẹ, LV10, Hổ Phách/Thạch Anh, chúc phúc/cất/bán/ấp và thả thức ăn | Hồi quy sao, hủy/giao dịch/lưu giữa các phiên, bảng quyết định riêng cho thông số mở |
+| P1 · BREED-001 | Codex | Giao dịch hai Adult→Baby từ roster, đơn/song hệ từ bố mẹ, LV12, Hổ Phách/Thạch Anh/Hồng Ngọc, chúc phúc/cất/bán/ấp và thả thức ăn | Hồi quy sao, hủy/giao dịch/lưu giữa các phiên, bảng quyết định riêng cho thông số mở |
 | P1 · FIRE-CONTRACT-001 | Shared | Chốt contract giữa state/command, UI và rig. Ghi vòng đời, tín hiệu start/launch/cancel/death, điểm phóng và cách chống lặp cho review | Codex và Gemini thống nhất file, serialization/API, acceptance; chủ dự án duyệt mọi luật mới |
 | P1 · FIRE-RIG-001 | Gemini | Đối chiếu tài sản Lửa với mẫu duyệt, kiểm kê nguồn rig. Baby/Adult độc lập, rig chân/cánh/đuôi/đầu/hàm, blink, Expressive Attack và socket miệng | Giữ hình/GUID, hai hướng, khớp kín, thử nhiều rồng. Đối chiếu tín hiệu trận thật sau khi có vertical slice |
 | P1 · DRAGON-UI-001 | Gemini | Trình bày menu rồng, khúc gỗ, túi, kéo thả/đảo, thông tin stage, đói và sức chứa. Chốt camera, layer rồng đi qua công trình, cùng Codex trên Shared | Giữ bố cục Đảo 1 và state đi qua contract. Kiểm tra đóng ngoài, từ chối khi hết chỗ, phản hồi nhanh |
@@ -20,7 +20,7 @@ GDB-002 đạt gate theo [bằng chứng Gemini](../Handoffs/GDB-001.md#test-res
 
 ## Quyết định còn mở
 
-- Xác suất lai/nguyên tố/sao, cap mười cấp trứng, giá/thời gian lai và nâng trứng, số lượng nguyên liệu từng nhóm và loại tài nguyên 25–30★.
+- Xác suất lai/nguyên tố/sao, trần sao của các cấp trứng trung gian, giá/thời gian lai và nâng trứng, số lượng nguyên liệu từng nhóm theo [Quyết định ngày 22-11-2026](BREEDING-LIFE-2026-11-22.md).
 - Giá chúc phúc, biên sao khi chúc phúc, giá bán, thức ăn/EXP, điều kiện đói, giá/thời gian ấp, sản lượng và chu kỳ công trình.
 - HP, damage, tầm, nhịp, giá/HP/điều kiện hồi sinh, thông số kỹ năng, phần thưởng và progression PvE, boss/ải, chi tiết màn kết quả và biểu tượng theo Addendum.
 - Ngọc, danh hiệu, loài và đảo tiếp theo, cơ chế PvP online, mentor thật và tương thích dữ liệu lịch sử nếu có.

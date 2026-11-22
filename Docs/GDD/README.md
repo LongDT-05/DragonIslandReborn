@@ -2,6 +2,8 @@
 
 ## Thứ tự đọc
 
+[Quyết định ngày 22-11-2026](BREEDING-LIFE-2026-11-22.md) là luật hiện hành cho Lai Rồng, Ấp Rồng và Tầng Sinh Mệnh. Khi khác v1.0, áp dụng các mục APPROVED ở bản cập nhật.
+
 1. [Game Design Bible v1.0 · 17/11/2026](GAME-DESIGN-BIBLE-v1.0.md) là baseline chính thức theo xác nhận của chủ dự án. Giữ nguyên bản nguồn. Khi có quyết định mới được chủ dự án xác nhận, ghi nguồn quyết định và lịch sử trong Living GDD.
 2. [Addendum · 21/11/2026](GDB-ADDENDUM-2026-11-21.md) cung cấp chỉ mục, đề xuất kỹ thuật và ghi nhận lịch sử cần truy nguồn phê duyệt.
 3. [Roadmap · 17/11/2026](ROADMAP-2026-11-17.md) cung cấp định hướng triển khai. Các phiên bản, file và phản hồi lịch sử chỉ áp dụng cho bản được nêu trong tài liệu.
