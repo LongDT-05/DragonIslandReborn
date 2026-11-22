@@ -18,6 +18,9 @@ namespace DragonIslandReborn.Art.FireDragon
             public Transform Transform;
             public Vector3 Velocity;
             public float Remaining;
+            public SpriteRenderer Sprite;
+            public float Age;
+            public bool Impact;
         }
 
         [SerializeField] FireDragonRigPresenter adultPresenter;
@@ -28,6 +31,7 @@ namespace DragonIslandReborn.Art.FireDragon
         [SerializeField] Mesh fireballMesh;
 
         readonly List<FireDragonRigPresenter> swarmDragons = new List<FireDragonRigPresenter>();
+        readonly Dictionary<FireDragonRigPresenter, Guid> swarmIds = new Dictionary<FireDragonRigPresenter, Guid>();
         readonly List<MockFireball> activeFireballs = new List<MockFireball>();
 
         DragonVisualState selectedState = DragonVisualState.Idle;
@@ -37,6 +41,7 @@ namespace DragonIslandReborn.Art.FireDragon
         bool slowMotion;
         int backgroundMode;
         bool swarmVisible;
+        bool recoveryPreview;
         string statusBanner = "FIRE-RIG-001 Preview sẵn sàng · Adult (1.50) & Baby (0.96)";
 
         static readonly Color[] BackgroundColors =
@@ -65,6 +70,7 @@ namespace DragonIslandReborn.Art.FireDragon
 
         void OnEnable()
         {
+            recoveryPreview = adultPresenter != null && adultPresenter.GetComponent<FireMotionRecoveryVisual>() != null;
             if (adultPresenter != null)
                 adultPresenter.OnRigVisualEvent += HandleRigEvent;
             if (babyPresenter != null)
@@ -80,6 +86,9 @@ namespace DragonIslandReborn.Art.FireDragon
                 adultPresenter.OnRigVisualEvent -= HandleRigEvent;
             if (babyPresenter != null)
                 babyPresenter.OnRigVisualEvent -= HandleRigEvent;
+            foreach (MockFireball fireball in activeFireballs)
+                if (fireball.Transform != null) Destroy(fireball.Transform.gameObject);
+            activeFireballs.Clear();
             Time.timeScale = 1f;
         }
 
@@ -89,9 +98,25 @@ namespace DragonIslandReborn.Art.FireDragon
             for (int i = activeFireballs.Count - 1; i >= 0; i--)
             {
                 MockFireball fb = activeFireballs[i];
-                fb.Remaining -= dt;
+                float step = Mathf.Min(dt, fb.Remaining);
+                fb.Remaining -= step;
+                fb.Age += step;
                 if (fb.Transform != null)
-                    fb.Transform.position += fb.Velocity * dt;
+                    fb.Transform.position += fb.Velocity * step;
+
+                if (fb.Sprite != null)
+                {
+                    FireMotionProjectileVisual.Present(fb.Sprite, fb.Transform.position, fb.Velocity, fb.Age, fb.Impact);
+                    if (!fb.Impact && fb.Remaining <= 0f)
+                    {
+                        fb.Impact = true;
+                        fb.Age = 0f;
+                        fb.Remaining = .48f;
+                        fb.Velocity = Vector3.zero;
+                        FireMotionProjectileVisual.Present(fb.Sprite, fb.Transform.position, Vector2.zero, 0f, true);
+                    }
+                }
+
                 if (fb.Remaining <= 0f)
                 {
                     if (fb.Transform != null)
@@ -116,23 +141,35 @@ namespace DragonIslandReborn.Art.FireDragon
 
         void SpawnPreviewFireball(Vector3 worldPos, Vector2 forward)
         {
-            if (fireballMesh == null || fireballMaterial == null) return;
+            var firstFrame = recoveryPreview ? FireMotionSheet.Sample("fx_bolt", 0f) : null;
+            if (firstFrame == null && (fireballMesh == null || fireballMaterial == null)) return;
             var go = new GameObject("PreviewFireball");
             go.transform.position = worldPos + new Vector3(0f, 0f, -0.08f);
             go.transform.localScale = new Vector3(0.68f, 0.36f, 1f);
             float angleDeg = Mathf.Atan2(forward.y, forward.x) * Mathf.Rad2Deg - 180f;
             go.transform.rotation = Quaternion.Euler(0f, 0f, angleDeg);
-            var mf = go.AddComponent<MeshFilter>();
-            mf.sharedMesh = fireballMesh;
-            var mr = go.AddComponent<MeshRenderer>();
-            mr.sharedMaterial = fireballMaterial;
-            mr.sortingOrder = 60;
+            SpriteRenderer sprite = null;
+            if (firstFrame != null)
+            {
+                go.transform.localScale = Vector3.one;
+                sprite = go.AddComponent<SpriteRenderer>();
+                sprite.sprite = firstFrame;
+                sprite.sortingOrder = 60;
+            }
+            else
+            {
+                go.AddComponent<MeshFilter>().sharedMesh = fireballMesh;
+                var renderer = go.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial = fireballMaterial;
+                renderer.sortingOrder = 60;
+            }
 
             activeFireballs.Add(new MockFireball
             {
                 Transform = go.transform,
                 Velocity = new Vector3(forward.x, forward.y, 0f) * 4.8f,
-                Remaining = 0.85f
+                Remaining = firstFrame != null ? .45f : .85f,
+                Sprite = sprite
             });
         }
 
@@ -179,7 +216,7 @@ namespace DragonIslandReborn.Art.FireDragon
                 if (swarmDragons[i] == null) continue;
                 DragonFacing f = (i % 2 == 0) ? DragonFacing.Left : DragonFacing.Right;
                 swarmDragons[i].ApplySnapshot(new DragonPresentationSnapshot(
-                    Guid.NewGuid(),
+                    swarmIds[swarmDragons[i]],
                     FireDragonSpeciesContract.SpeciesId,
                     FireDragonSpeciesContract.ElementId,
                     swarmDragons[i].Stage,
@@ -199,8 +236,9 @@ namespace DragonIslandReborn.Art.FireDragon
                 foreach (FireDragonRigPresenter p in swarmDragons)
                     if (p != null) Destroy(p.gameObject);
                 swarmDragons.Clear();
+                swarmIds.Clear();
                 swarmVisible = false;
-                statusBanner = "Đã ẩn đàn thử 8 rồng.";
+                statusBanner = "Đã ẩn đàn thử.";
                 return;
             }
 
@@ -213,9 +251,11 @@ namespace DragonIslandReborn.Art.FireDragon
                 new Vector3( 4.1f,  1.60f, 0f),
                 new Vector3(-4.4f, -1.65f, 0f),
                 new Vector3( 4.3f, -1.65f, 0f),
+                new Vector3( 0.1f, -1.45f, 0f),
             };
+            int count = recoveryPreview ? offsets.Length : offsets.Length - 1;
 
-            for (int i = 0; i < offsets.Length; i++)
+            for (int i = 0; i < count; i++)
             {
                 bool isAdult = i % 2 == 0;
                 GameObject instance = Instantiate(isAdult ? adultPrefab : babyPrefab, offsets[i], Quaternion.identity);
@@ -225,11 +265,12 @@ namespace DragonIslandReborn.Art.FireDragon
                 {
                     presenter.OnRigVisualEvent += HandleRigEvent;
                     swarmDragons.Add(presenter);
+                    swarmIds.Add(presenter, Guid.NewGuid());
                 }
             }
             swarmVisible = true;
             PushSnapshots();
-            statusBanner = "Đang hiển thị 8 Rồng Lửa (2 chính + 6 đàn) cả 2 hướng trái/phải.";
+            statusBanner = $"Đang hiển thị {count + 2} Rồng Lửa ở cả hai hướng.";
         }
 
         void ApplyBackground()
@@ -284,17 +325,19 @@ namespace DragonIslandReborn.Art.FireDragon
                 if (adultPresenter != null) adultPresenter.TriggerBlinkNow();
                 if (babyPresenter != null) babyPresenter.TriggerBlinkNow();
             }
-            if (GUILayout.Button(slowMotion ? "Tốc độ: 0.25x (Chậm)" : "Tốc độ: 1.0x (Thật)", GUILayout.Height(26)))
+            string slowLabel = recoveryPreview ? "Tốc độ: 0.35x (Chậm)" : "Tốc độ: 0.25x (Chậm)";
+            if (GUILayout.Button(slowMotion ? slowLabel : "Tốc độ: 1.0x (Thật)", GUILayout.Height(26)))
             {
                 slowMotion = !slowMotion;
-                Time.timeScale = slowMotion ? 0.25f : 1.0f;
+                Time.timeScale = slowMotion ? (recoveryPreview ? 0.35f : 0.25f) : 1.0f;
             }
             if (GUILayout.Button("Đổi nền tương phản", GUILayout.Height(26)))
             {
                 backgroundMode = (backgroundMode + 1) % BackgroundColors.Length;
                 ApplyBackground();
             }
-            if (GUILayout.Button(swarmVisible ? "Ẩn đàn 8 rồng" : "Thử nhiều rồng (8)", GUILayout.Height(26)))
+            string swarmLabel = recoveryPreview ? "Thử nhiều rồng (9)" : "Thử nhiều rồng (8)";
+            if (GUILayout.Button(swarmVisible ? "Ẩn đàn rồng" : swarmLabel, GUILayout.Height(26)))
             {
                 ToggleSwarm();
             }

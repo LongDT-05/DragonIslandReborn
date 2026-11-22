@@ -1,0 +1,513 @@
+{
+  "source": "848375a79ce47bf3177b5aedd6ceaabecafdd479",
+  "clips": [
+    {
+      "name": "adult_idle",
+      "width": 448,
+      "height": 400,
+      "columns": 4,
+      "count": 4,
+      "anchorX": 224,
+      "anchorY": 360,
+      "ppu": 345,
+      "loop": true,
+      "order": [
+        0,
+        1,
+        2,
+        3,
+        0
+      ],
+      "ends": [
+        1.04,
+        1.53,
+        1.64,
+        2.02,
+        3.05
+      ]
+    },
+    {
+      "name": "adult_walk",
+      "width": 448,
+      "height": 400,
+      "columns": 4,
+      "count": 4,
+      "anchorX": 224,
+      "anchorY": 360,
+      "ppu": 345,
+      "loop": true,
+      "order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "ends": [
+        0.2,
+        0.38,
+        0.58,
+        0.76
+      ]
+    },
+    {
+      "name": "adult_hungry",
+      "width": 448,
+      "height": 400,
+      "columns": 4,
+      "count": 4,
+      "anchorX": 224,
+      "anchorY": 360,
+      "ppu": 345,
+      "loop": true,
+      "order": [
+        0,
+        1,
+        2,
+        3,
+        0
+      ],
+      "ends": [
+        0.73,
+        1.22,
+        1.78,
+        2.3,
+        2.88
+      ]
+    },
+    {
+      "name": "adult_eat",
+      "width": 448,
+      "height": 400,
+      "columns": 4,
+      "count": 4,
+      "anchorX": 224,
+      "anchorY": 360,
+      "ppu": 345,
+      "loop": false,
+      "order": [
+        0,
+        1,
+        2,
+        3,
+        0
+      ],
+      "ends": [
+        0.36,
+        0.75,
+        1.3,
+        1.98,
+        2.55
+      ]
+    },
+    {
+      "name": "adult_sleep",
+      "width": 448,
+      "height": 400,
+      "columns": 4,
+      "count": 4,
+      "anchorX": 224,
+      "anchorY": 360,
+      "ppu": 345,
+      "loop": false,
+      "order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "ends": [
+        0.43,
+        0.85,
+        1.33,
+        2.35
+      ]
+    },
+    {
+      "name": "adult_fly",
+      "width": 444,
+      "height": 444,
+      "columns": 4,
+      "count": 8,
+      "anchorX": 240,
+      "anchorY": 358,
+      "ppu": 345,
+      "loop": true,
+      "order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "ends": [
+        0.13,
+        0.22,
+        0.31,
+        0.41,
+        0.52,
+        0.62,
+        0.73,
+        0.85
+      ]
+    },
+    {
+      "name": "adult_attack",
+      "width": 444,
+      "height": 444,
+      "columns": 4,
+      "count": 8,
+      "anchorX": 240,
+      "anchorY": 358,
+      "ppu": 345,
+      "loop": false,
+      "order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "ends": [
+        0.2,
+        0.39,
+        0.54,
+        0.66,
+        0.77,
+        0.91,
+        1.08,
+        1.32
+      ]
+    },
+    {
+      "name": "baby_idle",
+      "width": 395,
+      "height": 393,
+      "columns": 4,
+      "count": 8,
+      "anchorX": 204,
+      "anchorY": 363,
+      "ppu": 330,
+      "loop": true,
+      "order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "ends": [
+        0.38125,
+        0.7625,
+        1.14375,
+        1.525,
+        1.90625,
+        2.2875,
+        2.66875,
+        3.05
+      ]
+    },
+    {
+      "name": "baby_walk",
+      "width": 395,
+      "height": 393,
+      "columns": 4,
+      "count": 8,
+      "anchorX": 204,
+      "anchorY": 363,
+      "ppu": 330,
+      "loop": true,
+      "order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "ends": [
+        0.095,
+        0.19,
+        0.285,
+        0.38,
+        0.475,
+        0.57,
+        0.665,
+        0.76
+      ]
+    },
+    {
+      "name": "baby_fly",
+      "width": 395,
+      "height": 393,
+      "columns": 4,
+      "count": 8,
+      "anchorX": 204,
+      "anchorY": 363,
+      "ppu": 330,
+      "loop": true,
+      "order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "ends": [
+        0.10625,
+        0.2125,
+        0.31875,
+        0.425,
+        0.53125,
+        0.6375,
+        0.74375,
+        0.85
+      ]
+    },
+    {
+      "name": "baby_hungry",
+      "width": 395,
+      "height": 393,
+      "columns": 4,
+      "count": 8,
+      "anchorX": 204,
+      "anchorY": 363,
+      "ppu": 330,
+      "loop": true,
+      "order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "ends": [
+        0.36,
+        0.72,
+        1.08,
+        1.44,
+        1.8,
+        2.16,
+        2.52,
+        2.88
+      ]
+    },
+    {
+      "name": "baby_eat",
+      "width": 395,
+      "height": 393,
+      "columns": 4,
+      "count": 8,
+      "anchorX": 204,
+      "anchorY": 363,
+      "ppu": 330,
+      "loop": false,
+      "order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "ends": [
+        0.31875,
+        0.6375,
+        0.95625,
+        1.275,
+        1.59375,
+        1.9125,
+        2.23125,
+        2.55
+      ]
+    },
+    {
+      "name": "baby_rest",
+      "width": 395,
+      "height": 393,
+      "columns": 4,
+      "count": 8,
+      "anchorX": 204,
+      "anchorY": 363,
+      "ppu": 330,
+      "loop": true,
+      "order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "ends": [
+        0.3,
+        0.6,
+        0.9,
+        1.2,
+        1.5,
+        1.8,
+        2.1,
+        2.4
+      ]
+    },
+    {
+      "name": "baby_sleep",
+      "width": 395,
+      "height": 393,
+      "columns": 4,
+      "count": 8,
+      "anchorX": 204,
+      "anchorY": 363,
+      "ppu": 330,
+      "loop": true,
+      "order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "ends": [
+        0.4375,
+        0.875,
+        1.3125,
+        1.75,
+        2.1875,
+        2.625,
+        3.0625,
+        3.5
+      ]
+    },
+    {
+      "name": "baby_blink",
+      "width": 395,
+      "height": 393,
+      "columns": 4,
+      "count": 4,
+      "anchorX": 204,
+      "anchorY": 363,
+      "ppu": 330,
+      "loop": false,
+      "order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "ends": [
+        0.04,
+        0.08,
+        0.12,
+        0.16
+      ]
+    },
+    {
+      "name": "fx_hungry",
+      "width": 112,
+      "height": 109,
+      "columns": 4,
+      "count": 4,
+      "anchorX": 56,
+      "anchorY": 54,
+      "ppu": 345,
+      "loop": true,
+      "order": [
+        0,
+        1,
+        2,
+        3,
+        2,
+        1,
+        0
+      ],
+      "ends": [
+        0.56,
+        0.82,
+        1.62,
+        1.83,
+        2.15,
+        2.37,
+        2.88
+      ]
+    },
+    {
+      "name": "fx_bolt",
+      "width": 144,
+      "height": 84,
+      "columns": 4,
+      "count": 4,
+      "anchorX": 72,
+      "anchorY": 42,
+      "ppu": 178,
+      "loop": true,
+      "order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "ends": [
+        0.04,
+        0.08,
+        0.12,
+        0.16
+      ]
+    },
+    {
+      "name": "fx_hit",
+      "width": 144,
+      "height": 144,
+      "columns": 4,
+      "count": 8,
+      "anchorX": 72,
+      "anchorY": 72,
+      "ppu": 178,
+      "loop": false,
+      "order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "ends": [
+        0.06,
+        0.12,
+        0.18,
+        0.24,
+        0.3,
+        0.36,
+        0.42,
+        0.48
+      ]
+    }
+  ],
+  "release": 0.6,
+  "impact": 1.05
+}

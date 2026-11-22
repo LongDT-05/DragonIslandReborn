@@ -64,6 +64,12 @@ namespace DragonIslandReborn.Art.FireDragon
         readonly Queue<string> seenOperationQueue = new Queue<string>(MaxOperationHistory);
         readonly HashSet<string> seenOperationSet = new HashSet<string>(StringComparer.Ordinal);
         MaterialPropertyBlock tintBlock;
+        FireMotionRecoveryVisual recovery;
+        bool lookedForRecovery;
+        float recoveryCharge;
+        float recoveryAlpha = 1f;
+
+        bool HasRecovery => recovery != null && recovery.isActiveAndEnabled;
 
         DragonPresentationSnapshot lastSnapshot;
         bool hasSnapshot;
@@ -130,6 +136,7 @@ namespace DragonIslandReborn.Art.FireDragon
             }
             SyncHeadJawSlot();
             ScheduleNextBlink();
+            DrawRecovery(0f);
         }
 
         void OnDisable()
@@ -139,6 +146,11 @@ namespace DragonIslandReborn.Art.FireDragon
 
         void EnsureInit()
         {
+            if (!lookedForRecovery)
+            {
+                recovery = GetComponent<FireMotionRecoveryVisual>();
+                lookedForRecovery = true;
+            }
             if (tintBlock == null)
                 tintBlock = new MaterialPropertyBlock();
             if (animator == null)
@@ -204,6 +216,12 @@ namespace DragonIslandReborn.Art.FireDragon
         {
             EnsureInit();
 
+            if (HasRecovery && (snapshot.Stage != stage || snapshot.SpeciesId != FireDragonSpeciesContract.SpeciesId))
+            {
+                EmitEvent(DragonRigEventKind.CueRejectedStageRule, string.Empty, currentState);
+                return;
+            }
+
             // Latest revision wins; ignore stale revisions for the same dragon instance.
             if (hasSnapshot && snapshot.DragonId == dragonId && snapshot.Revision < appliedRevision)
             {
@@ -215,6 +233,11 @@ namespace DragonIslandReborn.Art.FireDragon
             {
                 seenOperationQueue.Clear();
                 seenOperationSet.Clear();
+                if (HasRecovery)
+                {
+                    recovery.ResetPhase();
+                    ClearTransientVisuals();
+                }
             }
 
             DragonVisualState sanitizedState = snapshot.State;
@@ -239,6 +262,7 @@ namespace DragonIslandReborn.Art.FireDragon
             hasSnapshot = true;
 
             ApplySnapshotInternal(lastSnapshot, forceAnimatorRebind: false);
+            DrawRecovery(0f);
             EmitEvent(DragonRigEventKind.SnapshotApplied, string.Empty, currentState);
         }
 
@@ -249,6 +273,12 @@ namespace DragonIslandReborn.Art.FireDragon
             facing = snapshot.Facing;
             expression = snapshot.Expression;
             currentState = snapshot.State;
+
+            if (HasRecovery && currentState == DragonVisualState.Death && !isDeathDissolving)
+            {
+                isDeathDissolving = true;
+                deathElapsed = 0f;
+            }
 
             if (currentState != DragonVisualState.Death)
             {
@@ -299,14 +329,23 @@ namespace DragonIslandReborn.Art.FireDragon
                 return false;
             }
 
+            if (HasRecovery && cue.Kind == DragonCueKind.AttackStart && currentState == DragonVisualState.Death)
+                return false;
+
+            if (HasRecovery && (cue.Kind is DragonCueKind.AttackLaunch or DragonCueKind.AttackFinish or DragonCueKind.AttackCancel)
+                && (!isAttackVisualActive || cue.OperationId != activeAttackOperationId))
+                return false;
+
             if (!string.IsNullOrEmpty(cue.OperationId) && cue.Kind != DragonCueKind.ResetToSnapshot)
             {
-                if (seenOperationSet.Contains(cue.OperationId))
+                // Recovery accepts different lifecycle phases of the same attack but rejects phase replays.
+                string key = HasRecovery ? ((int)cue.Kind).ToString() + ":" + cue.OperationId : cue.OperationId;
+                if (seenOperationSet.Contains(key))
                 {
                     EmitEvent(DragonRigEventKind.CueIgnoredDuplicate, cue.OperationId, currentState);
                     return false;
                 }
-                RememberOperation(cue.OperationId);
+                RememberOperation(key);
             }
 
             switch (cue.Kind)
@@ -349,6 +388,11 @@ namespace DragonIslandReborn.Art.FireDragon
                     if (!attackLaunchEventEmitted)
                     {
                         attackLaunchEventEmitted = true;
+                        if (HasRecovery)
+                        {
+                            attackVisualElapsed = Mathf.Max(attackVisualElapsed, FireMotionSheet.Release);
+                            DrawRecovery(0f);
+                        }
                         EmitEvent(DragonRigEventKind.AttackLaunchMarker, cue.OperationId, currentState);
                     }
                     return true;
@@ -420,6 +464,8 @@ namespace DragonIslandReborn.Art.FireDragon
             }
 
             worldPosition = socket.position;
+            if (role == DragonSocketRole.Mouth && HasRecovery && recovery.TryMouth(attackVisualElapsed, out Vector3 recoveredMouth))
+                worldPosition = recoveredMouth;
 
             if (role == DragonSocketRole.Mouth)
             {
@@ -436,6 +482,12 @@ namespace DragonIslandReborn.Art.FireDragon
                 }
 
                 // Derive forward from socket local -X (art faces Left) transformed to world
+                if (HasRecovery && recovery.MotionAvailable)
+                {
+                    forwardDirection = baseForward;
+                    return true;
+                }
+
                 Vector3 worldDir = socket.TransformDirection(Vector3.left);
                 Vector2 dir2 = new Vector2(worldDir.x, worldDir.y);
                 forwardDirection = dir2.sqrMagnitude > 0.0001f ? dir2.normalized : baseForward;
@@ -453,6 +505,7 @@ namespace DragonIslandReborn.Art.FireDragon
             float alpha = isDeathDissolving ? Mathf.Clamp01(1f - deathElapsed / DeathFadeDuration) : 1f;
             float glow = isAttackVisualActive ? EvaluateAttackGlow(attackVisualElapsed) : 0f;
             ApplyTintAndGlow(alpha, glow);
+            DrawRecovery(0f);
         }
 
         public void TriggerBlinkNow()
@@ -496,6 +549,7 @@ namespace DragonIslandReborn.Art.FireDragon
             else
                 ResetSmokePuffs();
             SyncHeadJawSlot();
+            DrawRecovery(0f, Mathf.Max(attackSampleTime, 0f));
         }
 
         void Update()
@@ -507,12 +561,34 @@ namespace DragonIslandReborn.Art.FireDragon
             UpdateHungryBubble(currentState == DragonVisualState.Hungry || expression == DragonExpression.Hungry, Time.time);
             UpdateAttackVisual(dt);
             UpdateDeathVisual(dt);
+            DrawRecovery(dt);
         }
 
         void LateUpdate()
         {
             UpdateHeadAimAdditive();
             SyncHeadJawSlot();
+        }
+
+        void DrawRecovery(float dt, float sample = -1f)
+        {
+            if (recovery == null) return;
+            bool closed = currentState == DragonVisualState.Sleep || currentState == DragonVisualState.Rest
+                || expression == DragonExpression.Relaxed;
+            bool hungry = currentState == DragonVisualState.Hungry || expression == DragonExpression.Hungry;
+            recovery.SetTint(new Color(worldTint.r, worldTint.g, worldTint.b, worldTint.a * recoveryAlpha));
+            recovery.Draw(rigRoot, stage, currentState, dt, attackVisualElapsed, blinkTimer, closed, hungry, recoveryCharge, sample);
+            if (bodyRenderers != null)
+                foreach (Renderer renderer in bodyRenderers)
+                    HideBehindRecovery(renderer);
+            HideBehindRecovery(hungryBubbleRenderer);
+            HideBehindRecovery(mouthGlowRenderer);
+        }
+
+        void HideBehindRecovery(Renderer renderer)
+        {
+            if (renderer != null && renderer != shadowRenderer)
+                renderer.forceRenderingOff = recovery.MotionAvailable;
         }
 
         /// <summary>
@@ -618,16 +694,17 @@ namespace DragonIslandReborn.Art.FireDragon
             if (!isAttackVisualActive) return;
 
             attackVisualElapsed += dt;
-            float duration = FireDragonSpeciesContract.AdultAttackClipDuration;
-            float norm = Mathf.Clamp01(attackVisualElapsed / duration);
+            float duration = HasRecovery ? recovery.AttackDuration : FireDragonSpeciesContract.AdultAttackClipDuration;
+            float launch = HasRecovery ? FireMotionSheet.Release : duration * FireDragonSpeciesContract.AdultAttackLaunchNormalizedTime;
 
             float glow = EvaluateAttackGlow(attackVisualElapsed);
             SetMouthGlow(glow);
             ApplyTintAndGlow(1f, glow * 0.42f);
 
-            if (!attackLaunchEventEmitted && norm >= FireDragonSpeciesContract.AdultAttackLaunchNormalizedTime)
+            if (!attackLaunchEventEmitted && attackVisualElapsed >= launch)
             {
                 attackLaunchEventEmitted = true;
+                DrawRecovery(0f);
                 EmitEvent(DragonRigEventKind.AttackLaunchMarker, activeAttackOperationId, currentState);
             }
 
@@ -688,6 +765,12 @@ namespace DragonIslandReborn.Art.FireDragon
 
         float EvaluateAttackGlow(float elapsed)
         {
+            if (HasRecovery)
+            {
+                float release = FireMotionSheet.Release;
+                return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.20f, release, elapsed))
+                    * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(release, .78f, elapsed)));
+            }
             float norm = Mathf.Clamp01(elapsed / FireDragonSpeciesContract.AdultAttackClipDuration);
             if (norm < 0.14f || norm > 0.72f) return 0f;
             if (norm < 0.48f)
@@ -740,6 +823,7 @@ namespace DragonIslandReborn.Art.FireDragon
 
         void SetMouthGlow(float intensity)
         {
+            recoveryCharge = intensity;
             if (mouthGlowRenderer == null) return;
             bool visible = intensity > 0.02f;
             mouthGlowRenderer.enabled = visible;
@@ -755,6 +839,7 @@ namespace DragonIslandReborn.Art.FireDragon
 
         void ApplyTintAndGlow(float alphaMultiplier, float glowIntensity)
         {
+            recoveryAlpha = alphaMultiplier;
             if (bodyRenderers == null) return;
             Color finalColor = new Color(worldTint.r, worldTint.g, worldTint.b, worldTint.a * alphaMultiplier);
 

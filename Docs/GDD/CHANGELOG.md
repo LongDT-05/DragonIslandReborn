@@ -64,3 +64,7 @@ Chốt mốc tham chiếu 30★ × 30★ là 1.000 Hồng Ngọc. Bảng phí th
 ## 22-11-2026 · COMMON-COMBAT-001
 
 - Thêm hồ sơ chiến đấu cho năm hệ phổ biến, HP theo loài, sát thương khi chạm và ba hiệu ứng làm chậm tốc đánh, choáng, làm chậm di chuyển. Ghi nguồn ảnh và giá trị dùng để thử trong [Living GDD](COMMON-COMBAT-001.md).
+
+## 22-11-2026 · FIRE-MOTION-RECOVERY
+
+- Thêm biến thể prefab Rồng Lửa và scene QA theo ngoại lệ technical art của chủ dự án. Adult dùng pose Motion Demo, Baby có chuyển động từ lớp RGBA gốc. Dùng lại presenter, khói và cơ chế lật hướng của rig v8. [Thiết kế và giới hạn](FIRE-MOTION-RECOVERY.md)
