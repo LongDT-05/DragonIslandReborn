@@ -20,4 +20,4 @@ Mỗi mục ghi riêng nguồn quyết định, nhãn, bằng chứng triển kh
 ## Giai đoạn phát triển
 
 - [GDB-002 · Runbook baseline](GDB-002-BASELINE.md) có bộ kiểm tra logic và ca smoke để ghi save thực tế.
-- [DRAGON-001 · Thiết kế dữ liệu và Shared Contracts](DRAGON-001-DESIGN.md) đang PROPOSED, chờ bằng chứng baseline và review phần tích hợp.
+- [DRAGON-001 · Thiết kế dữ liệu và Shared Contracts](DRAGON-001-DESIGN.md) đang IN DEVELOPMENT. Lát 1 có gameplay và lưu bền vững sau khi Gemini xác nhận baseline. Hợp đồng tích hợp tiếp tục qua task Shared.

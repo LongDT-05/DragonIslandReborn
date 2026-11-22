@@ -47,3 +47,7 @@ Dùng **tài khoản hệ điều hành thử riêng** có Unity đã kích ho�
 | PLAY-RELOAD | Xuất save qua **Dragon Island → Baseline → Export construction test save** trước khi thoát. Thoát Play Mode và đóng Editor, mở lại, chạy Đảo 1 và xuất save lần hai. So wallet, cấp, ô trống và tài nguyên. Kho/timestamp có thể đổi theo sản lượng offline. Đối chiếu túi/pod prototype reset theo phiên và ghi là giới hạn đã biết. |
 
 Ghi SHA, Unity version, OS, từng ID và expected/actual, vị trí log và JSON trước/sau, ảnh nếu cần để chẩn đoán. Cần xác nhận compile và 4/4 ca tự động, đủ bốn ca Play Mode với fixture, và triage mọi sai lệch trước khi mở triển khai DRAGON-001. Giới hạn prototype đã biết được ghi nhận riêng với lỗi baseline mới.
+
+## Kết quả sau khi Gemini xác minh
+
+Gate đạt với Unity 6000.3.28f1 tại commit `7605952`. Cả bốn nhóm batch và bốn ca Play Mode đạt. Xem [log marker, biên bản smoke và JSON PlayerPrefs trước/sau](../Handoffs/GDB-001.md#test-results). [DRAGON-001](DRAGON-001-DESIGN.md) dùng JSON trước khi tải lại làm fixture migration.
