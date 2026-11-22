@@ -32,11 +32,11 @@ Nguồn quyết định là chỉ dẫn của chủ dự án ngày 22-11-2026. M
 
 ### Giá Đột phá
 
-Mốc tham chiếu từ ảnh là **Đột phá II tốn 100 Bụi Tiên và 2 Đá Đột Phá**. Chủ dự án chốt **Đột phá I chỉ cần 50 Bụi Tiên**. Đối với III–VIII, mức đề xuất tăng 50 Bụi Tiên và 1 Đá Đột Phá mỗi mốc sau II. Bảng ghi chi phí riêng để lên từng mốc.
+Mốc tham chiếu từ ảnh là **Đột phá II tốn 100 Bụi Tiên và 2 Đá Đột Phá**. Chủ dự án chốt **Đột phá I cần 50 Bụi Tiên và 1 Đá Đột Phá**. Đối với III–VIII, mức đề xuất tăng 50 Bụi Tiên và 1 Đá Đột Phá mỗi mốc sau II. Bảng ghi chi phí riêng để lên từng mốc.
 
 | Đột phá | Bụi Tiên | Đá Đột Phá |
 | --- | ---: | ---: |
-| I | 50 | 0 |
+| I | 50 | 1 |
 | II | 100 | 2 |
 | III | 150 | 3 |
 | IV | 200 | 4 |
@@ -45,7 +45,7 @@ Mốc tham chiếu từ ảnh là **Đột phá II tốn 100 Bụi Tiên và 2 �
 | VII | 350 | 7 |
 | VIII | 400 | 8 |
 
-Tổng chi từ chưa Đột phá đến VIII là **1.800 Bụi Tiên và 35 Đá Đột Phá**.
+Tổng chi từ chưa Đột phá đến VIII là **1.800 Bụi Tiên và 36 Đá Đột Phá**.
 
 ## Sao Baby và phí lai · PROPOSED
 
