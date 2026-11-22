@@ -27,9 +27,12 @@ namespace DragonIslandReborn.Art.FireDragon
         };
 
         SpriteRenderer body, bubble, flash;
+        FirePoseInterpolation interpolation;
         Transform visualRoot;
         DragonVisualState lastState;
         float phase;
+        float flightClock;
+        float lift;
         bool hasState;
         bool adult;
         bool flight;
@@ -37,6 +40,7 @@ namespace DragonIslandReborn.Art.FireDragon
 
         internal float AttackDuration => FireMotionSheet.Find("adult_attack")?.Duration ?? 1.32f;
         internal bool MotionAvailable { get; private set; }
+        internal bool IsInterpolating => interpolation != null && interpolation.IsInterpolating;
 
         internal void SetTint(Color value) => tint = value;
         internal void ResetPhase() => hasState = false;
@@ -51,11 +55,17 @@ namespace DragonIslandReborn.Art.FireDragon
             }
 
             adult = stage == DragonVisualStage.Adult;
+            if (!hasState)
+            {
+                lift = 0f;
+                flightClock = 0f;
+            }
             if (!hasState || lastState != state)
             {
+                if (!hasState || !SharesFlightLoop(lastState, state))
+                    phase = 0f;
                 lastState = state;
                 hasState = true;
-                phase = 0f;
             }
             if (sample >= 0f) phase = sample;
             else phase += delta;
@@ -79,7 +89,9 @@ namespace DragonIslandReborn.Art.FireDragon
             if (adult && state == DragonVisualState.Idle && forceClosed)
                 clip = "adult_sleep";
 
-            Sprite frame = FireMotionSheet.Sample(clip, at);
+            var timeline = FireMotionSheet.Find(clip);
+            var pose = timeline == null ? default : BodyBlend(timeline, at);
+            Sprite frame = timeline == null ? null : FireMotionSheet.GetFrame(timeline, pose.From);
             if (frame == null)
             {
                 SetVisible(false);
@@ -93,14 +105,18 @@ namespace DragonIslandReborn.Art.FireDragon
                 // Keep the layered FX with this dragon when several copies overlap.
                 visualRoot.gameObject.AddComponent<SortingGroup>();
                 body = CreateSprite("Body", 0);
+                interpolation = new FirePoseInterpolation(body);
                 bubble = CreateSprite("Hunger", 1);
                 flash = CreateSprite("Mouth charge", 2);
             }
             SetVisible(true);
-            float bob = flight ? (adult ? .075f : .085f) + .007f * Mathf.Sin((phase * Mathf.PI * 2f / .85f) - 1.15f) : 0f;
+            flightClock = sample >= 0f ? sample : flightClock + delta;
+            lift = sample >= 0f ? (flight ? 1f : 0f) : Mathf.MoveTowards(lift, flight ? 1f : 0f, delta / .12f);
+            float bob = lift * ((adult ? .075f : .085f) + .007f * Mathf.Sin((flightClock * Mathf.PI * 2f / .85f) - 1.15f));
             visualRoot.localPosition = new Vector3(0f, bob, -.01f);
-            if (body.sprite != frame) body.sprite = frame;
-            body.color = tint;
+            bool exactPose = (state == DragonVisualState.Idle && (forceClosed || blinkTime >= 0f))
+                || (adult && state == DragonVisualState.Rest);
+            interpolation.Draw(timeline, frame, exactPose ? default : pose, tint);
 
             bubble.enabled = hungry && !flight;
             if (bubble.enabled)
@@ -147,10 +163,21 @@ namespace DragonIslandReborn.Art.FireDragon
             return true;
         }
 
-        static Vector3 LocalMouth(float at)
+        static bool SharesFlightLoop(DragonVisualState first, DragonVisualState second) =>
+            (first is DragonVisualState.Fly or DragonVisualState.CombatFly)
+            && (second is DragonVisualState.Fly or DragonVisualState.CombatFly);
+
+        static FireMotionSheet.PoseBlend BodyBlend(FireMotionSheet.Clip clip, float at)
+        {
+            float hold = clip.name == "adult_attack" && clip.Frame(at) == 3 ? FireMotionSheet.Release : 0f;
+            return clip.Blend(at, hold);
+        }
+
+        Vector3 LocalMouth(float at)
         {
             var clip = FireMotionSheet.Find("adult_attack");
-            Vector2 pixel = AttackMouth[clip.Frame(at)];
+            var blend = BodyBlend(clip, at);
+            Vector2 pixel = Vector2.Lerp(AttackMouth[blend.From], AttackMouth[blend.Next], interpolation.IsInterpolating ? blend.Weight : 0f);
             return new Vector3((pixel.x - clip.anchorX) / clip.ppu, (clip.anchorY - pixel.y) / clip.ppu, 0f);
         }
 

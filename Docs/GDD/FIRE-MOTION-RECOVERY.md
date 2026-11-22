@@ -28,3 +28,7 @@ Tỷ lệ root dùng cấu hình hiện có Adult 1,50 và Baby 0,96. Mật đ�
 ## Sửa lỗi nạp prefab
 
 Ảnh Unity từ máy chủ dự án ghi lỗi `Missing real prefab variant for Adult` khi mở preview trên PR #23. Bản sửa dùng hai prefab root lưu đầy đủ với GUID recovery đã có. Menu xác thực presenter, đúng lứa, Animator và component recovery. Nếu bản import thiếu binding, menu yêu cầu Unity lưu lại từ prefab v8 rồi kiểm tra trước khi mở scene. [Handoff sửa lỗi](../Handoffs/FIRE-MOTION-PREVIEW-FIX.md)
+
+## Làm mượt giữa pose
+
+Phản hồi trên Unity sau PR #24 ghi nhận chuyển động còn khựng giữa các nhịp. Nguyên nhân là renderer giữ một sprite tới cuối đoạn rồi đổi ngay. FIRE-MOTION-SMOOTHING dùng bản đồ dịch chuyển hai chiều giữa các pose đã có. Shader dịch nét và silhouette rồi trộn alpha, dùng cùng atlas màu. Walk/Fly nội suy theo nhịp đều và nối vòng. Chuyển Fly ↔ Combat Fly tiếp tục pha cánh. Thân lên hoặc xuống độ cao trình bày trong 0,12 giây. Khoảng nghỉ trong các động tác dài và pose nhả cầu lửa 0,60 giây vẫn có điểm neo. Hai lần đổi tư thế cánh mạnh trong Adult Fly dùng cửa sổ 35 ms để hạn chế bóng chồng. Các động tác khác nhau vẫn chuyển tại pose gốc của state đích. Khi shader hoặc dữ liệu thiếu, renderer phát pose theo cách cũ. [Handoff làm mượt](../Handoffs/FIRE-MOTION-SMOOTHING.md)

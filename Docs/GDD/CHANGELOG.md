@@ -72,3 +72,7 @@ Chốt mốc tham chiếu 30★ × 30★ là 1.000 Hồng Ngọc. Bảng phí th
 ## 22-11-2026 · FIRE-MOTION-PREVIEW-FIX
 
 - Sửa lỗi preview dừng ở prefab Adult. Hai prefab recovery giữ GUID đã phát hành, dùng binding root đầy đủ và có đường tự sửa qua Unity Editor.
+
+## 22-11-2026 · FIRE-MOTION-SMOOTHING
+
+- Thêm nội suy theo chuyển động giữa pose của Rồng Lửa Baby và Adult. Giữ nguồn pose, rig, prefab, điểm nhả cầu lửa và luật gameplay.

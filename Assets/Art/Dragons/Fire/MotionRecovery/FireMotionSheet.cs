@@ -30,18 +30,54 @@ namespace DragonIslandReborn.Art.FireDragon
             public int[] order;
             public float[] ends;
             public bool loop;
+            internal bool Locomotion => name.EndsWith("_walk", StringComparison.Ordinal)
+                || name.EndsWith("_fly", StringComparison.Ordinal);
             internal float Duration => ends[ends.Length - 1];
 
-            internal int Frame(float time)
+            internal int Frame(float time) => order[Segment(ClipTime(time))];
+
+            internal PoseBlend Blend(float time, float holdCurrentUntil = 0f)
             {
-                float phase = loop ? time % Duration : Mathf.Clamp(time, 0f, Duration);
+                float at = ClipTime(time);
+                int segment = Segment(at);
+                int from = order[segment];
+                if (!loop && segment == order.Length - 1) return new PoseBlend(segment, from, from, 0f);
+                int next = order[(segment + 1) % order.Length];
+                float end = ends[segment];
+                // The source changes wing overlap sharply on these two downstroke/upstroke cuts.
+                bool wingTurn = name == "adult_fly" && (from == 1 || from == 4);
+                float window = wingTurn ? .035f : Locomotion ? .22f : .16f;
+                float start = Mathf.Max(segment == 0 ? 0f : ends[segment - 1], end - window);
+                start = Mathf.Max(start, holdCurrentUntil);
+                float t = at <= start || start >= end || from == next ? 0f : Mathf.Clamp01((at - start) / (end - start));
+                return new PoseBlend(segment, from, next, Locomotion ? t : t * t * (3f - 2f * t));
+            }
+
+            float ClipTime(float time) => loop ? Mathf.Max(time, 0f) % Duration : Mathf.Clamp(time, 0f, Duration);
+
+            int Segment(float at)
+            {
                 for (int i = 0; i < ends.Length; i++)
-                    if (phase < ends[i]) return order[i];
-                return order[order.Length - 1];
+                    if (at < ends[i]) return i;
+                return order.Length - 1;
             }
         }
 
 #pragma warning restore CS0649
+
+        internal readonly struct PoseBlend
+        {
+            internal readonly int Segment, From, Next;
+            internal readonly float Weight;
+
+            internal PoseBlend(int segment, int from, int next, float weight)
+            {
+                Segment = segment;
+                From = from;
+                Next = next;
+                Weight = weight;
+            }
+        }
 
         static Catalog Source
         {
@@ -69,7 +105,12 @@ namespace DragonIslandReborn.Art.FireDragon
         internal static Sprite Sample(string name, float time)
         {
             Clip clip = Find(name);
-            if (clip == null) return null;
+            return clip == null ? null : GetFrame(clip, clip.Frame(time));
+        }
+
+        internal static Sprite GetFrame(Clip clip, int index)
+        {
+            string name = clip.name;
             if (!cache.TryGetValue(name, out Sprite[] sprites))
             {
                 var texture = Resources.Load<Texture2D>(Root + name);
@@ -91,7 +132,7 @@ namespace DragonIslandReborn.Art.FireDragon
                 }
                 cache.Add(name, sprites);
             }
-            return sprites[clip.Frame(time)];
+            return sprites[index];
         }
     }
 }
