@@ -1,4 +1,4 @@
-# Deterministic chroma-key extraction, true split-jaw & plump chibi sculpting pipeline for FIRE-RIG-001
+﻿# Deterministic chroma-key extraction, true split-jaw & plump chibi sculpting pipeline for FIRE-RIG-001
 # Provenance: Extracts modular RGBA parts from Tools/ArtSources/FireDragon/Generated/*.jpg
 # into Assets/Art/Dragons/Fire/Textures/{Adult,Baby}/*.png with spill suppression & socket feathering.
 
@@ -237,8 +237,8 @@ public static class FireDragonPartExtractor
             byte[] buf = new byte[stride * h];
             Marshal.Copy(data.Scan0, buf, 0, buf.Length);
 
-            // Normalized upper-lip curve (nx in 0..1 -> max keep ny in 0..1) measured directly on baby_split_grid.png
-            // Snout bottom at nx=0.10 -> ny=0.72, mid smile nx=0.35 -> ny=0.73, mouth corner nx=0.52 -> ny=0.65, cheek back nx=0.78 -> ny=0.74
+            // Smooth upper-lip carve following Baby's actual smile curve while preserving the full round cheek on the right!
+            // Snout bottom nx=0.08 -> ny=0.73, mid-lip nx=0.34 -> ny=0.75, mouth corner nx=0.52 -> ny=0.69, round cheek nx=0.78 -> ny=0.84
             for (int y = 0; y < h; y++)
             {
                 float ny = (float)y / h;
@@ -247,26 +247,39 @@ public static class FireDragonPartExtractor
                 {
                     float nx = (float)x / w;
                     float lipY;
-                    if (nx < 0.25f)
-                        lipY = 0.695f + (nx / 0.25f) * 0.025f;
-                    else if (nx < 0.50f)
-                        lipY = 0.720f - ((nx - 0.25f) / 0.25f) * 0.075f;
-                    else if (nx < 0.72f)
-                        lipY = 0.645f + ((nx - 0.50f) / 0.22f) * 0.085f;
+                    if (nx < 0.34f)
+                    {
+                        float t = nx / 0.34f;
+                        lipY = 0.725f + (float)Math.Sin(t * Math.PI * 0.5) * 0.025f;
+                    }
+                    else if (nx < 0.54f)
+                    {
+                        float t = (nx - 0.34f) / 0.20f;
+                        float s = t * t * (3f - 2f * t);
+                        lipY = 0.750f - s * 0.060f;
+                    }
+                    else if (nx < 0.78f)
+                    {
+                        float t = (nx - 0.54f) / 0.24f;
+                        float s = t * t * (3f - 2f * t);
+                        lipY = 0.690f + s * 0.165f;
+                    }
                     else
-                        lipY = 0.730f + ((nx - 0.72f) / 0.28f) * 0.04f;
+                    {
+                        lipY = 0.855f + ((nx - 0.78f) / 0.22f) * 0.08f;
+                    }
 
-                    // Keep everything strictly above the upper-lip curve; erase the open mouth cavity & lower jaw below it!
+                    // Crisp 2px anti-aliased cut strictly below the upper lip so the open jaw shows cleanly without white fuzz!
                     if (ny > lipY)
                     {
                         float excess = (ny - lipY) * h;
-                        if (excess > 4f)
+                        if (excess > 2.2f)
                         {
                             buf[ro + x * 4 + 3] = 0;
                         }
                         else
                         {
-                            float keep = 1f - excess / 4f;
+                            float keep = 1f - excess / 2.2f;
                             buf[ro + x * 4 + 3] = (byte)Math.Round(buf[ro + x * 4 + 3] * keep);
                         }
                     }
@@ -317,8 +330,30 @@ public static class FireDragonPartExtractor
         }
     }
 
+    // Trims standalone collar plug below Baby_HeadClosed chin outline cleanly.
+    public static void TrimBelowRow(string pngPath, int maxKeepRow, int padBottom)
+    {
+        byte[] bytes = File.ReadAllBytes(pngPath);
+        using (var ms = new MemoryStream(bytes))
+        using (var src = new Bitmap(ms))
+        {
+            int keepH = Math.Min(src.Height, maxKeepRow);
+            int outH = keepH + padBottom;
+            using (var dst = new Bitmap(src.Width, outH, PixelFormat.Format32bppArgb))
+            {
+                using (var g = Graphics.FromImage(dst))
+                {
+                    g.Clear(Color.Transparent);
+                    g.CompositingMode = CompositingMode.SourceCopy;
+                    g.DrawImage(src, new Rectangle(0, 0, src.Width, keepH), new Rectangle(0, 0, src.Width, keepH), GraphicsUnit.Pixel);
+                }
+                dst.Save(pngPath, ImageFormat.Png);
+            }
+        }
+    }
+
     // Sculpts Baby_Torso into a smooth, adorable, plump upright teardrop/pear body
-    // matching fire_dragon_baby_design_sheet.jpg (eliminates the protruding rear "tumor" bulge!).
+    // matching fire_dragon_baby_design_sheet.jpg (keeps belly WIDE and chubby while smoothing the rear hump).
     public static void SculptPlumpBabyTorso(string pngPath)
     {
         byte[] bytes = File.ReadAllBytes(pngPath);
@@ -326,8 +361,7 @@ public static class FireDragonPartExtractor
         using (var src = new Bitmap(ms))
         {
             int sw = src.Width, sh = src.Height;
-            // Compress only the right-side excess bulge horizontally while preserving the plump golden belly on the left!
-            int dw = (int)Math.Round(sw * 0.78f);
+            int dw = (int)Math.Round(sw * 0.88f);
             int dh = sh;
             using (var dst = new Bitmap(dw, dh, PixelFormat.Format32bppArgb))
             {
@@ -377,6 +411,79 @@ public static class FireDragonPartExtractor
                 dst.UnlockBits(dData);
                 dst.Save(pngPath, ImageFormat.Png);
             }
+        }
+    }
+
+    // Removes the image-generator's flat sliced-oval neck cross-section cap cleanly from Adult_Torso / Baby_Torso
+    // and smoothly feathers the top neck collar into shaded crimson so zero pink/white/red cut-edge ever peeks out!
+    public static void CleanNeckCap(string pngPath, float eraseTopFrac, float fadeEndFrac, bool tintBrightCap)
+    {
+        byte[] bytes = File.ReadAllBytes(pngPath);
+        using (var ms = new MemoryStream(bytes))
+        using (var bmp = new Bitmap(ms))
+        {
+            int w = bmp.Width, h = bmp.Height;
+            var rect = new Rectangle(0, 0, w, h);
+            var data = bmp.LockBits(rect, ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);
+            int stride = data.Stride;
+            byte[] buf = new byte[stride * h];
+            Marshal.Copy(data.Scan0, buf, 0, buf.Length);
+
+            int minY = h, maxY = 0;
+            for (int y = 0; y < h; y++)
+            {
+                int ro = y * stride;
+                for (int x = 0; x < w; x++)
+                    if (buf[ro + x * 4 + 3] > 20)
+                    {
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                    }
+            }
+            float bh = Math.Max(1f, maxY - minY);
+
+            for (int y = minY; y <= maxY; y++)
+            {
+                float ny = (y - minY) / bh;
+                if (ny > fadeEndFrac + 0.06f) continue;
+                int ro = y * stride;
+                for (int x = 0; x < w; x++)
+                {
+                    int idx = ro + x * 4;
+                    byte a = buf[idx + 3];
+                    if (a == 0) continue;
+
+                    if (ny < eraseTopFrac)
+                    {
+                        buf[idx + 3] = 0;
+                        continue;
+                    }
+
+                    if (ny < fadeEndFrac)
+                    {
+                        float t = (ny - eraseTopFrac) / Math.Max(0.001f, fadeEndFrac - eraseTopFrac);
+                        float smooth = t * t * (3f - 2f * t);
+                        buf[idx + 3] = (byte)Math.Round(a * smooth);
+                    }
+
+                    if (tintBrightCap && ny < fadeEndFrac + 0.05f)
+                    {
+                        // Suppress pale pink/white cross-section highlights at the very top of the neck
+                        byte b = buf[idx + 0], g = buf[idx + 1], r = buf[idx + 2];
+                        bool isPalePinkOrWhite = (b > 75 && g > 75 && r > 150) || (r > 185 && g < 85 && b < 85 && ny < fadeEndFrac + 0.02f);
+                        if (isPalePinkOrWhite)
+                        {
+                            buf[idx + 2] = (byte)Math.Min((int)r, 178);
+                            buf[idx + 1] = (byte)Math.Min((int)g, 38);
+                            buf[idx + 0] = (byte)Math.Min((int)b, 22);
+                        }
+                    }
+                }
+            }
+
+            Marshal.Copy(buf, 0, data.Scan0, buf.Length);
+            bmp.UnlockBits(data);
+            bmp.Save(pngPath, ImageFormat.Png);
         }
     }
 
@@ -585,8 +692,10 @@ $adultLimbs  = Join-Path $gen "adult_parts_limbs.jpg"
 $babySplit   = Join-Path $gen "baby_split_core.jpg"
 $babyLimbsV2 = Join-Path $gen "baby_chubby_limbs.jpg"
 
-Write-Output "=== Extracting True Split-Jaw Adult Fire Dragon Parts ==="
-# From adult_split_head_torso.jpg (1024x1024): Top-Left = True Upper Head, Bottom-Left = True Lower Jaw w/ Tongue, Right = Plump Chibi Torso
+Write-Output "=== Extracting True Split-Jaw + Seamless Closed-Smile Adult Fire Dragon Parts ==="
+# Closed-smile approved head (used when jaw is closed: 100% seamless chin & smile!)
+Write-Output ([FireDragonPartExtractor]::ExtractCell($adultCore, 2, 2, 0, 1, $false, 8, (Join-Path $adultOut "Adult_HeadClosed.png")))
+# True split-jaw upper head & articulated lower jaw w/ tongue (swapped in automatically when jaw opens > 4 deg!)
 Write-Output ([FireDragonPartExtractor]::ExtractRegion($adultSplit,   0,   0, 585, 515, $false, 8, (Join-Path $adultOut "Adult_HeadUpper.png")))
 Write-Output ([FireDragonPartExtractor]::ExtractRegion($adultSplit,   0, 515, 455, 505, $false, 8, (Join-Path $adultOut "Adult_JawLower.png")))
 Write-Output ([FireDragonPartExtractor]::ExtractRegion($adultSplit, 465, 200, 555, 620, $false, 8, (Join-Path $adultOut "Adult_Torso.png")))
@@ -603,14 +712,20 @@ Write-Output ([FireDragonPartExtractor]::ExtractCell($adultLimbs, 2, 3, 1, 2, $f
 [FireDragonPartExtractor]::FeatherInternalSocket((Join-Path $adultOut "Adult_HindLegNear.png"), 0, 0.22)
 [FireDragonPartExtractor]::FeatherInternalSocket((Join-Path $adultOut "Adult_WingNear.png"),    2, 0.24)
 [FireDragonPartExtractor]::FeatherInternalSocket((Join-Path $adultOut "Adult_Tail.png"),        1, 0.16)
-[FireDragonPartExtractor]::FeatherInternalSocket((Join-Path $adultOut "Adult_Torso.png"),       3, 0.14)
+[FireDragonPartExtractor]::CleanNeckCap((Join-Path $adultOut "Adult_Torso.png"), 0.145, 0.215, $true)
 [FireDragonPartExtractor]::GenerateMouthBack((Join-Path $adultOut "Adult_MouthBack.png"), $true)
 
-Write-Output "=== Extracting True Split-Jaw & Plump Chubby Baby Fire Dragon Parts ==="
+Write-Output "=== Extracting True Split-Jaw + Seamless Closed-Smile Baby Fire Dragon Parts ==="
+$babyCore = Join-Path $gen "baby_parts_core.jpg"
 Write-Output ([FireDragonPartExtractor]::ExtractCell($babySplit, 2, 2, 0, 0, $false, 8, (Join-Path $babyOut "Baby_Torso.png")))
 [FireDragonPartExtractor]::SculptPlumpBabyTorso((Join-Path $babyOut "Baby_Torso.png"))
-[FireDragonPartExtractor]::FeatherInternalSocket((Join-Path $babyOut "Baby_Torso.png"), 3, 0.14)
+[FireDragonPartExtractor]::CleanNeckCap((Join-Path $babyOut "Baby_Torso.png"), 0.088, 0.165, $true)
 
+# Complete seamless adorable smiling Baby head (used when jaw is closed — ZERO missing chin or collar stub!)
+Write-Output ([FireDragonPartExtractor]::ExtractCell($babyCore, 2, 2, 0, 1, $false, 8, (Join-Path $babyOut "Baby_HeadClosed.png")))
+[FireDragonPartExtractor]::TrimBelowRow((Join-Path $babyOut "Baby_HeadClosed.png"), 330, 8)
+
+# Split upper head & hinged lower jaw w/ tongue (swapped in automatically when Baby opens mouth to eat!)
 Write-Output ([FireDragonPartExtractor]::ExtractCell($babySplit, 2, 2, 0, 1, $false, 8, (Join-Path $babyOut "Baby_Head.png")))
 [FireDragonPartExtractor]::CarveBabyUpperHead((Join-Path $babyOut "Baby_Head.png"))
 
@@ -634,10 +749,10 @@ Write-Output ([FireDragonPartExtractor]::ExtractCell($babyLimbsV2, 2, 3, 1, 2, $
 [FireDragonPartExtractor]::GenerateMouthBack((Join-Path $babyOut "Baby_MouthBack.png"), $false)
 
 Write-Output "=== Generating Eyelid Overlays ==="
-# Aligned to the new true-split Adult_HeadUpper & Baby_Head!
+# Aligned directly to Adult_HeadClosed & Baby_HeadClosed (eyes stay closed only during closed-mouth Blink/Rest/Sleep!)
 [FireDragonPartExtractor]::GenerateEyelids(
-    (Join-Path $adultOut "Adult_HeadUpper.png"),
-    0.465, 0.555, 0.100, 0.122, -24.0,
+    (Join-Path $adultOut "Adult_HeadClosed.png"),
+    0.456, 0.556, 0.104, 0.128, -24.0,
     [System.Drawing.Color]::FromArgb(255, 244, 62, 26),
     [System.Drawing.Color]::FromArgb(255, 198, 22, 16),
     [System.Drawing.Color]::FromArgb(255, 62, 14, 10),
@@ -645,8 +760,8 @@ Write-Output "=== Generating Eyelid Overlays ==="
     (Join-Path $adultOut "Adult_EyelidClosed.png"))
 
 [FireDragonPartExtractor]::GenerateEyelids(
-    (Join-Path $babyOut "Baby_Head.png"),
-    0.588, 0.612, 0.145, 0.215, -6.0,
+    (Join-Path $babyOut "Baby_HeadClosed.png"),
+    0.576, 0.590, 0.150, 0.216, -6.0,
     [System.Drawing.Color]::FromArgb(255, 248, 66, 28),
     [System.Drawing.Color]::FromArgb(255, 206, 24, 18),
     [System.Drawing.Color]::FromArgb(255, 62, 14, 10),

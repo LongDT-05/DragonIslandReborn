@@ -136,7 +136,7 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("FIRE-RIG-001 BUILD PASS: Built v4 True Split-Jaw Chibi Adult & Baby skinned rigs, clips, controllers, prefabs and preview scene.");
+            Debug.Log("FIRE-RIG-001 BUILD PASS: Built v5 Reference-Faithful Split-Jaw Adult & Baby skinned rigs, clips, controllers, prefabs and preview scene.");
         }
 
         public static void BuildAllBatch()
@@ -276,33 +276,31 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
 
                 BoneSet b = CreateAdultBones(rootGo.transform);
 
-                // TRUE SPLIT-JAW layering:
-                //   22: MouthBack (dark fiery inner throat behind both HeadUpper & JawLower, hidden when closed)
-                //   26: JawLower  (REAL articulated red lower jaw + sculpted tongue, hinges genuinely on Jaw bone!)
-                //   28: MouthGlow (concentrated fiery glow inside the real open mouth cavity, behind upper fangs)
-                //   30: HeadUpper (REAL upper skull + upper snout + upper fangs — NO lower jaw painted!)
+                // Proportions measured directly 1:1 from approved Adult.png (10x10 grid):
+                // Broad plump heroic torso (0.61 wide > head 0.555!), sturdy thick legs, big wings,
+                // seamless HeadClosed when mouth is closed, swapping cleanly to true split-jaw HeadUpper+JawLower when opening!
                 var parts = new[]
                 {
-                    new PartSpec { Name = "WingFar",     TextureFile = "Adult_WingFar.png",     Center = new Vector2( 0.135f, 0.585f), Size = new Vector2(0.500f, 0.360f), GridX = 14, GridY = 10, SortingOrder = -50, ZOffset =  0.050f, InfluenceBones = new[] { b.Chest, b.WingUpperFar, b.WingForeFar, b.WingTipFar }, Sigma = 0.17f },
-                    new PartSpec { Name = "HindLegFar",  TextureFile = "Adult_HindLegFar.png",  Center = new Vector2( 0.030f, 0.178f), Size = new Vector2(0.210f, 0.340f), GridX = 8,  GridY = 12, SortingOrder = -40, ZOffset =  0.040f, InfluenceBones = new[] { b.Pelvis, b.HindUpperFar, b.HindLowerFar, b.HindFootFar }, Sigma = 0.11f },
-                    new PartSpec { Name = "ForeLegFar",  TextureFile = "Adult_ForeLegFar.png",  Center = new Vector2(-0.205f, 0.168f), Size = new Vector2(0.200f, 0.320f), GridX = 8,  GridY = 12, SortingOrder = -30, ZOffset =  0.030f, InfluenceBones = new[] { b.Chest, b.ForeUpperFar, b.ForeLowerFar, b.ForeFootFar }, Sigma = 0.11f },
-                    new PartSpec { Name = "Tail",        TextureFile = "Adult_Tail.png",        Center = new Vector2( 0.335f, 0.315f), Size = new Vector2(0.500f, 0.352f), GridX = 16, GridY = 8,  SortingOrder = -20, ZOffset =  0.020f, InfluenceBones = new[] { b.Pelvis, b.Tail01, b.Tail02, b.Tail03, b.TailTip }, Sigma = 0.14f },
-                    new PartSpec { Name = "Torso",       TextureFile = "Adult_Torso.png",       Center = new Vector2(-0.010f, 0.378f), Size = new Vector2(0.510f, 0.435f), GridX = 12, GridY = 14, SortingOrder = -10, ZOffset =  0.010f, InfluenceBones = new[] { b.Pelvis, b.Chest, b.NeckBase, b.NeckUpper }, Sigma = 0.16f },
-                    new PartSpec { Name = "WingNear",    TextureFile = "Adult_WingNear.png",    Center = new Vector2( 0.195f, 0.560f), Size = new Vector2(0.545f, 0.392f), GridX = 14, GridY = 10, SortingOrder =   5, ZOffset = -0.005f, InfluenceBones = new[] { b.Chest, b.WingUpperNear, b.WingForeNear, b.WingTipNear }, Sigma = 0.17f },
-                    new PartSpec { Name = "HindLegNear", TextureFile = "Adult_HindLegNear.png", Center = new Vector2( 0.125f, 0.180f), Size = new Vector2(0.232f, 0.358f), GridX = 8,  GridY = 12, SortingOrder =  12, ZOffset = -0.012f, InfluenceBones = new[] { b.Pelvis, b.HindUpperNear, b.HindLowerNear, b.HindFootNear }, Sigma = 0.11f },
-                    new PartSpec { Name = "ForeLegNear", TextureFile = "Adult_ForeLegNear.png", Center = new Vector2(-0.080f, 0.165f), Size = new Vector2(0.212f, 0.326f), GridX = 8,  GridY = 12, SortingOrder =  16, ZOffset = -0.016f, InfluenceBones = new[] { b.Chest, b.ForeUpperNear, b.ForeLowerNear, b.ForeFootNear }, Sigma = 0.11f },
-                    new PartSpec { Name = "MouthBack",   TextureFile = "Adult_MouthBack.png",   Center = new Vector2(-0.315f, 0.515f), Size = new Vector2(0.220f, 0.180f), GridX = 4,  GridY = 4,  SortingOrder =  22, ZOffset = -0.022f, InfluenceBones = new[] { b.MouthBack }, RigidFirstBone = true },
-                    new PartSpec { Name = "JawLower",    TextureFile = "Adult_JawLower.png",    Center = new Vector2(-0.335f, 0.514f), Size = new Vector2(0.295f, 0.173f), GridX = 6,  GridY = 4,  SortingOrder =  26, ZOffset = -0.026f, InfluenceBones = new[] { b.Jaw }, RigidFirstBone = true },
-                    new PartSpec { Name = "HeadUpper",   TextureFile = "Adult_HeadUpper.png",   Center = new Vector2(-0.195f, 0.638f), Size = new Vector2(0.660f, 0.500f), GridX = 4,  GridY = 4,  SortingOrder =  30, ZOffset = -0.030f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
-                    new PartSpec { Name = "EyelidHalf",  TextureFile = "Adult_EyelidHalf.png",  Center = new Vector2(-0.195f, 0.638f), Size = new Vector2(0.660f, 0.500f), GridX = 2,  GridY = 2,  SortingOrder =  34, ZOffset = -0.034f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
-                    new PartSpec { Name = "EyelidClosed",TextureFile = "Adult_EyelidClosed.png",Center = new Vector2(-0.195f, 0.638f), Size = new Vector2(0.660f, 0.500f), GridX = 2,  GridY = 2,  SortingOrder =  36, ZOffset = -0.036f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
+                    new PartSpec { Name = "WingFar",     TextureFile = "Adult_WingFar.png",     Center = new Vector2( 0.145f, 0.630f), Size = new Vector2(0.520f, 0.375f), GridX = 14, GridY = 10, SortingOrder = -50, ZOffset =  0.050f, InfluenceBones = new[] { b.Chest, b.WingUpperFar, b.WingForeFar, b.WingTipFar }, Sigma = 0.17f },
+                    new PartSpec { Name = "HindLegFar",  TextureFile = "Adult_HindLegFar.png",  Center = new Vector2( 0.045f, 0.205f), Size = new Vector2(0.240f, 0.405f), GridX = 8,  GridY = 12, SortingOrder = -40, ZOffset =  0.040f, InfluenceBones = new[] { b.Pelvis, b.HindUpperFar, b.HindLowerFar, b.HindFootFar }, Sigma = 0.11f },
+                    new PartSpec { Name = "ForeLegFar",  TextureFile = "Adult_ForeLegFar.png",  Center = new Vector2(-0.235f, 0.188f), Size = new Vector2(0.215f, 0.360f), GridX = 8,  GridY = 12, SortingOrder = -30, ZOffset =  0.030f, InfluenceBones = new[] { b.Chest, b.ForeUpperFar, b.ForeLowerFar, b.ForeFootFar }, Sigma = 0.11f },
+                    new PartSpec { Name = "Tail",        TextureFile = "Adult_Tail.png",        Center = new Vector2( 0.370f, 0.335f), Size = new Vector2(0.495f, 0.348f), GridX = 16, GridY = 8,  SortingOrder = -20, ZOffset =  0.020f, InfluenceBones = new[] { b.Pelvis, b.Tail01, b.Tail02, b.Tail03, b.TailTip }, Sigma = 0.14f },
+                    new PartSpec { Name = "Torso",       TextureFile = "Adult_Torso.png",       Center = new Vector2(-0.010f, 0.375f), Size = new Vector2(0.610f, 0.500f), GridX = 12, GridY = 14, SortingOrder = -10, ZOffset =  0.010f, InfluenceBones = new[] { b.Pelvis, b.Chest, b.NeckBase, b.NeckUpper }, Sigma = 0.18f },
+                    new PartSpec { Name = "WingNear",    TextureFile = "Adult_WingNear.png",    Center = new Vector2( 0.210f, 0.598f), Size = new Vector2(0.565f, 0.406f), GridX = 14, GridY = 10, SortingOrder =   5, ZOffset = -0.005f, InfluenceBones = new[] { b.Chest, b.WingUpperNear, b.WingForeNear, b.WingTipNear }, Sigma = 0.17f },
+                    new PartSpec { Name = "HindLegNear", TextureFile = "Adult_HindLegNear.png", Center = new Vector2( 0.148f, 0.215f), Size = new Vector2(0.268f, 0.435f), GridX = 8,  GridY = 12, SortingOrder =  12, ZOffset = -0.012f, InfluenceBones = new[] { b.Pelvis, b.HindUpperNear, b.HindLowerNear, b.HindFootNear }, Sigma = 0.12f },
+                    new PartSpec { Name = "ForeLegNear", TextureFile = "Adult_ForeLegNear.png", Center = new Vector2(-0.095f, 0.195f), Size = new Vector2(0.228f, 0.382f), GridX = 8,  GridY = 12, SortingOrder =  16, ZOffset = -0.016f, InfluenceBones = new[] { b.Chest, b.ForeUpperNear, b.ForeLowerNear, b.ForeFootNear }, Sigma = 0.11f },
+                    new PartSpec { Name = "MouthBack",   TextureFile = "Adult_MouthBack.png",   Center = new Vector2(-0.255f, 0.572f), Size = new Vector2(0.190f, 0.155f), GridX = 4,  GridY = 4,  SortingOrder =  22, ZOffset = -0.022f, InfluenceBones = new[] { b.MouthBack }, RigidFirstBone = true },
+                    new PartSpec { Name = "JawLower",    TextureFile = "Adult_JawLower.png",    Center = new Vector2(-0.270f, 0.568f), Size = new Vector2(0.252f, 0.148f), GridX = 6,  GridY = 4,  SortingOrder =  26, ZOffset = -0.026f, InfluenceBones = new[] { b.Jaw }, RigidFirstBone = true },
+                    new PartSpec { Name = "HeadUpper",   TextureFile = "Adult_HeadUpper.png",   Center = new Vector2(-0.155f, 0.675f), Size = new Vector2(0.555f, 0.421f), GridX = 4,  GridY = 4,  SortingOrder =  30, ZOffset = -0.030f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
+                    new PartSpec { Name = "HeadClosed",  TextureFile = "Adult_HeadClosed.png",  Center = new Vector2(-0.155f, 0.675f), Size = new Vector2(0.555f, 0.421f), GridX = 4,  GridY = 4,  SortingOrder =  31, ZOffset = -0.031f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
+                    new PartSpec { Name = "EyelidHalf",  TextureFile = "Adult_EyelidHalf.png",  Center = new Vector2(-0.155f, 0.675f), Size = new Vector2(0.555f, 0.421f), GridX = 2,  GridY = 2,  SortingOrder =  34, ZOffset = -0.034f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
+                    new PartSpec { Name = "EyelidClosed",TextureFile = "Adult_EyelidClosed.png",Center = new Vector2(-0.155f, 0.675f), Size = new Vector2(0.555f, 0.421f), GridX = 2,  GridY = 2,  SortingOrder =  36, ZOffset = -0.036f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
                 };
 
-                // MouthBack hidden when jaw is closed; expands behind jaw & upper lip as real jaw opens!
                 b.MouthBack.localScale = Vector3.zero;
 
                 var bodyRenderers = new List<Renderer>();
-                Renderer eyeHalf = null, eyeClosed = null;
+                Renderer headClosed = null, headUpper = null, jawLower = null, mouthBack = null, eyeHalf = null, eyeClosed = null;
 
                 var meshesContainer = new GameObject("SkinnedParts").transform;
                 meshesContainer.SetParent(b.RigRoot, false);
@@ -316,11 +314,15 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
                         RootDir + "/Meshes/Adult/Mesh_Adult_" + spec.Name + ".asset",
                         shader);
                     bodyRenderers.Add(r);
+                    if (spec.Name == "HeadClosed") { headClosed = r; r.enabled = true; }
+                    if (spec.Name == "HeadUpper") { headUpper = r; r.enabled = false; }
+                    if (spec.Name == "JawLower") { jawLower = r; r.enabled = false; }
+                    if (spec.Name == "MouthBack") { mouthBack = r; r.enabled = false; }
                     if (spec.Name == "EyelidHalf") { eyeHalf = r; r.enabled = false; }
                     if (spec.Name == "EyelidClosed") { eyeClosed = r; r.enabled = false; }
                 }
 
-                Renderer shadowRenderer = CreateAuxQuad("GroundShadow", b.ShadowSocket, Vector3.zero, new Vector3(0.86f, 0.22f, 1f), shadowMat, quadMesh, -60, 0.06f);
+                Renderer shadowRenderer = CreateAuxQuad("GroundShadow", b.ShadowSocket, Vector3.zero, new Vector3(0.92f, 0.22f, 1f), shadowMat, quadMesh, -60, 0.06f);
                 Renderer mouthGlow = CreateAuxQuad("MouthChargeGlow", b.MouthSocket, Vector3.zero, new Vector3(0.24f, 0.24f, 1f), mouthGlowMat, quadMesh, 28, -0.028f);
                 mouthGlow.enabled = false;
 
@@ -342,6 +344,10 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
                     b.CenterSocket,
                     b.ShadowSocket,
                     b.OverheadSocket,
+                    headClosed,
+                    headUpper,
+                    jawLower,
+                    mouthBack,
                     eyeHalf,
                     eyeClosed,
                     mouthGlow,
@@ -363,48 +369,47 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             b.RigRoot = CreateChild(prefabRoot, "RigRoot", Vector3.zero);
             b.Root = CreateChild(b.RigRoot, "Root", Vector3.zero);
 
-            b.Pelvis = CreateWorldBone(b.Root, "Pelvis", new Vector3(0.08f, 0.30f, 0f));
-            b.Chest = CreateWorldBone(b.Pelvis, "Chest", new Vector3(-0.075f, 0.39f, 0f));
-            b.NeckBase = CreateWorldBone(b.Chest, "NeckBase", new Vector3(-0.120f, 0.465f, 0f));
-            b.NeckUpper = CreateWorldBone(b.NeckBase, "NeckUpper", new Vector3(-0.125f, 0.505f, 0f));
-            b.Head = CreateWorldBone(b.NeckUpper, "Head", new Vector3(-0.125f, 0.532f, 0f));
-            // Real TMJ anatomical jaw hinge right at the back corner of the upper cheek/mouth!
-            b.Jaw = CreateWorldBone(b.Head, "Jaw", new Vector3(-0.205f, 0.538f, 0f));
-            b.MouthBack = CreateWorldBone(b.Head, "MouthBack", new Vector3(-0.315f, 0.515f, 0f));
+            b.Pelvis = CreateWorldBone(b.Root, "Pelvis", new Vector3(0.09f, 0.31f, 0f));
+            b.Chest = CreateWorldBone(b.Pelvis, "Chest", new Vector3(-0.085f, 0.42f, 0f));
+            b.NeckBase = CreateWorldBone(b.Chest, "NeckBase", new Vector3(-0.120f, 0.495f, 0f));
+            b.NeckUpper = CreateWorldBone(b.NeckBase, "NeckUpper", new Vector3(-0.115f, 0.555f, 0f));
+            b.Head = CreateWorldBone(b.NeckUpper, "Head", new Vector3(-0.110f, 0.588f, 0f));
+            b.Jaw = CreateWorldBone(b.Head, "Jaw", new Vector3(-0.165f, 0.588f, 0f));
+            b.MouthBack = CreateWorldBone(b.Head, "MouthBack", new Vector3(-0.255f, 0.572f, 0f));
 
-            b.WingUpperNear = CreateWorldBone(b.Chest, "WingUpper_Near", new Vector3(-0.035f, 0.425f, 0f));
-            b.WingForeNear = CreateWorldBone(b.WingUpperNear, "WingFore_Near", new Vector3(0.085f, 0.625f, 0f));
-            b.WingTipNear = CreateWorldBone(b.WingForeNear, "WingTip_Near", new Vector3(0.365f, 0.705f, 0f));
+            b.WingUpperNear = CreateWorldBone(b.Chest, "WingUpper_Near", new Vector3(-0.025f, 0.455f, 0f));
+            b.WingForeNear = CreateWorldBone(b.WingUpperNear, "WingFore_Near", new Vector3(0.095f, 0.665f, 0f));
+            b.WingTipNear = CreateWorldBone(b.WingForeNear, "WingTip_Near", new Vector3(0.385f, 0.745f, 0f));
 
-            b.WingUpperFar = CreateWorldBone(b.Chest, "WingUpper_Far", new Vector3(-0.075f, 0.455f, 0f));
-            b.WingForeFar = CreateWorldBone(b.WingUpperFar, "WingFore_Far", new Vector3(0.035f, 0.640f, 0f));
-            b.WingTipFar = CreateWorldBone(b.WingForeFar, "WingTip_Far", new Vector3(0.295f, 0.710f, 0f));
+            b.WingUpperFar = CreateWorldBone(b.Chest, "WingUpper_Far", new Vector3(-0.065f, 0.490f, 0f));
+            b.WingForeFar = CreateWorldBone(b.WingUpperFar, "WingFore_Far", new Vector3(0.045f, 0.685f, 0f));
+            b.WingTipFar = CreateWorldBone(b.WingForeFar, "WingTip_Far", new Vector3(0.315f, 0.755f, 0f));
 
-            b.Tail01 = CreateWorldBone(b.Pelvis, "Tail01", new Vector3(0.145f, 0.28f, 0f));
-            b.Tail02 = CreateWorldBone(b.Tail01, "Tail02", new Vector3(0.275f, 0.22f, 0f));
-            b.Tail03 = CreateWorldBone(b.Tail02, "Tail03", new Vector3(0.400f, 0.28f, 0f));
-            b.TailTip = CreateWorldBone(b.Tail03, "TailTip", new Vector3(0.500f, 0.44f, 0f));
+            b.Tail01 = CreateWorldBone(b.Pelvis, "Tail01", new Vector3(0.180f, 0.295f, 0f));
+            b.Tail02 = CreateWorldBone(b.Tail01, "Tail02", new Vector3(0.310f, 0.240f, 0f));
+            b.Tail03 = CreateWorldBone(b.Tail02, "Tail03", new Vector3(0.435f, 0.300f, 0f));
+            b.TailTip = CreateWorldBone(b.Tail03, "TailTip", new Vector3(0.535f, 0.460f, 0f));
 
-            b.ForeUpperNear = CreateWorldBone(b.Chest, "ForeUpper_Near", new Vector3(-0.075f, 0.275f, 0f));
-            b.ForeLowerNear = CreateWorldBone(b.ForeUpperNear, "ForeLower_Near", new Vector3(-0.085f, 0.145f, 0f));
-            b.ForeFootNear = CreateWorldBone(b.ForeLowerNear, "ForeFoot_Near", new Vector3(-0.110f, 0.035f, 0f));
+            b.ForeUpperNear = CreateWorldBone(b.Chest, "ForeUpper_Near", new Vector3(-0.088f, 0.320f, 0f));
+            b.ForeLowerNear = CreateWorldBone(b.ForeUpperNear, "ForeLower_Near", new Vector3(-0.098f, 0.165f, 0f));
+            b.ForeFootNear = CreateWorldBone(b.ForeLowerNear, "ForeFoot_Near", new Vector3(-0.125f, 0.040f, 0f));
 
-            b.ForeUpperFar = CreateWorldBone(b.Chest, "ForeUpper_Far", new Vector3(-0.190f, 0.275f, 0f));
-            b.ForeLowerFar = CreateWorldBone(b.ForeUpperFar, "ForeLower_Far", new Vector3(-0.205f, 0.145f, 0f));
-            b.ForeFootFar = CreateWorldBone(b.ForeLowerFar, "ForeFoot_Far", new Vector3(-0.230f, 0.040f, 0f));
+            b.ForeUpperFar = CreateWorldBone(b.Chest, "ForeUpper_Far", new Vector3(-0.220f, 0.315f, 0f));
+            b.ForeLowerFar = CreateWorldBone(b.ForeUpperFar, "ForeLower_Far", new Vector3(-0.235f, 0.160f, 0f));
+            b.ForeFootFar = CreateWorldBone(b.ForeLowerFar, "ForeFoot_Far", new Vector3(-0.260f, 0.045f, 0f));
 
-            b.HindUpperNear = CreateWorldBone(b.Pelvis, "HindUpper_Near", new Vector3(0.130f, 0.285f, 0f));
-            b.HindLowerNear = CreateWorldBone(b.HindUpperNear, "HindLower_Near", new Vector3(0.140f, 0.135f, 0f));
-            b.HindFootNear = CreateWorldBone(b.HindLowerNear, "HindFoot_Near", new Vector3(0.110f, 0.035f, 0f));
+            b.HindUpperNear = CreateWorldBone(b.Pelvis, "HindUpper_Near", new Vector3(0.155f, 0.335f, 0f));
+            b.HindLowerNear = CreateWorldBone(b.HindUpperNear, "HindLower_Near", new Vector3(0.165f, 0.155f, 0f));
+            b.HindFootNear = CreateWorldBone(b.HindLowerNear, "HindFoot_Near", new Vector3(0.130f, 0.040f, 0f));
 
-            b.HindUpperFar = CreateWorldBone(b.Pelvis, "HindUpper_Far", new Vector3(0.035f, 0.280f, 0f));
-            b.HindLowerFar = CreateWorldBone(b.HindUpperFar, "HindLower_Far", new Vector3(0.040f, 0.135f, 0f));
-            b.HindFootFar = CreateWorldBone(b.HindLowerFar, "HindFoot_Far", new Vector3(0.010f, 0.040f, 0f));
+            b.HindUpperFar = CreateWorldBone(b.Pelvis, "HindUpper_Far", new Vector3(0.050f, 0.325f, 0f));
+            b.HindLowerFar = CreateWorldBone(b.HindUpperFar, "HindLower_Far", new Vector3(0.055f, 0.155f, 0f));
+            b.HindFootFar = CreateWorldBone(b.HindLowerFar, "HindFoot_Far", new Vector3(0.020f, 0.045f, 0f));
 
-            b.MouthSocket = CreateWorldBone(b.Head, "MouthSocket", new Vector3(-0.420f, 0.495f, 0f));
-            b.CenterSocket = CreateWorldBone(b.Chest, "CenterSocket", new Vector3(0.0f, 0.40f, 0f));
+            b.MouthSocket = CreateWorldBone(b.Head, "MouthSocket", new Vector3(-0.345f, 0.555f, 0f));
+            b.CenterSocket = CreateWorldBone(b.Chest, "CenterSocket", new Vector3(0.0f, 0.43f, 0f));
             b.ShadowSocket = CreateWorldBone(b.RigRoot, "ShadowSocket", new Vector3(-0.02f, 0.01f, 0f));
-            b.OverheadSocket = CreateWorldBone(b.RigRoot, "OverheadSocket", new Vector3(-0.05f, 1.05f, 0f));
+            b.OverheadSocket = CreateWorldBone(b.RigRoot, "OverheadSocket", new Vector3(-0.05f, 1.08f, 0f));
 
             b.FinalizeIndices();
             return b;
@@ -427,30 +432,31 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
 
                 BoneSet b = CreateBabyBones(rootGo.transform);
 
-                // Plump, round, chubby Baby matching fire_dragon_baby_design_sheet.jpg:
-                // ZERO back tumor, upright chubby paws, HUGE round head with TRUE hinged JawLower!
+                // Proportions measured directly 1:1 from approved Baby Design Sheet Hero (10x10 grid):
+                // Wide plump round golden-bellied torso (0.475 wide!), chunky chubby paws,
+                // seamless HeadClosed smiling face in normal states, swapping cleanly to true hinged JawLower when Eating!
                 var parts = new[]
                 {
-                    new PartSpec { Name = "WingFar",     TextureFile = "Baby_WingFar.png",     Center = new Vector2( 0.135f, 0.430f), Size = new Vector2(0.355f, 0.200f), GridX = 12, GridY = 8,  SortingOrder = -50, ZOffset =  0.050f, InfluenceBones = new[] { b.Chest, b.WingUpperFar, b.WingForeFar, b.WingTipFar }, Sigma = 0.14f },
-                    new PartSpec { Name = "HindLegFar",  TextureFile = "Baby_HindLegFar.png",  Center = new Vector2( 0.015f, 0.140f), Size = new Vector2(0.175f, 0.285f), GridX = 8,  GridY = 10, SortingOrder = -40, ZOffset =  0.040f, InfluenceBones = new[] { b.Pelvis, b.HindUpperFar, b.HindLowerFar, b.HindFootFar }, Sigma = 0.09f },
-                    new PartSpec { Name = "ForeLegFar",  TextureFile = "Baby_ForeLegFar.png",  Center = new Vector2(-0.155f, 0.135f), Size = new Vector2(0.165f, 0.268f), GridX = 8,  GridY = 10, SortingOrder = -30, ZOffset =  0.030f, InfluenceBones = new[] { b.Chest, b.ForeUpperFar, b.ForeLowerFar, b.ForeFootFar }, Sigma = 0.09f },
-                    new PartSpec { Name = "Tail",        TextureFile = "Baby_Tail.png",        Center = new Vector2( 0.255f, 0.235f), Size = new Vector2(0.415f, 0.252f), GridX = 14, GridY = 8,  SortingOrder = -20, ZOffset =  0.020f, InfluenceBones = new[] { b.Pelvis, b.Tail01, b.Tail02, b.Tail03, b.TailTip }, Sigma = 0.12f },
-                    new PartSpec { Name = "Torso",       TextureFile = "Baby_Torso.png",       Center = new Vector2(-0.025f, 0.315f), Size = new Vector2(0.375f, 0.418f), GridX = 10, GridY = 12, SortingOrder = -10, ZOffset =  0.010f, InfluenceBones = new[] { b.Pelvis, b.Chest, b.NeckBase, b.NeckUpper }, Sigma = 0.15f },
-                    new PartSpec { Name = "WingNear",    TextureFile = "Baby_WingNear.png",    Center = new Vector2( 0.175f, 0.405f), Size = new Vector2(0.385f, 0.222f), GridX = 12, GridY = 8,  SortingOrder =   5, ZOffset = -0.005f, InfluenceBones = new[] { b.Chest, b.WingUpperNear, b.WingForeNear, b.WingTipNear }, Sigma = 0.14f },
-                    new PartSpec { Name = "HindLegNear", TextureFile = "Baby_HindLegNear.png", Center = new Vector2( 0.090f, 0.142f), Size = new Vector2(0.192f, 0.298f), GridX = 8,  GridY = 10, SortingOrder =  12, ZOffset = -0.012f, InfluenceBones = new[] { b.Pelvis, b.HindUpperNear, b.HindLowerNear, b.HindFootNear }, Sigma = 0.09f },
-                    new PartSpec { Name = "ForeLegNear", TextureFile = "Baby_ForeLegNear.png", Center = new Vector2(-0.075f, 0.132f), Size = new Vector2(0.172f, 0.278f), GridX = 8,  GridY = 10, SortingOrder =  16, ZOffset = -0.016f, InfluenceBones = new[] { b.Chest, b.ForeUpperNear, b.ForeLowerNear, b.ForeFootNear }, Sigma = 0.09f },
-                    new PartSpec { Name = "MouthBack",   TextureFile = "Baby_MouthBack.png",   Center = new Vector2(-0.215f, 0.532f), Size = new Vector2(0.205f, 0.170f), GridX = 4,  GridY = 4,  SortingOrder =  22, ZOffset = -0.022f, InfluenceBones = new[] { b.MouthBack }, RigidFirstBone = true },
-                    new PartSpec { Name = "JawLower",    TextureFile = "Baby_JawOpen.png",     Center = new Vector2(-0.232f, 0.540f), Size = new Vector2(0.320f, 0.168f), GridX = 6,  GridY = 4,  SortingOrder =  26, ZOffset = -0.026f, InfluenceBones = new[] { b.Jaw }, RigidFirstBone = true },
-                    new PartSpec { Name = "Head",        TextureFile = "Baby_Head.png",        Center = new Vector2(-0.105f, 0.648f), Size = new Vector2(0.680f, 0.508f), GridX = 4,  GridY = 4,  SortingOrder =  30, ZOffset = -0.030f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
-                    new PartSpec { Name = "EyelidHalf",  TextureFile = "Baby_EyelidHalf.png",  Center = new Vector2(-0.105f, 0.648f), Size = new Vector2(0.680f, 0.508f), GridX = 2,  GridY = 2,  SortingOrder =  34, ZOffset = -0.034f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
-                    new PartSpec { Name = "EyelidClosed",TextureFile = "Baby_EyelidClosed.png",Center = new Vector2(-0.105f, 0.648f), Size = new Vector2(0.680f, 0.508f), GridX = 2,  GridY = 2,  SortingOrder =  36, ZOffset = -0.036f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
+                    new PartSpec { Name = "WingFar",     TextureFile = "Baby_WingFar.png",     Center = new Vector2( 0.155f, 0.485f), Size = new Vector2(0.355f, 0.200f), GridX = 12, GridY = 8,  SortingOrder = -50, ZOffset =  0.050f, InfluenceBones = new[] { b.Chest, b.WingUpperFar, b.WingForeFar, b.WingTipFar }, Sigma = 0.14f },
+                    new PartSpec { Name = "HindLegFar",  TextureFile = "Baby_HindLegFar.png",  Center = new Vector2( 0.025f, 0.162f), Size = new Vector2(0.205f, 0.328f), GridX = 8,  GridY = 10, SortingOrder = -40, ZOffset =  0.040f, InfluenceBones = new[] { b.Pelvis, b.HindUpperFar, b.HindLowerFar, b.HindFootFar }, Sigma = 0.10f },
+                    new PartSpec { Name = "ForeLegFar",  TextureFile = "Baby_ForeLegFar.png",  Center = new Vector2(-0.190f, 0.155f), Size = new Vector2(0.185f, 0.298f), GridX = 8,  GridY = 10, SortingOrder = -30, ZOffset =  0.030f, InfluenceBones = new[] { b.Chest, b.ForeUpperFar, b.ForeLowerFar, b.ForeFootFar }, Sigma = 0.10f },
+                    new PartSpec { Name = "Tail",        TextureFile = "Baby_Tail.png",        Center = new Vector2( 0.285f, 0.275f), Size = new Vector2(0.415f, 0.252f), GridX = 14, GridY = 8,  SortingOrder = -20, ZOffset =  0.020f, InfluenceBones = new[] { b.Pelvis, b.Tail01, b.Tail02, b.Tail03, b.TailTip }, Sigma = 0.12f },
+                    new PartSpec { Name = "Torso",       TextureFile = "Baby_Torso.png",       Center = new Vector2(-0.015f, 0.352f), Size = new Vector2(0.475f, 0.460f), GridX = 10, GridY = 12, SortingOrder = -10, ZOffset =  0.010f, InfluenceBones = new[] { b.Pelvis, b.Chest, b.NeckBase, b.NeckUpper }, Sigma = 0.16f },
+                    new PartSpec { Name = "WingNear",    TextureFile = "Baby_WingNear.png",    Center = new Vector2( 0.195f, 0.455f), Size = new Vector2(0.382f, 0.222f), GridX = 12, GridY = 8,  SortingOrder =   5, ZOffset = -0.005f, InfluenceBones = new[] { b.Chest, b.WingUpperNear, b.WingForeNear, b.WingTipNear }, Sigma = 0.14f },
+                    new PartSpec { Name = "HindLegNear", TextureFile = "Baby_HindLegNear.png", Center = new Vector2( 0.115f, 0.168f), Size = new Vector2(0.228f, 0.348f), GridX = 8,  GridY = 10, SortingOrder =  12, ZOffset = -0.012f, InfluenceBones = new[] { b.Pelvis, b.HindUpperNear, b.HindLowerNear, b.HindFootNear }, Sigma = 0.10f },
+                    new PartSpec { Name = "ForeLegNear", TextureFile = "Baby_ForeLegNear.png", Center = new Vector2(-0.085f, 0.155f), Size = new Vector2(0.192f, 0.308f), GridX = 8,  GridY = 10, SortingOrder =  16, ZOffset = -0.016f, InfluenceBones = new[] { b.Chest, b.ForeUpperNear, b.ForeLowerNear, b.ForeFootNear }, Sigma = 0.10f },
+                    new PartSpec { Name = "MouthBack",   TextureFile = "Baby_MouthBack.png",   Center = new Vector2(-0.190f, 0.602f), Size = new Vector2(0.180f, 0.145f), GridX = 4,  GridY = 4,  SortingOrder =  22, ZOffset = -0.022f, InfluenceBones = new[] { b.MouthBack }, RigidFirstBone = true },
+                    new PartSpec { Name = "JawLower",    TextureFile = "Baby_JawOpen.png",     Center = new Vector2(-0.195f, 0.588f), Size = new Vector2(0.275f, 0.150f), GridX = 6,  GridY = 4,  SortingOrder =  26, ZOffset = -0.026f, InfluenceBones = new[] { b.Jaw }, RigidFirstBone = true },
+                    new PartSpec { Name = "Head",        TextureFile = "Baby_Head.png",        Center = new Vector2(-0.095f, 0.700f), Size = new Vector2(0.555f, 0.425f), GridX = 4,  GridY = 4,  SortingOrder =  30, ZOffset = -0.030f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
+                    new PartSpec { Name = "HeadClosed",  TextureFile = "Baby_HeadClosed.png",  Center = new Vector2(-0.095f, 0.700f), Size = new Vector2(0.555f, 0.425f), GridX = 4,  GridY = 4,  SortingOrder =  31, ZOffset = -0.031f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
+                    new PartSpec { Name = "EyelidHalf",  TextureFile = "Baby_EyelidHalf.png",  Center = new Vector2(-0.095f, 0.700f), Size = new Vector2(0.555f, 0.425f), GridX = 2,  GridY = 2,  SortingOrder =  34, ZOffset = -0.034f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
+                    new PartSpec { Name = "EyelidClosed",TextureFile = "Baby_EyelidClosed.png",Center = new Vector2(-0.095f, 0.700f), Size = new Vector2(0.555f, 0.425f), GridX = 2,  GridY = 2,  SortingOrder =  36, ZOffset = -0.036f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
                 };
 
-                // MouthBack hidden when closed; real JawLower stays permanently visible & hinges open on Eat!
                 b.MouthBack.localScale = Vector3.zero;
 
                 var bodyRenderers = new List<Renderer>();
-                Renderer eyeHalf = null, eyeClosed = null;
+                Renderer headClosed = null, headUpper = null, jawLower = null, mouthBack = null, eyeHalf = null, eyeClosed = null;
 
                 var meshesContainer = new GameObject("SkinnedParts").transform;
                 meshesContainer.SetParent(b.RigRoot, false);
@@ -464,11 +470,15 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
                         RootDir + "/Meshes/Baby/Mesh_Baby_" + spec.Name + ".asset",
                         shader);
                     bodyRenderers.Add(r);
+                    if (spec.Name == "HeadClosed") { headClosed = r; r.enabled = true; }
+                    if (spec.Name == "Head") { headUpper = r; r.enabled = false; }
+                    if (spec.Name == "JawLower") { jawLower = r; r.enabled = false; }
+                    if (spec.Name == "MouthBack") { mouthBack = r; r.enabled = false; }
                     if (spec.Name == "EyelidHalf") { eyeHalf = r; r.enabled = false; }
                     if (spec.Name == "EyelidClosed") { eyeClosed = r; r.enabled = false; }
                 }
 
-                Renderer shadowRenderer = CreateAuxQuad("GroundShadow", b.ShadowSocket, Vector3.zero, new Vector3(0.66f, 0.18f, 1f), shadowMat, quadMesh, -60, 0.06f);
+                Renderer shadowRenderer = CreateAuxQuad("GroundShadow", b.ShadowSocket, Vector3.zero, new Vector3(0.76f, 0.19f, 1f), shadowMat, quadMesh, -60, 0.06f);
 
                 var animator = rootGo.AddComponent<Animator>();
                 animator.runtimeAnimatorController = controller;
@@ -486,6 +496,10 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
                     b.CenterSocket,
                     b.ShadowSocket,
                     b.OverheadSocket,
+                    headClosed,
+                    headUpper,
+                    jawLower,
+                    mouthBack,
                     eyeHalf,
                     eyeClosed,
                     null,
@@ -507,48 +521,47 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             b.RigRoot = CreateChild(prefabRoot, "RigRoot", Vector3.zero);
             b.Root = CreateChild(b.RigRoot, "Root", Vector3.zero);
 
-            b.Pelvis = CreateWorldBone(b.Root, "Pelvis", new Vector3(0.05f, 0.24f, 0f));
-            b.Chest = CreateWorldBone(b.Pelvis, "Chest", new Vector3(-0.045f, 0.33f, 0f));
-            b.NeckBase = CreateWorldBone(b.Chest, "NeckBase", new Vector3(-0.065f, 0.42f, 0f));
-            b.NeckUpper = CreateWorldBone(b.NeckBase, "NeckUpper", new Vector3(-0.065f, 0.48f, 0f));
-            b.Head = CreateWorldBone(b.NeckUpper, "Head", new Vector3(-0.065f, 0.490f, 0f));
-            // Real Baby jaw hinge right at the mouth corner behind Baby_HeadUpper's cheek!
-            b.Jaw = CreateWorldBone(b.Head, "Jaw", new Vector3(-0.095f, 0.545f, 0f));
-            b.MouthBack = CreateWorldBone(b.Head, "MouthBack", new Vector3(-0.215f, 0.532f, 0f));
+            b.Pelvis = CreateWorldBone(b.Root, "Pelvis", new Vector3(0.06f, 0.27f, 0f));
+            b.Chest = CreateWorldBone(b.Pelvis, "Chest", new Vector3(-0.050f, 0.37f, 0f));
+            b.NeckBase = CreateWorldBone(b.Chest, "NeckBase", new Vector3(-0.070f, 0.465f, 0f));
+            b.NeckUpper = CreateWorldBone(b.NeckBase, "NeckUpper", new Vector3(-0.070f, 0.525f, 0f));
+            b.Head = CreateWorldBone(b.NeckUpper, "Head", new Vector3(-0.070f, 0.560f, 0f));
+            b.Jaw = CreateWorldBone(b.Head, "Jaw", new Vector3(-0.090f, 0.605f, 0f));
+            b.MouthBack = CreateWorldBone(b.Head, "MouthBack", new Vector3(-0.190f, 0.602f, 0f));
 
-            b.WingUpperNear = CreateWorldBone(b.Chest, "WingUpper_Near", new Vector3(0.015f, 0.355f, 0f));
-            b.WingForeNear = CreateWorldBone(b.WingUpperNear, "WingFore_Near", new Vector3(0.125f, 0.465f, 0f));
-            b.WingTipNear = CreateWorldBone(b.WingForeNear, "WingTip_Near", new Vector3(0.315f, 0.495f, 0f));
+            b.WingUpperNear = CreateWorldBone(b.Chest, "WingUpper_Near", new Vector3(0.025f, 0.405f, 0f));
+            b.WingForeNear = CreateWorldBone(b.WingUpperNear, "WingFore_Near", new Vector3(0.140f, 0.515f, 0f));
+            b.WingTipNear = CreateWorldBone(b.WingForeNear, "WingTip_Near", new Vector3(0.335f, 0.545f, 0f));
 
-            b.WingUpperFar = CreateWorldBone(b.Chest, "WingUpper_Far", new Vector3(-0.015f, 0.380f, 0f));
-            b.WingForeFar = CreateWorldBone(b.WingUpperFar, "WingFore_Far", new Vector3(0.095f, 0.485f, 0f));
-            b.WingTipFar = CreateWorldBone(b.WingForeFar, "WingTip_Far", new Vector3(0.275f, 0.510f, 0f));
+            b.WingUpperFar = CreateWorldBone(b.Chest, "WingUpper_Far", new Vector3(-0.005f, 0.430f, 0f));
+            b.WingForeFar = CreateWorldBone(b.WingUpperFar, "WingFore_Far", new Vector3(0.105f, 0.535f, 0f));
+            b.WingTipFar = CreateWorldBone(b.WingForeFar, "WingTip_Far", new Vector3(0.285f, 0.560f, 0f));
 
-            b.Tail01 = CreateWorldBone(b.Pelvis, "Tail01", new Vector3(0.11f, 0.21f, 0f));
-            b.Tail02 = CreateWorldBone(b.Tail01, "Tail02", new Vector3(0.24f, 0.17f, 0f));
-            b.Tail03 = CreateWorldBone(b.Tail02, "Tail03", new Vector3(0.35f, 0.21f, 0f));
-            b.TailTip = CreateWorldBone(b.Tail03, "TailTip", new Vector3(0.43f, 0.32f, 0f));
+            b.Tail01 = CreateWorldBone(b.Pelvis, "Tail01", new Vector3(0.145f, 0.250f, 0f));
+            b.Tail02 = CreateWorldBone(b.Tail01, "Tail02", new Vector3(0.270f, 0.210f, 0f));
+            b.Tail03 = CreateWorldBone(b.Tail02, "Tail03", new Vector3(0.380f, 0.250f, 0f));
+            b.TailTip = CreateWorldBone(b.Tail03, "TailTip", new Vector3(0.460f, 0.360f, 0f));
 
-            b.ForeUpperNear = CreateWorldBone(b.Chest, "ForeUpper_Near", new Vector3(-0.065f, 0.225f, 0f));
-            b.ForeLowerNear = CreateWorldBone(b.ForeUpperNear, "ForeLower_Near", new Vector3(-0.075f, 0.115f, 0f));
-            b.ForeFootNear = CreateWorldBone(b.ForeLowerNear, "ForeFoot_Near", new Vector3(-0.095f, 0.028f, 0f));
+            b.ForeUpperNear = CreateWorldBone(b.Chest, "ForeUpper_Near", new Vector3(-0.075f, 0.255f, 0f));
+            b.ForeLowerNear = CreateWorldBone(b.ForeUpperNear, "ForeLower_Near", new Vector3(-0.085f, 0.130f, 0f));
+            b.ForeFootNear = CreateWorldBone(b.ForeLowerNear, "ForeFoot_Near", new Vector3(-0.105f, 0.032f, 0f));
 
-            b.ForeUpperFar = CreateWorldBone(b.Chest, "ForeUpper_Far", new Vector3(-0.145f, 0.225f, 0f));
-            b.ForeLowerFar = CreateWorldBone(b.ForeUpperFar, "ForeLower_Far", new Vector3(-0.155f, 0.115f, 0f));
-            b.ForeFootFar = CreateWorldBone(b.ForeLowerFar, "ForeFoot_Far", new Vector3(-0.175f, 0.032f, 0f));
+            b.ForeUpperFar = CreateWorldBone(b.Chest, "ForeUpper_Far", new Vector3(-0.175f, 0.255f, 0f));
+            b.ForeLowerFar = CreateWorldBone(b.ForeUpperFar, "ForeLower_Far", new Vector3(-0.190f, 0.130f, 0f));
+            b.ForeFootFar = CreateWorldBone(b.ForeLowerFar, "ForeFoot_Far", new Vector3(-0.210f, 0.036f, 0f));
 
-            b.HindUpperNear = CreateWorldBone(b.Pelvis, "HindUpper_Near", new Vector3(0.095f, 0.235f, 0f));
-            b.HindLowerNear = CreateWorldBone(b.HindUpperNear, "HindLower_Near", new Vector3(0.095f, 0.115f, 0f));
-            b.HindFootNear = CreateWorldBone(b.HindLowerNear, "HindFoot_Near", new Vector3(0.075f, 0.028f, 0f));
+            b.HindUpperNear = CreateWorldBone(b.Pelvis, "HindUpper_Near", new Vector3(0.120f, 0.275f, 0f));
+            b.HindLowerNear = CreateWorldBone(b.HindUpperNear, "HindLower_Near", new Vector3(0.120f, 0.135f, 0f));
+            b.HindFootNear = CreateWorldBone(b.HindLowerNear, "HindFoot_Near", new Vector3(0.095f, 0.032f, 0f));
 
-            b.HindUpperFar = CreateWorldBone(b.Pelvis, "HindUpper_Far", new Vector3(0.020f, 0.235f, 0f));
-            b.HindLowerFar = CreateWorldBone(b.HindUpperFar, "HindLower_Far", new Vector3(0.020f, 0.115f, 0f));
-            b.HindFootFar = CreateWorldBone(b.HindLowerFar, "HindFoot_Far", new Vector3(0.000f, 0.032f, 0f));
+            b.HindUpperFar = CreateWorldBone(b.Pelvis, "HindUpper_Far", new Vector3(0.030f, 0.268f, 0f));
+            b.HindLowerFar = CreateWorldBone(b.HindUpperFar, "HindLower_Far", new Vector3(0.030f, 0.132f, 0f));
+            b.HindFootFar = CreateWorldBone(b.HindLowerFar, "HindFoot_Far", new Vector3(0.005f, 0.036f, 0f));
 
-            b.MouthSocket = CreateWorldBone(b.Head, "MouthSocket", new Vector3(-0.34f, 0.54f, 0f));
-            b.CenterSocket = CreateWorldBone(b.Chest, "CenterSocket", new Vector3(-0.02f, 0.36f, 0f));
+            b.MouthSocket = CreateWorldBone(b.Head, "MouthSocket", new Vector3(-0.30f, 0.635f, 0f));
+            b.CenterSocket = CreateWorldBone(b.Chest, "CenterSocket", new Vector3(-0.02f, 0.39f, 0f));
             b.ShadowSocket = CreateWorldBone(b.RigRoot, "ShadowSocket", new Vector3(-0.01f, 0.01f, 0f));
-            b.OverheadSocket = CreateWorldBone(b.RigRoot, "OverheadSocket", new Vector3(-0.06f, 1.00f, 0f));
+            b.OverheadSocket = CreateWorldBone(b.RigRoot, "OverheadSocket", new Vector3(-0.06f, 1.02f, 0f));
 
             b.FinalizeIndices();
             return b;
@@ -1368,7 +1381,7 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             SetSampledRotZ(clip, P_NeckBase, d, u => -4f - AsymmetricFlap(u - 0.18f) * 3.0f, 18);
             SetSampledRotZ(clip, P_NeckUpper, d, u => -3f - AsymmetricFlap(u - 0.22f) * 2.4f, 18);
             SetSampledRotZ(clip, P_Head, d, u => -2f - AsymmetricFlap(u - 0.26f) * 2.2f, 18);
-            SetRotZ(clip, P_Jaw, (0f, 2f), (d * 0.5f, 5f), (d, 2f));
+            SetRotZ(clip, P_Jaw, (0f, 0f), (d, 0f));
             SetScaleUniform(clip, P_MouthBack, (0f, 0f), (d, 0f));
 
             AddLivingWingbeat(clip, d, upperCenter: 0f, upperAmp: 33f, foreAmp: 24f, tipAmp: 26f);

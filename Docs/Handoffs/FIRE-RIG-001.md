@@ -28,9 +28,9 @@ READY
   - `Packages/manifest.json` và `Packages/packages-lock.json` (bổ sung 2 built-in module của Unity `6000.3.28f1`: `com.unity.modules.animation` và `com.unity.modules.imageconversion`, không thêm gói registry bên ngoài).
 - **Art, Rig, Animation, Prefabs & Preview Scene (vùng Gemini + Prefab/Scene Shared):**
   - `Tools/ArtSources/FireDragon/References/*`, `Tools/ArtSources/FireDragon/Generated/*`, `Tools/ArtSources/FireDragon/extract_parts.ps1`: nguồn tham chiếu, 4 bảng bộ phận chroma-green và script tách bộ phận RGBA + mí mắt tái lập được.
-  - `Assets/Art/Dragons/Fire/Textures/{Adult,Baby,Shared}/*.png` (28 texture không nén với Kaiser Mipmaps + Trilinear filtering chống răng cưa viền, bao gồm hệ tách hàm thật `Adult_HeadUpper` / `Adult_JawLower` / `Adult_MouthBack` và `Baby_Head` / `Baby_JawOpen` / `Baby_MouthBack`, thân Baby mập tròn và chân mũm mĩm mới).
+  - `Assets/Art/Dragons/Fire/Textures/{Adult,Baby,Shared}/*.png` (30 texture không nén với Kaiser Mipmaps + Trilinear filtering chống răng cưa viền, bao gồm cặp slot đầu khép miệng nguyên vẹn `Adult_HeadClosed` / `Baby_HeadClosed` và hệ tách hàm thật `Adult_HeadUpper` / `Adult_JawLower` / `Adult_MouthBack` cùng `Baby_Head` / `Baby_JawOpen` / `Baby_MouthBack`, đã làm sạch hoàn toàn vệt cắt đỉnh cổ trên `Adult_Torso` / `Baby_Torso`).
   - `Assets/Art/Dragons/Fire/Shaders/FireDragonRig2D.shader` (shader 2D `Cull Off`, hỗ trợ flip trái/phải, `WorldTint` qua `MaterialPropertyBlock` và `_GlowIntensity`).
-  - `Assets/Art/Dragons/Fire/Materials/{Adult,Baby,Shared}/*.mat` và `Assets/Art/Dragons/Fire/Meshes/{Adult,Baby,Shared}/*.asset` (lưới tam giác phân chia mịn với `BoneWeight` chuẩn hóa tổng = `1.0` trên 29 xương).
+  - `Assets/Art/Dragons/Fire/Materials/{Adult,Baby,Shared}/*.mat` và `Assets/Art/Dragons/Fire/Meshes/{Adult,Baby,Shared}/*.asset` (lưới tam giác phân chia mịn với `BoneWeight` chuẩn hóa tổng = `1.0` trên 30 xương).
   - `Assets/Art/Dragons/Fire/Animations/Adult/*.anim` (8 clip: `Idle`, `Walk`, `Fly`, `Eat`, `Rest`, `Sleep`, `CombatFly`, `CombatAttack`) và `Assets/Art/Dragons/Fire/Animations/Baby/*.anim` (6 clip: `Idle`, `Walk`, `Fly`, `Eat`, `Rest`, `Sleep`).
   - `Assets/Art/Dragons/Fire/Controllers/FireDragonAdult.controller` (GUID `9842a1673aa9dbe41b52174db66eaf26`) và `FireDragonBaby.controller` (GUID `bbac1dda0b7801f4383d2c62c30fc20b`).
   - `Assets/Art/Dragons/Fire/Prefabs/FireDragonAdult.prefab` (GUID `358df2c1d73b7094e863f981488b1e79`) và `FireDragonBaby.prefab` (GUID `dce388b42eb778247899ddc6a534c29d`).
@@ -57,13 +57,13 @@ Phạm vi Shared trong PR này được giới hạn chặt cho hạ tầng trì
 - Không sửa bất kỳ luật gameplay, bảng cân bằng hay tệp save hiện hữu nào; không đụng vùng sở hữu Codex.
 
 ## UI/animation/VFX requirements
-- **Kiến trúc xương 2D & Tách hàm thật (True Split-Jaw v4) chuẩn `dragon-skeletal-animation.md`:** 30 xương (`Root → Pelvis → Chest → NeckBase → NeckUpper → Head → Jaw / MouthBack`, `WingUpper/Fore/Tip` Near & Far, `Tail01..TailTip`, `ForeUpper/Lower/Foot` Near & Far, `HindUpper/Lower/Foot` Near & Far), 13 `SkinnedMeshRenderer` cho cả Adult và Baby với lưới chia mịn, `BoneWeight` mượt chuẩn hóa tổng = `1.0` hàn trực tiếp khớp chân/cánh/đuôi vào `Chest`/`Pelvis`. Hàm dưới và lưỡi tách rời thực sự khỏi mõm trên (bỏ hẳn sprite đè lên mặt), khớp hàm xoay mở thật `36°` ở Adult `CombatAttack` và `28°` ở Baby `Eat`.
+- **Kiến trúc xương 2D & Tỷ lệ 1:1 theo bản thiết kế + Đổi slot đầu/hàm thật (v5) chuẩn `dragon-skeletal-animation.md`:** 30 xương (`Root → Pelvis → Chest → NeckBase → NeckUpper → Head → Jaw / MouthBack`, `WingUpper/Fore/Tip` Near & Far, `Tail01..TailTip`, `ForeUpper/Lower/Foot` Near & Far, `HindUpper/Lower/Foot` Near & Far), 14 `SkinnedMeshRenderer` cho cả Adult và Baby với lưới chia mịn, `BoneWeight` mượt chuẩn hóa tổng = `1.0` hàn trực tiếp khớp chân/cánh/đuôi vào `Chest`/`Pelvis`. Tỷ lệ đầu–thân–chân–cánh đo trực tiếp 1:1 từ `Adult.png` và `fire_dragon_baby_design_sheet.jpg` (ngực Adult rộng hơn đầu `0.610 > 0.555`, thân Baby mập tròn rộng bụng vàng `0.475`). Cơ chế `SyncHeadJawSlot()` hiển thị đầu ngậm miệng nguyên vẹn `HeadClosed` khi góc hàm `<= 4.5°` (0 khuyết cằm, 0 vết cắt cổ) và tự động đổi mượt sang bộ hàm tách thật `HeadUpper + JawLower + MouthBack` khi há miệng (`36°` ở Adult `CombatAttack`, `28°` ở Baby `Eat`).
 - **Chuyển động sinh học tự nhiên (bỏ cảm giác con rối):**
   - Vỗ cánh bất đối xứng có lực (đập xuống nhanh 34% chu kỳ đẩy thân lên, nâng lên chậm 66% kèm thu nhẹ màng cánh + độ trễ khuỷu/ngọn cánh).
   - `Idle` có nhịp hít–giữ–thở tự nhiên, chân trụ cố định tuyệt đối và động tác nghiêng đầu quan sát nhẹ; `Walk` bốn chân có pha tiếp đất–chịu lực (60%) và nhấc chân gập gối rõ ràng (40%); `Rest`/`Sleep` nằm hẳn xuống bụng giống bảng thiết kế duyệt.
 - **Bộ animation đầy đủ & tách biệt Baby/Adult:**
-  - Adult (8 clip): `Idle`, `Walk`, `Fly`, `Eat`, `Rest`, `Sleep`, `CombatFly`, `CombatAttack` (Expressive Attack 4.6c: coil back → visual lunge → head aim → jaw mở `33.0°` → `MouthChargeGlow` + `AttackLaunchMarker` tại `t=0.48` → recoil → recovery về `CombatFly` với `TransitionInterruptionSource.Destination` hỗ trợ ngắt sớm qua `AttackCancel`).
-  - Baby (6 clip): `Idle`, `Walk`, `Fly`, `Eat` (kèm overlay miệng nhai `Baby_JawOpen`), `Rest`, `Sleep` — nhịp nhún và tần số vỗ cánh nhanh/nhí nhảnh riêng biệt với Adult.
+  - Adult (8 clip): `Idle`, `Walk`, `Fly`, `Eat`, `Rest`, `Sleep`, `CombatFly`, `CombatAttack` (Expressive Attack 4.6c: coil back → visual lunge → head aim → jaw mở `36.0°` → `MouthChargeGlow` + `AttackLaunchMarker` tại `t=0.48` → recoil → recovery về `CombatFly` với `TransitionInterruptionSource.Destination` hỗ trợ ngắt sớm qua `AttackCancel`).
+  - Baby (6 clip): `Idle`, `Walk`, `Fly`, `Eat` (đổi slot mở hàm thật `Baby_Head + Baby_JawOpen + Baby_MouthBack`), `Rest`, `Sleep` — nhịp nhún và tần số vỗ cánh nhanh/nhí nhảnh riêng biệt với Adult.
   - **Blink & Eyelids:** Overlay `EyelidHalf` và `EyelidClosed` đồng bộ từng pixel với mắt Adult & Baby; tự chớp mắt tự nhiên ở trạng thái sinh hoạt và khép êm khi `Rest`/`Sleep`.
   - **Fallback:** Khi thiếu Animator/Controller vẫn giữ pose tĩnh an toàn và giữ đúng facing + sockets.
 
@@ -74,17 +74,17 @@ Phạm vi Shared trong PR này được giới hạn chặt cho hạ tầng trì
 4. Vượt qua `python Tools/check_workflow.py origin/main HEAD --branch gemini/fire-rig-001`.
 
 ## Test results
-- **Static & Provenance:** Tái lập sạch toàn bộ 24 texture bộ phận + mí mắt bằng `Tools/ArtSources/FireDragon/extract_parts.ps1` (khử nền chroma `#00FF00` + khử spill + giữ thành phần liên thông chính + cắt cổ thừa dưới cằm Baby); kiểm tra đủ `.meta` (`MissingMetaCount=0`), 0 tệp Codex bị chỉnh sửa.
-- **Unity Editor `6000.3.28f1 (8f082d2fe476)` trên Windows 11 x64:**
+- **Static & Provenance:** Tái lập sạch toàn bộ 30 texture bộ phận + mí mắt bằng `Tools/ArtSources/FireDragon/extract_parts.ps1` (khử nền chroma `#00FF00` + khử spill + làm sạch nắp cắt cổ `CleanNeckCap` + cắt cổ thừa dưới cằm `Baby_HeadClosed`); kiểm tra đủ `.meta` (`MissingMetaCount=0`), 0 tệp Codex bị chỉnh sửa.
+- **Unity Editor `6000.3.28f1 (8f082d2fe476)` trên Windows 11 x64 (xác minh lại trên bản v5):**
   1. **Build & Full Rig QA (`-executeMethod DragonIslandReborn.Art.FireDragon.Editor.FireDragonRigQA.RunBatch`):** `ExitCode=0`, **`FIRE-RIG-001 QA PASS 8/8`**:
-     - `CHECK 1/8 PASS`: 28 texture không nén đúng kích thước gốc, bật `Kaiser Mipmaps + Trilinear` chống răng cưa.
-     - `CHECK 2/8 PASS`: Adult (`13 SkinnedMeshRenderers`) & Baby (`13 SkinnedMeshRenderers`), `30 bones`, 100% `BoneWeight` chuẩn hóa `== 1.0`.
+     - `CHECK 1/8 PASS`: 30 texture không nén đúng kích thước gốc, bật `Kaiser Mipmaps + Trilinear` chống răng cưa.
+     - `CHECK 2/8 PASS`: Adult (`14 SkinnedMeshRenderers`) & Baby (`14 SkinnedMeshRenderers`), `30 bones`, 100% `BoneWeight` chuẩn hóa `== 1.0`.
      - `CHECK 3/8 PASS`: Adult 8 trạng thái, Baby 6 trạng thái sinh hoạt (0 trạng thái combat).
-     - `CHECK 4/8 PASS`: 13/13 clip lặp kín mép đầu–cuối; follow-through cánh lệch pha rõ trên nhịp đập bất đối xứng.
-     - `CHECK 5/8 PASS`: `Adult_CombatAttack` xoay hàm thật `36.0°` + khoang họng `MouthBack` phía sau xác minh trực tiếp qua bước khung sống `Animator.Update`, biên độ vỗ cánh bất đối xứng `68°`, vị trí logic `transform.position` bất biến, `MouthSocket` đối xứng tuyệt đối Trái/Phải (`fwd.x < -0.85` / `> +0.85`).
+     - `CHECK 4/8 PASS`: 13/13 clip lặp kín mép đầu–cuối; follow-through cánh lệch pha rõ trên nhịp đập bất đối xứng (`shoulder=0.00s -> fore=0.09s -> tip=0.20s`).
+     - `CHECK 5/8 PASS`: `Adult_CombatAttack` đổi slot `HeadClosed` -> `HeadUpper + JawLower + MouthBack` và xoay hàm thật `36.0°` xác minh trực tiếp qua bước khung sống `Animator.Update`, biên độ vỗ cánh bất đối xứng `68.0°`, vị trí logic `transform.position` bất biến, `MouthSocket` đối xứng tuyệt đối Trái/Phải (`fwd.x < -0.85` / `> +0.85`).
      - `CHECK 6/8 PASS`: Baby từ chối `CombatAttack`/`AttackStart`/`DeathStart`; chống lặp `OperationId`; bỏ qua `Revision` cũ; phục hồi sạch sau `Disable -> Enable`.
      - `CHECK 7/8 PASS`: 9 Rồng Lửa chạy đồng thời (5 Adult + 4 Baby, trộn hướng & trạng thái) độc lập hoàn toàn.
-     - `CHECK 8/8 PASS`: Kết xuất và kiểm tra trực quan 5 bảng ảnh Camera Unity v4b trên nền xanh đậm tương phản (`qa_01_rest_and_facing.png` .. `qa_05_swarm_9dragons.png`) — xác nhận dáng Chibi tròn trịa mập mạp (Baby hết hẳn lưng lồi), khớp kín không viền cắt, Rest/Sleep nằm bụng đúng mẫu và hàm dưới mở thật ở cả Adult & Baby.
+     - `CHECK 8/8 PASS`: Kết xuất và đối chiếu trực tiếp 1:1 với bản thiết kế gốc (`Adult.png` & `fire_dragon_baby_design_sheet.jpg`) qua 5 bảng ảnh Camera Unity v5 (`qa_01_rest_and_facing.png` .. `qa_05_swarm_9dragons.png`) — xác nhận đúng tỷ lệ thân mập mạp tròn trịa (hết hẳn dáng đầu to thân nhỏ), cằm nguyên vẹn khi ngậm miệng, khớp cổ liền mạch không lộ vết cắt và hàm mở thật ở cả Adult (`CombatAttack`/`Eat`) & Baby (`Eat`).
   2. **Hồi quy `DRAGON-001` (`-executeMethod DragonIslandReborn.DragonRosterValidation.RunBatch`):** `ExitCode=0` — `MIGRATION PASS`, `CAPACITY PASS`, `IDENTITY PASS`, `RECOVERY PASS`, tổng **`DRAGON-001 PASS 4/4`** (đồng thời xác minh hộ Codex trên Unity `6000.3.28f1` Windows cho commit `0251665`).
   3. **Hồi quy `GDB-002` (`-executeMethod DragonIslandReborn.GameplayBaseline.RunBatch`):** `ExitCode=0` — `BUILD PASS`, `BREED PASS`, `INCUBATE PASS`, `SAVE PASS`, tổng **`GDB-002 PASS 4/4`**.
   4. **Hồi quy kinh tế (`-executeMethod DragonIslandReborn.IslandSceneMenu.CheckEconomy`):** `ExitCode=0` — `Kiểm tra bảng giá, xác suất và sức chứa công trình đạt.`.
@@ -97,7 +97,7 @@ Phạm vi Shared trong PR này được giới hạn chặt cho hạ tầng trì
 - Nhánh kiểm tra hiệu năng FPS / GC thực tế trên máy đích với 6–9 rồng trong trận thật sẽ đo ở mốc `FIRE-QA-001`.
 
 ## Next actions
-- **Chủ dự án:** Trong Unity `6000.3.28f1`, chọn menu **Dragon Island → Fire Rig → Open & Play Preview Scene** (hoặc mở trực tiếp `Assets/Art/Dragons/Fire/Scenes/FireDragonRigPreview.unity` rồi bấm **Play**) để kiểm tra bản Chibi v3 ở mọi trạng thái, tốc độ `0.25x`, 2 hướng Trái/Phải, mở miệng trong `Eat` / `Expressive Attack`, từ chối Combat trên Baby và chế độ 8 rồng, rồi review/merge PR.
+- **Chủ dự án:** Trong Unity `6000.3.28f1`, chọn menu **Dragon Island → Fire Rig → Open & Play Preview Scene** (hoặc mở trực tiếp `Assets/Art/Dragons/Fire/Scenes/FireDragonRigPreview.unity` rồi bấm **Play**) để kiểm tra bản v5 chuẩn tỷ lệ thiết kế ở mọi trạng thái, tốc độ `0.25x`, 2 hướng Trái/Phải, đổi slot mở hàm thật trong `Eat` / `Expressive Attack`, từ chối Combat trên Baby và chế độ 8 rồng, rồi review/merge PR.
 - **Codex:**
   1. Ghi nhận kết quả xác minh Unity `6000.3.28f1` (`DRAGON-001 PASS 4/4` và `GDB-002 PASS 4/4` tại `0251665`).
   2. Review `Assets/Scripts/Contracts/DragonPresentationContract.cs` (`IDragonRigPresenter`, `DragonPresentationSnapshot`, `DragonPresentationCue`, `DragonSocketRole.Mouth`) và phối hợp triển khai `FIRE-CONTRACT-001` để nối `DragonRoster` + `FIRE-COMBAT-001` vào `FireDragonAdult.prefab` / `FireDragonBaby.prefab`.
