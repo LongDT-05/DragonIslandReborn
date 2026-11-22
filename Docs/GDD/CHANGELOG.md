@@ -18,3 +18,8 @@
 - Ghi nhận GDB-002 đạt gate từ bằng chứng Unity của Gemini trong PR #5.
 - Bổ sung gameplay quản lý hồ sơ rồng cho Đảo 1, sức chứa 6→9, đổi tên, Champion, chuyển Đảo/Túi và danh sách ứng viên Adult với save v1.
 - Lưu bản đối chiếu Construction.v1 đã xác minh, kiểm tra revision và giữ backup khi thay file. Bổ sung runner và handoff Unity cho Gemini. [Trạng thái và phạm vi](DRAGON-001-DESIGN.md) · [Kiểm thử](TESTING.md).
+
+## 22-11-2026 · FOOD-001
+
+- Thêm gameplay lựa chọn Thuyền Thức Ăn, nâng Hoa Quả và Thịt theo cấp player, xác nhận kẹo, tiêu hóa, bình giảm giờ và hai báo giá ấp cùng kho kẹo.
+- Roster save v2 lưu EXP, mốc tiêu hóa và ấp qua phiên. Ghi rõ mốc ảnh, thông số tạm tính và các điểm cần tích hợp. [FOOD-001](FOOD-001.md)

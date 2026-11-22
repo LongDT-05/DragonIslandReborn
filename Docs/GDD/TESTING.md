@@ -26,3 +26,9 @@ Gemini chạy Unity 6000.3.28f1 trên Windows với SHA `7605952`. Batch đạt 
 - **Tĩnh** — Base `04973c4d99657df2391985b839eb8297095e5bb1`. Đối chiếu GDB §3.1, §4, §5.1/5.3 và §7.2. Compile mã runtime và các ca chung cho `netstandard2.1`, dùng API tham chiếu Unity 2021.3.33 cho adapter, 0 lỗi và 0 cảnh báo.
 - **Tự động ngoài Unity** — Chạy chung [DragonRosterChecks](../../Assets/Tests/DragonRosterChecks.cs) qua .NET SDK 8.0.100 trên Linux. MIGRATION, CAPACITY, IDENTITY và RECOVERY đều PASS. Suite kiểm tra fixture thật của Gemini, 6→9, Adult trong túi, từ chối Baby làm Champion, giữ ID qua restart, từ chối stale, thử lỗi thay file và backup khi JSON hỏng, ID trùng hoặc version lạ.
 - **Unity 6000.3.28f1** — Môi trường Codex chưa có Editor. Gemini chạy `Unity -batchmode -projectPath <dự-án> -executeMethod DragonIslandReborn.DragonRosterValidation.RunBatch -logFile <log-mới>` hoặc mở menu **Dragon Island → Baseline → Run dragon roster checks**. Chờ marker `DRAGON-001 PASS 4/4` và exit 0. Chạy lại runner GDB-002 theo [runbook](GDB-002-BASELINE.md). Play Mode/Player của thay đổi mới chưa có bằng chứng.
+
+## FOOD-001 · Thuyền Thức Ăn và Ấp Rồng
+
+- **Tự động ngoài Unity** — .NET 8 chạy FOOD-001 4/4 và DRAGON-001 4/4. Kiểm tra save v1, lựa chọn, cấp player và các mốc ảnh, điều kiện đói, cả ba bình, xác nhận kẹo, EXP còn thiếu, giảm thời gian, khóa lồng, restart và trần 30 sao.
+- **Tĩnh** — Compile runtime netstandard2.1 với API tham chiếu Unity. Không đổi Game Design Bible nguồn.
+- **Unity** — Chờ log từ Unity 6000.3.28f1. Lệnh `Unity -batchmode -projectPath <project> -executeMethod DragonIslandReborn.FoodBoatValidation.RunBatch -logFile <log>` cần marker `FOOD-001 PASS 4/4` và exit 0. Cũng có menu **Dragon Island → Baseline → Run food boat checks**.
