@@ -96,6 +96,7 @@ namespace DragonIslandReborn.Art.FireDragon
         bool isDeathDissolving;
         float deathElapsed;
         Vector3 baseShadowScale;
+        Vector3 baseShadowLocalPos;
         bool shadowScaleCaptured;
 
         public Guid DragonId => dragonId;
@@ -160,6 +161,7 @@ namespace DragonIslandReborn.Art.FireDragon
             if (!shadowScaleCaptured && shadowRenderer != null)
             {
                 baseShadowScale = shadowRenderer.transform.localScale;
+                baseShadowLocalPos = shadowRenderer.transform.localPosition;
                 shadowScaleCaptured = true;
             }
         }
@@ -299,7 +301,7 @@ namespace DragonIslandReborn.Art.FireDragon
 
             ApplyFacingScale();
 
-            if (forceAnimatorRebind && animator != null && animator.runtimeAnimatorController != null)
+            if (forceAnimatorRebind && animator != null && animator.isActiveAndEnabled && animator.runtimeAnimatorController != null)
             {
                 animator.Rebind();
                 animator.Update(0f);
@@ -374,7 +376,7 @@ namespace DragonIslandReborn.Art.FireDragon
                     expression = DragonExpression.Fierce;
                     // Set State = CombatAttack (7) so AnyState->CombatFly (State == 6) never hijacks it!
                     ApplyAnimatorParameters(DragonVisualState.CombatAttack, 0f, false);
-                    if (animator != null && animator.runtimeAnimatorController != null)
+                    if (animator != null && animator.isActiveAndEnabled && animator.runtimeAnimatorController != null)
                     {
                         animator.ResetTrigger(AttackCancelHash);
                         animator.SetTrigger(AttackTriggerHash);
@@ -414,7 +416,7 @@ namespace DragonIslandReborn.Art.FireDragon
                     currentState = DragonVisualState.CombatFly;
                     expression = DragonExpression.Neutral;
                     SetMouthGlow(0f);
-                    if (animator != null && animator.runtimeAnimatorController != null)
+                    if (animator != null && animator.isActiveAndEnabled && animator.runtimeAnimatorController != null)
                     {
                         animator.ResetTrigger(AttackTriggerHash);
                         animator.SetTrigger(AttackCancelHash);
@@ -566,6 +568,8 @@ namespace DragonIslandReborn.Art.FireDragon
 
         void LateUpdate()
         {
+            if (HasRecovery && recovery.MotionAvailable)
+                return;
             UpdateHeadAimAdditive();
             SyncHeadJawSlot();
         }
@@ -577,12 +581,16 @@ namespace DragonIslandReborn.Art.FireDragon
                 || expression == DragonExpression.Relaxed;
             bool hungry = currentState == DragonVisualState.Hungry || expression == DragonExpression.Hungry;
             recovery.SetTint(new Color(worldTint.r, worldTint.g, worldTint.b, worldTint.a * recoveryAlpha));
-            recovery.Draw(rigRoot, stage, currentState, dt, attackVisualElapsed, blinkTimer, closed, hungry, recoveryCharge, sample);
+            recovery.Draw(rigRoot, stage, currentState, dt, attackVisualElapsed, blinkTimer, closed, hungry, recoveryCharge, sample, attackAimDirection);
+            if (animator != null)
+                animator.enabled = !recovery.MotionAvailable;
             if (bodyRenderers != null)
                 foreach (Renderer renderer in bodyRenderers)
                     HideBehindRecovery(renderer);
             HideBehindRecovery(hungryBubbleRenderer);
             HideBehindRecovery(mouthGlowRenderer);
+            if (recovery.MotionAvailable)
+                UpdateShadowForState();
         }
 
         void HideBehindRecovery(Renderer renderer)
@@ -789,7 +797,7 @@ namespace DragonIslandReborn.Art.FireDragon
 
         void ApplyAnimatorParameters(DragonVisualState state, float moveSpeed, bool grounded)
         {
-            if (animator == null || animator.runtimeAnimatorController == null)
+            if (animator == null || !animator.isActiveAndEnabled || animator.runtimeAnimatorController == null)
                 return;
 
             animator.SetInteger(StateHash, (int)state);
@@ -863,11 +871,23 @@ namespace DragonIslandReborn.Art.FireDragon
             bool flying = currentState == DragonVisualState.Fly
                 || currentState == DragonVisualState.CombatFly
                 || currentState == DragonVisualState.CombatAttack;
-            float factor = flying ? 0.68f : 1.0f;
+            float liftNorm = (HasRecovery && recovery.MotionAvailable)
+                ? recovery.CurrentLiftNormalized
+                : (flying ? 1f : 0f);
+            float factor = Mathf.Lerp(1.0f, 0.64f, liftNorm);
             Vector3 baseScale = shadowScaleCaptured ? baseShadowScale : new Vector3(0.86f, 0.22f, 1f);
             shadowRenderer.transform.localScale = new Vector3(baseScale.x * factor, baseScale.y * factor, 1f);
+
+            if (shadowScaleCaptured)
+            {
+                float xShift = (HasRecovery && recovery.MotionAvailable)
+                    ? recovery.CurrentBodyOffsetX * 0.65f * (facing == DragonFacing.Right ? -1f : 1f)
+                    : 0f;
+                shadowRenderer.transform.localPosition = new Vector3(baseShadowLocalPos.x + xShift, baseShadowLocalPos.y, baseShadowLocalPos.z);
+            }
+
             tintBlock.Clear();
-            tintBlock.SetColor(ColorPropId, new Color(0.05f, 0.03f, 0.05f, flying ? 0.24f : 0.44f));
+            tintBlock.SetColor(ColorPropId, new Color(0.05f, 0.03f, 0.05f, Mathf.Lerp(0.44f, 0.21f, liftNorm)));
             tintBlock.SetFloat(GlowIntensityPropId, 0f);
             shadowRenderer.SetPropertyBlock(tintBlock);
         }

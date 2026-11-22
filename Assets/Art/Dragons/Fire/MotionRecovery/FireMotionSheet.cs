@@ -78,7 +78,12 @@ namespace DragonIslandReborn.Art.FireDragon
         static Sprite GetFrame(Clip clip, int index)
         {
             string name = clip.name;
-            if (!cache.TryGetValue(name, out Sprite[] sprites))
+            if (!cache.TryGetValue(name, out Sprite[] sprites)
+                || sprites == null
+                || index < 0
+                || index >= sprites.Length
+                || sprites[index] == null
+                || sprites[index].texture == null)
             {
                 var texture = Resources.Load<Texture2D>(Root + name);
                 if (texture == null) return null;
@@ -96,8 +101,9 @@ namespace DragonIslandReborn.Art.FireDragon
                     sprites[i] = Sprite.Create(texture, new Rect(x, y, clip.width, clip.height), pivot, clip.ppu,
                         0, SpriteMeshType.FullRect, Vector4.zero, false);
                     sprites[i].name = name + "_" + (i + 1);
+                    sprites[i].hideFlags = HideFlags.DontUnloadUnusedAsset;
                 }
-                cache.Add(name, sprites);
+                cache[name] = sprites;
             }
             return sprites[index];
         }

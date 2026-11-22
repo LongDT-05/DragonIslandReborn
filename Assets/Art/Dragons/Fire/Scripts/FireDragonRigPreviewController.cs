@@ -42,6 +42,7 @@ namespace DragonIslandReborn.Art.FireDragon
         int backgroundMode;
         bool swarmVisible;
         bool recoveryPreview;
+        bool smoothMotionEnabled = true;
         string statusBanner = "FIRE-RIG-001 Preview sẵn sàng · Adult (1.50) & Baby (0.96)";
 
         static readonly Color[] BackgroundColors =
@@ -77,6 +78,7 @@ namespace DragonIslandReborn.Art.FireDragon
                 babyPresenter.OnRigVisualEvent += HandleRigEvent;
 
             ApplyBackground();
+            ApplySmoothMotionMode();
             PushSnapshots();
         }
 
@@ -269,8 +271,24 @@ namespace DragonIslandReborn.Art.FireDragon
                 }
             }
             swarmVisible = true;
+            ApplySmoothMotionMode();
             PushSnapshots();
             statusBanner = $"Đang hiển thị {count + 2} Rồng Lửa ở cả hai hướng.";
+        }
+
+        void ApplySmoothMotionMode()
+        {
+            SetPresenterSmooth(adultPresenter, smoothMotionEnabled);
+            SetPresenterSmooth(babyPresenter, smoothMotionEnabled);
+            for (int i = 0; i < swarmDragons.Count; i++)
+                SetPresenterSmooth(swarmDragons[i], smoothMotionEnabled);
+        }
+
+        static void SetPresenterSmooth(FireDragonRigPresenter presenter, bool enabled)
+        {
+            if (presenter == null) return;
+            var vis = presenter.GetComponent<FireMotionRecoveryVisual>();
+            if (vis != null) vis.SmoothMotionEnabled = enabled;
         }
 
         void ApplyBackground()
@@ -340,6 +358,14 @@ namespace DragonIslandReborn.Art.FireDragon
             if (GUILayout.Button(swarmVisible ? "Ẩn đàn rồng" : swarmLabel, GUILayout.Height(26)))
             {
                 ToggleSwarm();
+            }
+            if (recoveryPreview && GUILayout.Button(smoothMotionEnabled ? "Mượt 60fps: BẬT (Mẫu mới)" : "Mượt 60fps: TẮT (Gốc PR#27)", GUILayout.Height(26)))
+            {
+                smoothMotionEnabled = !smoothMotionEnabled;
+                ApplySmoothMotionMode();
+                statusBanner = smoothMotionEnabled
+                    ? "Đã BẬT lớp chuyển động mượt 60fps (ground-lock, wingbeat lift, squash/stretch & spring)."
+                    : "Đã TẮT lớp mượt — đang xem bản gốc PR #27 (so sánh A/B trực tiếp).";
             }
             if (GUILayout.Button("Test Disable/Enable", GUILayout.Height(26)))
             {
