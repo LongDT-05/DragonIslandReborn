@@ -44,8 +44,8 @@ namespace DragonIslandReborn
             Require(loaded.Food == FoodKind.Kobe && loaded.Skin == "rainbow" &&
                 loaded.Potion == DigestionPotion.ThreeHours, "Selection did not persist.");
             Require(new DragonRoster(store).Read().Dragons.Single().Id == id &&
-                File.ReadAllText(file).Contains("\"Version\":3"), "Migration lost dragon or version.");
-            Require(File.ReadAllText(file + ".bak").Contains("\"Version\":3"), "Transactions did not retain prior save.");
+                File.ReadAllText(file).Contains("\"Version\":" + RosterSave.CurrentVersion), "Migration lost dragon or version.");
+            Require(File.ReadAllText(file + ".bak").Contains("\"Version\":" + RosterSave.CurrentVersion), "Transactions did not retain prior save.");
         }
 
         static void BalanceAndUpgrades(string path)

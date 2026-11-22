@@ -132,13 +132,17 @@ namespace DragonIslandReborn
             int towerField = json.IndexOf(",\"LifeTower\":", StringComparison.Ordinal);
             int nextField = json.IndexOf(",\"Revision\":", towerField, StringComparison.Ordinal);
             Require(towerField >= 0 && nextField > towerField, "Missing fields in migration fixture.");
+            int breedingField = json.IndexOf("\"Breeding\":", StringComparison.Ordinal);
+            int capacityField = json.IndexOf("\"Capacity\":", StringComparison.Ordinal);
+            Require(breedingField >= 0 && capacityField > breedingField, "Missing breeding fields in migration fixture.");
             File.WriteAllText(file, json.Remove(towerField, nextField - towerField)
-                .Replace("\"Version\":3", "\"Version\":2"));
+                .Remove(breedingField, capacityField - breedingField)
+                .Replace("\"Version\":" + RosterSave.CurrentVersion, "\"Version\":2"));
             var tower = new LifeTower(new DragonRosterStore(path));
             Require(tower.Read().Level == 1 && tower.Read().Rank == 0 && boat.Read().BonBon == 12,
                 "Version two migration lost food stock.");
             Require(tower.GrantMedicine(1, FairyMedicine.Event, 1) == RosterResult.Applied &&
-                File.ReadAllText(file).Contains("\"Version\":3") &&
+                File.ReadAllText(file).Contains("\"Version\":" + RosterSave.CurrentVersion) &&
                 File.ReadAllText(file + ".bak").Contains("\"Version\":2"), "Migration did not commit with backup.");
             var roster = new DragonRoster(store);
             Require(roster.Grant(2, "fire", "fire", DragonStage.Baby, 3, "Rồng Lửa", DragonLocation.Bag)
