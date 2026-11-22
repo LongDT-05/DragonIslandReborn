@@ -11,7 +11,8 @@ namespace DragonIslandReborn
     {
         Applied, NoChange, StaleRevision, UnknownDragon, InvalidData, WrongLocation,
         IslandFull, HungerNotMet, AdultRequired, CapacityAtMaximum, SaveUnavailable, OutOfStock, ConfirmationRequired,
-        PlayerLevelTooLow, UpgradeNotAuthorized, NotDigesting, BabyRequired, SlotUnavailable, NotReady, BreakthroughAtMaximum
+        PlayerLevelTooLow, UpgradeNotAuthorized, NotDigesting, BabyRequired, SlotUnavailable, NotReady, BreakthroughAtMaximum,
+        NoBreedingOutcome, EggAtMaximum
     }
 
     [DataContract]
@@ -26,6 +27,7 @@ namespace DragonIslandReborn
         [DataMember(IsRequired = true)] public DragonLocation Location { get; private set; }
         [DataMember(IsRequired = true)] public bool HasBeenBlessed { get; private set; }
 
+        [DataMember(EmitDefaultValue = false)] public string SecondaryElementId { get; private set; }
         [DataMember] public long Experience { get; private set; }
         [DataMember] public long DigestUntil { get; private set; }
         [DataMember] public int? IncubatorSlot { get; private set; }
@@ -33,11 +35,12 @@ namespace DragonIslandReborn
 
         internal OwnedDragon(Guid id, string speciesId, string elementId, DragonStage stage,
             int stars, string displayName, DragonLocation location, bool hasBeenBlessed, long experience = 0, long digestUntil = 0,
-            int? incubatorSlot = null, long incubationEnds = 0)
+            int? incubatorSlot = null, long incubationEnds = 0, string secondaryElementId = null)
         {
             Id = id;
             SpeciesId = speciesId;
             ElementId = elementId;
+            SecondaryElementId = secondaryElementId;
             Stage = stage;
             Stars = stars;
             DisplayName = displayName;
@@ -51,6 +54,7 @@ namespace DragonIslandReborn
 
         internal bool IsValid => Id != Guid.Empty && !string.IsNullOrWhiteSpace(SpeciesId)
             && !string.IsNullOrWhiteSpace(ElementId) && !string.IsNullOrWhiteSpace(DisplayName)
+            && (SecondaryElementId == null || (!string.IsNullOrWhiteSpace(SecondaryElementId) && SecondaryElementId != ElementId))
             && Enum.IsDefined(typeof(DragonStage), Stage) && Enum.IsDefined(typeof(DragonLocation), Location)
             && Stars >= 1 && Stars <= 30 && Experience >= 0 && DigestUntil >= 0
             && (Location == DragonLocation.Incubator
@@ -63,15 +67,19 @@ namespace DragonIslandReborn
         internal OwnedDragon Nourished(long experience, long digestUntil, bool mature, DragonLocation location) =>
             new OwnedDragon(Id, SpeciesId, ElementId, mature ? DragonStage.Adult : Stage,
                 mature ? Math.Min(30, Stars + 1) : Stars, DisplayName, location, HasBeenBlessed,
-                experience, digestUntil);
+                experience, digestUntil, secondaryElementId: SecondaryElementId);
 
         internal OwnedDragon Incubate(int slot, long ends, long targetExperience) =>
             new OwnedDragon(Id, SpeciesId, ElementId, Stage, Stars, DisplayName, DragonLocation.Incubator,
-                HasBeenBlessed, targetExperience, DigestUntil, slot, ends);
+                HasBeenBlessed, targetExperience, DigestUntil, slot, ends, SecondaryElementId);
 
         internal OwnedDragon With(string name, DragonLocation location) =>
             new OwnedDragon(Id, SpeciesId, ElementId, Stage, Stars, name, location, HasBeenBlessed,
-                Experience, DigestUntil, IncubatorSlot, IncubationEnds);
+                Experience, DigestUntil, IncubatorSlot, IncubationEnds, SecondaryElementId);
+
+        internal OwnedDragon Blessed() =>
+            new OwnedDragon(Id, SpeciesId, ElementId, Stage, Stars + 1, DisplayName, Location, true,
+                Experience, DigestUntil, IncubatorSlot, IncubationEnds, SecondaryElementId);
     }
 
     internal sealed class RosterSnapshot
@@ -97,7 +105,7 @@ namespace DragonIslandReborn
     [DataContract]
     internal sealed class RosterSave
     {
-        internal const int CurrentVersion = 3;
+        internal const int CurrentVersion = 4;
         internal const int InitialCapacity = 6;
         internal const int MaximumCapacity = 9;
 
@@ -111,13 +119,15 @@ namespace DragonIslandReborn
         [DataMember] internal FoodBoatSave Food = new FoodBoatSave();
         [DataMember] internal LifeTowerSave LifeTower = new LifeTowerSave();
 
+        [DataMember] internal BreedingSave Breeding = new BreedingSave();
+
         internal int IslandCount => Dragons.Count(dragon => dragon.Location == DragonLocation.Island);
 
         internal bool IsValid()
         {
             if (Version != CurrentVersion || Revision < 0 || Capacity < InitialCapacity
                 || Capacity > MaximumCapacity || Dragons == null || Food == null || !Food.IsValid()
-                || LifeTower == null || !LifeTower.IsValid())
+                || LifeTower == null || !LifeTower.IsValid() || Breeding == null || !Breeding.IsValid())
                 return false;
 
             var ids = new HashSet<Guid>();
@@ -148,11 +158,11 @@ namespace DragonIslandReborn
         internal RosterSnapshot Read() => new RosterSnapshot(store.Read());
 
         internal RosterResult Grant(long revision, string speciesId, string elementId, DragonStage stage,
-            int stars, string name, DragonLocation location, bool hasBeenBlessed = false) =>
+            int stars, string name, DragonLocation location, bool hasBeenBlessed = false, string secondaryElementId = null) =>
             store.Change(revision, state =>
             {
                 var dragon = new OwnedDragon(Guid.NewGuid(), speciesId, elementId, stage, stars,
-                    name?.Trim(), location, hasBeenBlessed);
+                    name?.Trim(), location, hasBeenBlessed, secondaryElementId: secondaryElementId);
                 if (!dragon.IsValid) return RosterResult.InvalidData;
                 if (location == DragonLocation.Island && state.IslandCount == state.Capacity)
                     return RosterResult.IslandFull;

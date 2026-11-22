@@ -83,8 +83,10 @@ namespace DragonIslandReborn
             if (save?.Version == 1)
                 save.Food = new FoodBoatSave();
             if (save?.Version == 1 || save?.Version == 2)
-            {
                 save.LifeTower = new LifeTowerSave();
+            if (save != null && save.Version >= 1 && save.Version <= 3)
+            {
+                save.Breeding = new BreedingSave();
                 save.Version = RosterSave.CurrentVersion;
             }
             if (save == null || !save.IsValid()) throw new InvalidDataException("Invalid or unsupported roster save.");

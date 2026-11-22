@@ -25,3 +25,4 @@ Mỗi mục ghi riêng nguồn quyết định, nhãn, bằng chứng triển kh
 - [DRAGON-001 · Thiết kế dữ liệu và Shared Contracts](DRAGON-001-DESIGN.md) đang IN DEVELOPMENT. Lát 1 có gameplay và lưu bền vững sau khi Gemini xác nhận baseline. Hợp đồng tích hợp tiếp tục qua task Shared.
 
 - [FOOD-001 · Thuyền Thức Ăn và Ấp Rồng](FOOD-001.md) có gameplay và save v2. Các thông số tạm tính và phần tích hợp ghi trong handoff.
+- [BREED-001 · Giao dịch Lai Rồng](BREED-001.md) dùng roster bền vững để báo giá, tạo Baby và chúc phúc. Bảng cân bằng thử và việc nối ví, scene ghi trong handoff.

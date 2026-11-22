@@ -56,3 +56,7 @@ Chốt mốc tham chiếu 30★ × 30★ là 1.000 Hồng Ngọc. Bảng phí th
 ## GDB-009 · Điều kiện cặp bố mẹ
 
 - Xác nhận mọi cặp gồm hai cá thể Adult khác nhau đều có thể lai. Danh mục loài và hệ dùng để xác định kết quả Baby.
+
+## 22-11-2026 · BREED-001
+
+- Thêm báo giá, tạo Baby, chúc phúc theo giá cấu hình và mức trứng đến LV12. Lưu kho nguyên liệu, hệ thứ hai và ID chống lặp trong schema v4. Tích hợp đường trưởng thành đã có qua lồng ấp. [Thiết kế và trạng thái](BREED-001.md)

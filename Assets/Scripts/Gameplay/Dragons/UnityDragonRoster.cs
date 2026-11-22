@@ -7,7 +7,7 @@ namespace DragonIslandReborn
     {
         internal const string LegacyKey = "DragonIsland.Reborn.Construction.v1";
 
-        // Compose both services on the Unity main thread. They use the same profile and revision.
+        // Compose services on the Unity main thread. They use the same profile and revision.
         internal static DragonRoster Open(Func<Guid, bool> meetsHungerCondition = null) =>
             new DragonRoster(OpenStore(), meetsHungerCondition);
 
@@ -15,6 +15,9 @@ namespace DragonIslandReborn
             new FoodBoat(OpenStore(), playerLevel, ownsSkin);
 
         internal static LifeTower OpenLifeTower() => new LifeTower(OpenStore());
+
+        internal static DragonBreeding OpenBreeding(BreedingRules rules, Func<int, long?> blessingCost = null) =>
+            new DragonBreeding(OpenStore(), rules, blessingCost: blessingCost);
 
         static DragonRosterStore OpenStore() => new DragonRosterStore(Application.persistentDataPath, () =>
             PlayerPrefs.HasKey(LegacyKey) ? PlayerPrefs.GetString(LegacyKey) : null);
