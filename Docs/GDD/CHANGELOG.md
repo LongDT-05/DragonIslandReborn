@@ -27,3 +27,7 @@
 ## 22-11-2026 · Cập nhật luật Lai Rồng và Tầng Sinh Mệnh
 
 - Chốt 12 cấp trứng, Baby đơn/song hệ, phí lai thu trước, Hồng Ngọc cho 25–28★, EXP của bốn loại Thuốc Tiên và Đột phá cộng dồn. [Luật hiện hành và các bảng đề xuất](BREEDING-LIFE-2026-11-22.md)
+
+## 22-11-2026 · Năm mốc phí lai
+
+- Hiệu chỉnh đề xuất phí Hổ Phách và Thạch Anh theo năm mốc chủ dự án cung cấp. Bổ sung ví dụ 1★ × 30★ ở trứng cấp 1 và biểu giá thử cho Hồng Ngọc. [Bảng cân bằng](BREEDING-LIFE-2026-11-22.md#sao-baby-và-phí-lai--proposed)

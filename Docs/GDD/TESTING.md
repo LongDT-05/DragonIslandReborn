@@ -36,3 +36,7 @@ Gemini chạy Unity 6000.3.28f1 trên Windows với SHA `7605952`. Batch đạt 
 ## GDB-003 · Bảng đề xuất cân bằng
 
 - Dùng Python kiểm tra đường EXP Baby tăng qua 30 mốc, các neo 10/15/20/24, báo giá 23★ là 477 Bòn Bon hoặc 1 Kobe và thời gian 4.600 giây. Đối chiếu ví dụ sau khi nuôi 100.000 EXP là 3.638 giây. Kiểm tra đường EXP Tầng Sinh Mệnh đến cấp 70 và mốc 30.800. Đây là kiểm tra phép tính tài liệu.
+
+## GDB-004 · Hiệu chỉnh phí lai
+
+- Kiểm tra bằng Python năm giá mẫu, đối xứng khi đổi thứ tự bố mẹ, các ranh nguyên liệu và phân bố 1★ × 30★ ở trứng cấp 1. Chỉ kiểm tra phép tính tài liệu.
