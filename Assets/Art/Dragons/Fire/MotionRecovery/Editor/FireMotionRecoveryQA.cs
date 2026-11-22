@@ -19,7 +19,7 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
         public static void Validate()
         {
             ValidateSheets();
-            ValidateVariants();
+            ValidatePrefabs();
             Debug.Log("FIRE-MOTION-RECOVERY PASS 2/2");
         }
 
@@ -52,8 +52,8 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             var controller = Object.FindFirstObjectByType<FireDragonRigPreviewController>();
             Require(controller != null, "Missing original preview controller.");
             var serial = new SerializedObject(controller);
-            var adultPrefab = Prefab("Adult");
-            var babyPrefab = Prefab("Baby");
+            var adultPrefab = EnsurePrefab("Adult");
+            var babyPrefab = EnsurePrefab("Baby");
             var adultSource = (FireDragonRigPresenter)serial.FindProperty("adultPresenter").objectReferenceValue;
             var babySource = (FireDragonRigPresenter)serial.FindProperty("babyPresenter").objectReferenceValue;
             var adult = Replace(adultSource, adultPrefab, scene);
@@ -67,23 +67,30 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
         }
 
         [MenuItem("Dragon Island/Fire Dragon/Rebuild Motion Recovery Prefab Variants")]
-        public static void RebuildVariants()
+        public static void RebuildVariants() => Validate();
+
+        static GameObject EnsurePrefab(string stage)
         {
-            foreach (string stage in new[] { "Adult", "Baby" })
+            string path = PrefabPath(stage);
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (HasRecoveryBinding(asset, stage)) return asset;
+
+            var original = AssetDatabase.LoadAssetAtPath<GameObject>(Fire + "Prefabs/FireDragon" + stage + ".prefab");
+            Require(original != null, "Missing v8 prefab for " + stage);
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(original);
+            try
             {
-                var original = AssetDatabase.LoadAssetAtPath<GameObject>(Fire + "Prefabs/FireDragon" + stage + ".prefab");
-                Require(original != null, "Missing v8 prefab for " + stage);
-                var instance = (GameObject)PrefabUtility.InstantiatePrefab(original);
-                try
-                {
-                    instance.name = "FireDragon" + stage + "Motion";
-                    instance.AddComponent<FireMotionRecoveryVisual>();
-                    Require(PrefabUtility.SaveAsPrefabAsset(instance, VariantPath(stage)) != null,
-                        "Failed to save recovery variant for " + stage);
-                }
-                finally { Object.DestroyImmediate(instance); }
+                instance.name = "FireDragon" + stage + "Motion";
+                instance.AddComponent<FireMotionRecoveryVisual>();
+                PrefabUtility.SaveAsPrefabAsset(instance, path, out bool saved);
+                Require(saved, $"Unity could not repair {path}.");
             }
-            Validate();
+            finally { Object.DestroyImmediate(instance); }
+
+            asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            Require(HasRecoveryBinding(asset, stage), $"Invalid Fire Dragon {stage} recovery prefab at {path}.");
+            Debug.Log($"FIRE-MOTION-RECOVERY repaired {stage} prefab.");
+            return asset;
         }
 
         static FireDragonRigPresenter Replace(FireDragonRigPresenter previous, GameObject prefab, Scene scene)
@@ -123,10 +130,10 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             Debug.Log("FIRE-MOTION-RECOVERY SHEETS PASS");
         }
 
-        static void ValidateVariants()
+        static void ValidatePrefabs()
         {
-            var adultObject = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("Adult"));
-            var babyObject = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("Baby"));
+            var adultObject = (GameObject)PrefabUtility.InstantiatePrefab(EnsurePrefab("Adult"));
+            var babyObject = (GameObject)PrefabUtility.InstantiatePrefab(EnsurePrefab("Baby"));
             try
             {
                 var adult = adultObject.GetComponent<FireDragonRigPresenter>();
@@ -180,15 +187,19 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             new DragonPresentationSnapshot(id, FireDragonSpeciesContract.SpeciesId, FireDragonSpeciesContract.ElementId,
                 stage, state, DragonFacing.Left, DragonExpression.Neutral, 0f, false, revision);
 
-        static GameObject Prefab(string stage)
+        static bool HasRecoveryBinding(GameObject asset, string stage)
         {
-            var root = AssetDatabase.LoadAssetAtPath<GameObject>(VariantPath(stage));
-            Require(root != null && root.GetComponent<FireMotionRecoveryVisual>() != null
-                && PrefabUtility.GetPrefabAssetType(root) == PrefabAssetType.Variant, "Missing real prefab variant for " + stage);
-            return root;
+            if (asset == null || !PrefabUtility.IsPartOfPrefabAsset(asset)
+                || !asset.TryGetComponent(out FireMotionRecoveryVisual recovery) || !recovery.enabled
+                || !asset.TryGetComponent(out FireDragonRigPresenter presenter)
+                || !asset.TryGetComponent(out Animator animator) || animator.runtimeAnimatorController == null)
+                return false;
+
+            var expectedStage = stage == "Adult" ? DragonVisualStage.Adult : DragonVisualStage.Baby;
+            return presenter.Stage == expectedStage;
         }
 
-        static string VariantPath(string stage) => Recovery + "Prefabs/FireDragon" + stage + "Motion.prefab";
+        static string PrefabPath(string stage) => Recovery + "Prefabs/FireDragon" + stage + "Motion.prefab";
 
         static void Require(bool condition, string message)
         {

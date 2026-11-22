@@ -69,3 +69,9 @@ Duyệt toàn bộ cặp bố mẹ 1–30★ và 12 cấp trứng theo bảng đ
 - **Tĩnh** — Base `cfd2fdc2de889cb5abcb12a9e7c6720cd9b81ad0`. Kiểm SHA-256 trong gói nguồn, đối chiếu RGBA tất cả pose Adult/VFX web với các ô atlas và pose nghỉ Baby với composite FireRig46. Pack lại với Pillow 13.0 và đối chiếu byte. Rà timing, pivot, kích thước, metadata và GUID của hai prefab variant. C# 9 `netstandard2.1` compile runtime trên API tham chiếu, 0 lỗi/0 cảnh báo. Năm bộ logic DRAGON-001, FOOD-001, LIFE-001, BREED-001 và COMMON-COMBAT-001 đều đạt 4/4 trên .NET. Kiểm tra workflow chỉ rà quyền sở hữu và hồ sơ.
 - **Gate ngoại tuyến** — Có PNG side-by-side, overlay, silhouette XOR và phép chiếu quad v8 cùng mật độ camera. Hai GIF xuất từ atlas ở tốc độ thường và 0,35× có cả hai hướng. Đây là bằng chứng dữ liệu nguồn, khung hình và pha, chưa thay thế capture từ prefab Unity.
 - **Unity 6000.3.28f1** — Editor không có trên Codex Cloud. Lệnh `Unity -batchmode -projectPath <project> -executeMethod DragonIslandReborn.Art.FireDragon.Editor.FireMotionRecoveryQA.RunBatch -logFile <log>` kỳ vọng exit 0 và `FIRE-MOTION-RECOVERY PASS 2/2`. Mở **Dragon Island → Fire Dragon → Open Motion Recovery Preview** rồi Play và chạy ma trận trong [handoff](../Handoffs/FIRE-MOTION-RECOVERY.md). Compile Editor, Play Mode, capture, Đảo 1, battle và hiệu năng cần bằng chứng riêng.
+
+## FIRE-MOTION-PREVIEW-FIX · Nạp prefab
+
+- Ảnh từ máy người dùng trên baseline `ae97ae8` xác nhận menu dừng với `Missing real prefab variant for Adult`.
+- Kiểm tra tĩnh đối chiếu cây đối tượng, mọi file ID nội bộ và tham chiếu ngoài của hai prefab với bản v8, rồi xác minh component recovery được gắn trực tiếp vào đúng root cùng GUID prefab đã phát hành.
+- Unity 6000.3.28f1 chờ xác minh import, batch và Play Mode trên máy local. Chạy lại menu mở preview hai lần để xác nhận đường dùng lại asset hợp lệ.

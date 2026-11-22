@@ -68,3 +68,7 @@ Chốt mốc tham chiếu 30★ × 30★ là 1.000 Hồng Ngọc. Bảng phí th
 ## 22-11-2026 · FIRE-MOTION-RECOVERY
 
 - Thêm biến thể prefab Rồng Lửa và scene QA theo ngoại lệ technical art của chủ dự án. Adult dùng pose Motion Demo, Baby có chuyển động từ lớp RGBA gốc. Dùng lại presenter, khói và cơ chế lật hướng của rig v8. [Thiết kế và giới hạn](FIRE-MOTION-RECOVERY.md)
+
+## 22-11-2026 · FIRE-MOTION-PREVIEW-FIX
+
+- Sửa lỗi preview dừng ở prefab Adult. Hai prefab recovery giữ GUID đã phát hành, dùng binding root đầy đủ và có đường tự sửa qua Unity Editor.
