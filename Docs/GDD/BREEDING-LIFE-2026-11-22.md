@@ -4,9 +4,9 @@ Nguồn quyết định là chỉ dẫn của chủ dự án ngày 22-11-2026. M
 
 ## Quyết định của chủ dự án · APPROVED
 
-- Hai Adult tạo Baby trực tiếp. Trứng Đảo 1 có **12 cấp**. Các mốc đã nêu cho trần Baby là **10★ ở cấp 1**, **28★ ở cấp 12**. Baby chúc phúc một lần +1★. Trưởng thành +1★, trần 30★.
+- Mọi cặp gồm hai cá thể Adult khác nhau đều có thể lai, kể cả cùng loài, cùng hệ hoặc khác nhóm. Hai Adult tạo Baby trực tiếp. Trứng Đảo 1 có **12 cấp**. Các mốc đã nêu cho trần Baby là **10★ ở cấp 1**, **28★ ở cấp 12**. Baby chúc phúc một lần +1★. Trưởng thành +1★, trần 30★.
 - Rồng **Phổ biến** là bộ cơ bản đơn hệ, gồm Lửa, Sấm, Băng, Đất và Cây. Rồng **Hiếm**, **Cực hiếm**, **Nguyên liệu** và **Event** mang hai hệ. Hiếm chủ yếu có giá trị ở hai hệ. Cực hiếm có thêm công dụng. Rồng Nguyên liệu có hai đầu và phần lớn dùng để hóa bụi, luật hóa bụi sẽ được bổ sung sau.
-- Baby có thể nhận hệ bố, hệ mẹ hoặc kết hợp hai hệ. Rồng Event đến từ event. Rồng Event dùng làm bố mẹ có thể cho con Hiếm, Cực hiếm hoặc Nguyên liệu. Loài Event đó không xuất hiện lại như kết quả lai. Danh mục loài, cặp hệ hợp lệ, công dụng và xác suất của từng nhóm chờ dữ liệu chủ dự án.
+- Baby có thể nhận hệ bố, hệ mẹ hoặc kết hợp hai hệ. Rồng Event đến từ event. Rồng Event dùng làm bố mẹ có thể cho con Hiếm, Cực hiếm hoặc Nguyên liệu. Loài Event đó không xuất hiện lại như kết quả lai. Danh mục loài, hệ của từng loài, công dụng và xác suất kết quả của từng nhóm chờ dữ liệu chủ dự án.
 - Phí lai được biết và trả trước. Hổ Phách dùng cho nhóm đến 15★, Thạch Anh cho 16–24★, **Hồng Ngọc** cho 25–28★. Hồng Ngọc đến từ event hoặc công trình cấp cao. Phí chúc phúc bằng Huyền Tinh dựa trên Baby thực tế sau lượt lai.
 - Bòn Bon cho 1.000 EXP, Kobe cho 500.000 EXP. Cho ăn kẹo ngoài đảo cần xác nhận và có 15 giây tiêu hóa. Hai phương án ấp báo riêng số lượng và thời gian, chỉ dùng phương án đã chọn.
 - Tầng Sinh Mệnh nhận EXP theo thứ tự **Phổ biến +20**, **Hiếm +100**, **Cực hiếm +500**, **Event +2.000**. Đột phá cộng dồn theo từng thuộc tính của các mốc trong ảnh. Đột phá II và III lần lượt mở lồng thứ 2 và thứ 3.

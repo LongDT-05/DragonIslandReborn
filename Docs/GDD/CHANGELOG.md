@@ -52,3 +52,7 @@ Chốt mốc tham chiếu 30★ × 30★ là 1.000 Hồng Ngọc. Bảng phí th
 
 - Lưu EXP Thuốc Tiên, Đột phá I–VIII, kho Bụi Tiên/Đá Đột Phá và số lồng đã mở trên hồ sơ v3.
 - Dùng EXP còn thiếu và thưởng Tầng Sinh Mệnh cho báo giá ấp. Chỉ giảm số lượng Bòn Bon. [Luật bản thử và handoff](BREEDING-LIFE-2026-11-22.md#life-001--cấu-hình-bản-chơi-thử)
+
+## GDB-009 · Điều kiện cặp bố mẹ
+
+- Xác nhận mọi cặp gồm hai cá thể Adult khác nhau đều có thể lai. Danh mục loài và hệ dùng để xác định kết quả Baby.
