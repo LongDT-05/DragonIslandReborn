@@ -126,7 +126,7 @@ namespace DragonIslandReborn
             int end = valid.IndexOf("}]", start, StringComparison.Ordinal) + 1;
             Require(start > 0 && end > start, "Fixture has no serialized roster.");
             string duplicated = valid.Insert(end, "," + valid.Substring(start, end - start));
-            foreach (string invalid in new[] { "{broken", duplicated, valid.Replace("\"Version\":1", "\"Version\":99"),
+            foreach (string invalid in new[] { "{broken", duplicated, valid.Replace("\"Version\":" + RosterSave.CurrentVersion, "\"Version\":99"),
                 valid.Replace("\"ChampionId\":null", "\"ChampionId\":\"" + Guid.NewGuid() + "\""),
                 valid.Replace("\"Id\":\"" + adultId + "\"", "\"Id\":\"" + Guid.Empty + "\"") })
             {
