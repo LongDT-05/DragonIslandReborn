@@ -56,3 +56,7 @@ Chốt mốc tham chiếu 30★ × 30★ là 1.000 Hồng Ngọc. Bảng phí th
 ## GDB-009 · Điều kiện cặp bố mẹ
 
 - Xác nhận mọi cặp gồm hai cá thể Adult khác nhau đều có thể lai. Danh mục loài và hệ dùng để xác định kết quả Baby.
+
+## 22-11-2026 · COMMON-COMBAT-001
+
+- Thêm hồ sơ chiến đấu cho năm hệ phổ biến, HP theo loài, sát thương khi chạm và ba hiệu ứng làm chậm tốc đánh, choáng, làm chậm di chuyển. Ghi nguồn ảnh và giá trị dùng để thử trong [Living GDD](COMMON-COMBAT-001.md).

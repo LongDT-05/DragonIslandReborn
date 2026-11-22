@@ -50,3 +50,9 @@ Duyệt toàn bộ cặp bố mẹ 1–30★ và 12 cấp trứng theo bảng đ
 - **.NET 8** — LIFE-001 4/4, FOOD-001 4/4, DRAGON-001 4/4. Ca gồm chuyển save thật dạng v2 lên v3, phần dư EXP, từ chối nguyên liệu thiếu hoặc reward lặp, tám mốc nâng, mở lồng, báo giá từ 3★ và 23★, áp giảm, tải lại và nhận Adult một lần.
 - **Compile tham chiếu** — Runtime netstandard2.1 với UnityEngine.CoreModule, 0 lỗi và 0 cảnh báo.
 - **Unity 6000.3.28f1** — Chưa chạy tại Cloud. Dùng `Unity -batchmode -projectPath <project> -executeMethod DragonIslandReborn.LifeTowerValidation.RunBatch -logFile <log>` hoặc menu **Dragon Island → Baseline → Run life tower checks**. Kỳ vọng exit 0 và marker `LIFE-001 PASS 4/4`.
+
+## COMMON-COMBAT-001 · Bộ rồng phổ biến
+
+- **Tĩnh** — Base `38bd96c81bcf695ccfe61734d445eca182852156`. Đối chiếu ba mô tả kỹ năng trong ảnh, luật Adult và Rồng Lửa theo GDB. Compile C# 9 `netstandard2.1` với API tham chiếu Unity, 0 lỗi và 0 cảnh báo.
+- **Tự động ngoài Unity** — .NET 8 chạy [CommonDragonCombatChecks](../../Assets/Tests/CommonDragonCombatChecks.cs) và đạt 4/4 nhóm CATALOG, IMPACT, ATTACK-SLOW, STATUS. Kiểm tra HP, Adult/Baby, tầm đánh, đòn hụt, sát thương một lần khi va chạm, HP về 0, hồi đòn kéo dài và thời điểm hiệu ứng hết hạn. Các suite DRAGON-001, FOOD-001 và LIFE-001 cũng đều đạt 4/4.
+- **Unity 6000.3.28f1** — Chờ chạy Editor. Dùng `Unity -batchmode -projectPath <project> -executeMethod DragonIslandReborn.CommonDragonCombatValidation.RunBatch -logFile <log>` hoặc menu **Dragon Island → Baseline → Run common dragon combat checks**. Kỳ vọng exit 0 và marker `COMMON-COMBAT-001 PASS 4/4`.
