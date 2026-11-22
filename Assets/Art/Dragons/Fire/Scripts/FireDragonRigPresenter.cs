@@ -312,7 +312,8 @@ namespace DragonIslandReborn.Art.FireDragon
                     attackAimDirection = cue.AimDirection;
                     currentState = DragonVisualState.CombatAttack;
                     expression = DragonExpression.Fierce;
-                    ApplyAnimatorParameters(DragonVisualState.CombatFly, 0f, false);
+                    // Set State = CombatAttack (7) so AnyState->CombatFly (State == 6) never hijacks it!
+                    ApplyAnimatorParameters(DragonVisualState.CombatAttack, 0f, false);
                     if (animator != null && animator.runtimeAnimatorController != null)
                     {
                         animator.ResetTrigger(AttackCancelHash);

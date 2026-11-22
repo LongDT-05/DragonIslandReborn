@@ -274,6 +274,191 @@ public static class FireDragonPartExtractor
         }
     }
 
+    // Softly feathers the buried internal socket cap (and strips harsh dark cutout outline at the joint)
+    // so limbs, wings, and tail blend organically into the red torso with zero "paper-doll" seam ring.
+    // edgeMode: 0 = top cap (legs), 1 = left root cap (tail), 2 = bottom-left shoulder cap (wings)
+    public static void FeatherInternalSocket(string pngPath, int edgeMode, float depthFrac)
+    {
+        byte[] bytes = File.ReadAllBytes(pngPath);
+        using (var ms = new MemoryStream(bytes))
+        using (var bmp = new Bitmap(ms))
+        {
+            int w = bmp.Width;
+            int h = bmp.Height;
+            var rect = new Rectangle(0, 0, w, h);
+            var data = bmp.LockBits(rect, ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);
+            int stride = data.Stride;
+            byte[] buf = new byte[stride * h];
+            Marshal.Copy(data.Scan0, buf, 0, buf.Length);
+
+            // Find opaque bounds inside the image
+            int minX = w, maxX = 0, minY = h, maxY = 0;
+            for (int y = 0; y < h; y++)
+            {
+                int ro = y * stride;
+                for (int x = 0; x < w; x++)
+                {
+                    if (buf[ro + x * 4 + 3] > 20)
+                    {
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                    }
+                }
+            }
+            float bw = Math.Max(1, maxX - minX);
+            float bh = Math.Max(1, maxY - minY);
+
+            for (int y = minY; y <= maxY; y++)
+            {
+                int ro = y * stride;
+                float ny = (y - minY) / bh; // 0 = top, 1 = bottom
+                for (int x = minX; x <= maxX; x++)
+                {
+                    int idx = ro + x * 4;
+                    byte a = buf[idx + 3];
+                    if (a == 0) continue;
+
+                    float nx = (x - minX) / bw; // 0 = left, 1 = right
+                    float d; // 0 at buried socket rim -> 1 past feather zone
+                    if (edgeMode == 0)
+                    {
+                        // Top cap of leg (avoid touching lower paw/claws)
+                        d = ny / depthFrac;
+                    }
+                    else if (edgeMode == 1)
+                    {
+                        // Left pelvis root of tail
+                        d = nx / depthFrac;
+                    }
+                    else
+                    {
+                        // Bottom-left shoulder root of wing
+                        float distCorner = (float)Math.Sqrt(nx * nx + (1f - ny) * (1f - ny));
+                        d = distCorner / depthFrac;
+                    }
+
+                    if (d < 1f)
+                    {
+                        float t = Math.Max(0f, Math.Min(1f, d));
+                        float smooth = t * t * (3f - 2f * t);
+
+                        // Also suppress dark ink outline pixels specifically inside the buried cap
+                        float r = buf[idx + 2] / 255f;
+                        float g = buf[idx + 1] / 255f;
+                        float b = buf[idx + 0] / 255f;
+                        float luma = 0.299f * r + 0.587f * g + 0.114f * b;
+                        if (luma < 0.26f && t < 0.72f)
+                        {
+                            // Dissolve the dark cutout outline right at the buried cap edge
+                            smooth *= Math.Max(0f, (t - 0.25f) / 0.47f);
+                        }
+
+                        buf[idx + 3] = (byte)Math.Round(a * smooth);
+                    }
+                }
+            }
+
+            Marshal.Copy(buf, 0, data.Scan0, buf.Length);
+            bmp.UnlockBits(data);
+            bmp.Save(pngPath, ImageFormat.Png);
+        }
+    }
+
+    // Generates a vivid hand-painted open-mouth interior + tongue overlay for Adult Expressive Attack & Eat
+    // so opening the jaw clearly reveals the fiery dark-crimson mouth cavity & warm tongue right behind the fangs.
+    public static void GenerateAdultMouthInterior(string outPath)
+    {
+        const int w = 256, h = 192;
+        using (var bmp = new Bitmap(w, h, PixelFormat.Format32bppArgb))
+        using (var g = Graphics.FromImage(bmp))
+        {
+            g.Clear(Color.Transparent);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            // Main dark-crimson inner mouth cavity shaped to sit cleanly under upper snout and above lower jaw
+            using (var mouthPath = new GraphicsPath())
+            {
+                mouthPath.AddBezier(
+                    new PointF(28, 46),
+                    new PointF(108, 22),
+                    new PointF(212, 34),
+                    new PointF(228, 72));
+                mouthPath.AddBezier(
+                    new PointF(228, 72),
+                    new PointF(218, 152),
+                    new PointF(110, 174),
+                    new PointF(34, 118));
+                mouthPath.AddBezier(
+                    new PointF(34, 118),
+                    new PointF(18, 92),
+                    new PointF(18, 62),
+                    new PointF(28, 46));
+                mouthPath.CloseFigure();
+
+                using (var bgBrush = new LinearGradientBrush(
+                    new PointF(128, 25), new PointF(128, 170),
+                    Color.FromArgb(255, 72, 10, 14),
+                    Color.FromArgb(255, 138, 22, 24)))
+                {
+                    g.FillPath(bgBrush, mouthPath);
+                }
+
+                // Warm inner fiery throat glow at back of mouth
+                g.SetClip(mouthPath);
+                using (var throatPath = new GraphicsPath())
+                {
+                    throatPath.AddEllipse(125, 42, 110, 96);
+                    using (var pgb = new PathGradientBrush(throatPath))
+                    {
+                        pgb.CenterColor = Color.FromArgb(195, 255, 138, 32);
+                        pgb.SurroundColors = new[] { Color.FromArgb(0, 140, 18, 16) };
+                        g.FillPath(pgb, throatPath);
+                    }
+                }
+
+                // Cute rounded dragon tongue resting on the lower jaw floor
+                using (var tongueBrush = new LinearGradientBrush(
+                    new PointF(120, 96), new PointF(120, 168),
+                    Color.FromArgb(255, 246, 98, 86),
+                    Color.FromArgb(255, 198, 42, 46)))
+                {
+                    g.FillEllipse(tongueBrush, 42, 98, 152, 74);
+                }
+                using (var tongueHi = new SolidBrush(Color.FromArgb(115, 255, 176, 150)))
+                {
+                    g.FillEllipse(tongueHi, 68, 108, 86, 22);
+                }
+
+                // Crisp dark lower lip / inner rim outline matching Fire Dragon ink weight
+                g.ResetClip();
+                using (var rimPen = new Pen(Color.FromArgb(255, 58, 12, 10), 7f))
+                {
+                    rimPen.LineJoin = LineJoin.Round;
+                    g.DrawPath(rimPen, mouthPath);
+                }
+
+                // Lower red chin lip curve underneath the mouth cavity
+                using (var lipPen = new Pen(Color.FromArgb(255, 226, 36, 22), 11f))
+                {
+                    lipPen.StartCap = LineCap.Round;
+                    lipPen.EndCap = LineCap.Round;
+                    g.DrawBezier(lipPen, new PointF(34, 122), new PointF(98, 176), new PointF(192, 168), new PointF(224, 96));
+                }
+                using (var chinOutPen = new Pen(Color.FromArgb(255, 56, 12, 10), 5.5f))
+                {
+                    chinOutPen.StartCap = LineCap.Round;
+                    chinOutPen.EndCap = LineCap.Round;
+                    g.DrawBezier(chinOutPen, new PointF(30, 127), new PointF(96, 184), new PointF(198, 175), new PointF(229, 98));
+                }
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outPath));
+            bmp.Save(outPath, ImageFormat.Png);
+        }
+    }
+
     // Generates pixel-registered EyelidHalf and EyelidClosed overlays matching the exact Head canvas.
     // Eye region is specified in normalized head coordinates (0..1 from top-left).
     public static void GenerateEyelids(
@@ -399,6 +584,13 @@ Write-Output ([FireDragonPartExtractor]::ExtractCell($adultLimbs, 2, 3, 1, 0, $f
 Write-Output ([FireDragonPartExtractor]::ExtractCell($adultLimbs, 2, 3, 1, 1, $false, 8, (Join-Path $adultOut "Adult_HindLegNear.png")))
 Write-Output ([FireDragonPartExtractor]::ExtractCell($adultLimbs, 2, 3, 1, 2, $false, 8, (Join-Path $adultOut "Adult_HindLegFar.png")))
 
+# Seamless internal socket feathering (dissolves dark cutout rings where limbs/wings/tail meet red torso)
+[FireDragonPartExtractor]::FeatherInternalSocket((Join-Path $adultOut "Adult_ForeLegNear.png"), 0, 0.24)
+[FireDragonPartExtractor]::FeatherInternalSocket((Join-Path $adultOut "Adult_HindLegNear.png"), 0, 0.22)
+[FireDragonPartExtractor]::FeatherInternalSocket((Join-Path $adultOut "Adult_WingNear.png"),    2, 0.24)
+[FireDragonPartExtractor]::FeatherInternalSocket((Join-Path $adultOut "Adult_Tail.png"),        1, 0.16)
+[FireDragonPartExtractor]::GenerateAdultMouthInterior((Join-Path $adultOut "Adult_MouthInterior.png"))
+
 Write-Output "=== Extracting Baby Fire Dragon Parts ==="
 Write-Output ([FireDragonPartExtractor]::ExtractCell($babyCore, 2, 2, 0, 0, $false, 8, (Join-Path $babyOut "Baby_Torso.png")))
 Write-Output ([FireDragonPartExtractor]::ExtractCell($babyCore, 2, 2, 0, 1, $false, 8, (Join-Path $babyOut "Baby_Head.png")))
@@ -413,6 +605,11 @@ Write-Output ([FireDragonPartExtractor]::ExtractRegion($babyLimbs, 920, 0, 344, 
 Write-Output ([FireDragonPartExtractor]::ExtractCell($babyLimbs, 2, 3, 1, 0, $false, 8, (Join-Path $babyOut "Baby_ForeLegFar.png")))
 Write-Output ([FireDragonPartExtractor]::ExtractCell($babyLimbs, 2, 3, 1, 1, $true,  8, (Join-Path $babyOut "Baby_HindLegNear.png")))
 Write-Output ([FireDragonPartExtractor]::ExtractCell($babyLimbs, 2, 3, 1, 2, $true,  8, (Join-Path $babyOut "Baby_HindLegFar.png")))
+
+[FireDragonPartExtractor]::FeatherInternalSocket((Join-Path $babyOut "Baby_ForeLegNear.png"), 0, 0.26)
+[FireDragonPartExtractor]::FeatherInternalSocket((Join-Path $babyOut "Baby_HindLegNear.png"), 0, 0.24)
+[FireDragonPartExtractor]::FeatherInternalSocket((Join-Path $babyOut "Baby_WingNear.png"),    2, 0.24)
+[FireDragonPartExtractor]::FeatherInternalSocket((Join-Path $babyOut "Baby_Tail.png"),        1, 0.18)
 
 Write-Output "=== Generating Eyelid Overlays ==="
 # Measured directly against Adult_HeadUpper & Baby_Head contact sheet for 100% eye seal.

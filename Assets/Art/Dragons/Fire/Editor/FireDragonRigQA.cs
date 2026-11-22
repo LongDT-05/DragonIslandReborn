@@ -82,9 +82,9 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
                 importer.GetSourceTextureWidthAndHeight(out int sw, out int sh);
                 Assert(tex.width == sw && tex.height == sh, $"Texture resized unexpectedly: {path} ({tex.width}x{tex.height} vs {sw}x{sh})");
                 Assert(importer.textureCompression == TextureImporterCompression.Uncompressed, $"Compression enabled on {path}");
-                Assert(tex.mipmapCount == 1, $"Mipmaps enabled on {path}");
+                Assert(importer.mipmapEnabled && importer.filterMode == FilterMode.Trilinear, $"Expected Kaiser mipmaps + Trilinear on {path}");
             }
-            Debug.Log($"FIRE-RIG-001 CHECK 1/8 PASS: Texture import determinism ({guids.Length} lossless textures verified).");
+            Debug.Log($"FIRE-RIG-001 CHECK 1/8 PASS: Texture import determinism ({guids.Length} uncompressed Trilinear-mipmapped textures verified).");
         }
 
         static void VerifyPrefabBindingsAndWeights(string prefabPath, DragonVisualStage expectedStage)
@@ -110,7 +110,7 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
                 Assert(smr.sharedMesh != null, $"Missing mesh on {smr.name}");
                 Assert(smr.sharedMaterial != null, $"Missing material on {smr.name}");
                 Assert(smr.rootBone != null, $"Missing rootBone on {smr.name}");
-                Assert(smr.bones != null && smr.bones.Length == 29, $"Expected 29 bones on {smr.name}, got {smr.bones?.Length}");
+                Assert(smr.bones != null && smr.bones.Length == 30, $"Expected 30 bones on {smr.name}, got {smr.bones?.Length}");
                 Assert(smr.sharedMesh.bindposes.Length == smr.bones.Length, $"Bindpose mismatch on {smr.name}");
 
                 BoneWeight[] bws = smr.sharedMesh.boneWeights;
@@ -121,7 +121,7 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
                     Assert(Mathf.Abs(sum - 1f) < 0.001f, $"Unnormalized BoneWeight sum {sum} on {smr.name} v{i}");
                 }
             }
-            Debug.Log($"FIRE-RIG-001 CHECK 2/8 PASS ({expectedStage}): {renderers.Length} SkinnedMeshRenderers, 29 bones, all BoneWeights normalized == 1.0.");
+            Debug.Log($"FIRE-RIG-001 CHECK 2/8 PASS ({expectedStage}): {renderers.Length} SkinnedMeshRenderers, 30 bones, all BoneWeights normalized == 1.0.");
         }
 
         static void VerifyAnimatorControllersAndStageRules()
@@ -256,6 +256,32 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
                 float dxR = mouthR.x - inst.transform.position.x;
                 Assert(Mathf.Abs(dxL - dxR) < 0.01f && Mathf.Abs(mouthL.y - mouthR.y) < 0.01f,
                     $"Asymmetric MouthSocket flip: dxL={dxL:F3}, dxR={dxR:F3}, yL={mouthL.y:F3}, yR={mouthR.y:F3}");
+
+                // Live Play-Mode Animator state-machine stepping check:
+                // Verifies CombatAttack is NOT hijacked by CombatFly and actually opens Jaw & MouthOpen live!
+                var anim = inst.GetComponent<Animator>();
+                anim.Rebind();
+                anim.Update(0f);
+                presenter.ApplySnapshot(new DragonPresentationSnapshot(Guid.NewGuid(), "fire_dragon", "fire", DragonVisualStage.Adult, DragonVisualState.CombatFly, DragonFacing.Left, DragonExpression.Neutral, 0f, false, 1));
+                anim.Update(0.20f);
+                presenter.TryDispatchCue(new DragonPresentationCue(presenter.DragonId, "qa-live-atk", DragonCueKind.AttackStart, 1, Vector2.left));
+                Transform jawTf = inst.transform.Find("RigRoot/Root/Pelvis/Chest/NeckBase/NeckUpper/Head/Jaw");
+                Transform mouthTf = inst.transform.Find("RigRoot/Root/Pelvis/Chest/NeckBase/NeckUpper/Head/MouthOpen");
+                float peakJawZ = 0f, peakMouthScale = 0f;
+                bool stayedInCombatAttack = false;
+                for (int step = 0; step < 12; step++)
+                {
+                    anim.Update(0.05f);
+                    AnimatorStateInfo st = anim.GetCurrentAnimatorStateInfo(0);
+                    if (st.IsName("CombatAttack")) stayedInCombatAttack = true;
+                    float jz = jawTf.localEulerAngles.z;
+                    if (jz > 180f) jz -= 360f;
+                    if (jz > peakJawZ) peakJawZ = jz;
+                    if (mouthTf.localScale.x > peakMouthScale) peakMouthScale = mouthTf.localScale.x;
+                }
+                Assert(stayedInCombatAttack, "Live Animator never entered/stayed in CombatAttack!");
+                Assert(peakJawZ > 28f && peakMouthScale > 0.95f,
+                    $"Live Animator failed to open mouth wide at attack peak: peakJawZ={peakJawZ:F1}°, peakMouthScale={peakMouthScale:F2}");
             }
             finally
             {

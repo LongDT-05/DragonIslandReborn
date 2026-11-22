@@ -24,8 +24,13 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             importer.maxTextureSize = 2048;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.crunchedCompression = false;
-            importer.mipmapEnabled = false;
-            importer.filterMode = FilterMode.Bilinear;
+            // Kaiser mipmaps + Trilinear filtering prevent jagged outline aliasing at gameplay scale
+            importer.mipmapEnabled = true;
+            importer.mipmapFilter = TextureImporterMipFilter.KaiserFilter;
+            importer.mipMapsPreserveCoverage = true;
+            importer.alphaTestReferenceValue = 0.5f;
+            importer.filterMode = FilterMode.Trilinear;
+            importer.anisoLevel = 4;
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.sRGBTexture = true;
             importer.alphaSource = TextureImporterAlphaSource.FromInput;
