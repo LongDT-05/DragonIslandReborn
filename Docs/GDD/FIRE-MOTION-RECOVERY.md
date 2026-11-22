@@ -32,3 +32,9 @@ Tỷ lệ root dùng cấu hình hiện có Adult 1,50 và Baby 0,96. Mật đ�
 ## Làm mượt giữa pose
 
 Phản hồi trên Unity sau PR #24 ghi nhận chuyển động còn khựng giữa các nhịp. Nguyên nhân là renderer giữ một sprite tới cuối đoạn rồi đổi ngay. FIRE-MOTION-SMOOTHING dùng bản đồ dịch chuyển hai chiều giữa các pose đã có. Shader dịch nét và silhouette rồi trộn alpha, dùng cùng atlas màu. Walk/Fly nội suy theo nhịp đều và nối vòng. Chuyển Fly ↔ Combat Fly tiếp tục pha cánh. Thân lên hoặc xuống độ cao trình bày trong 0,12 giây. Khoảng nghỉ trong các động tác dài và pose nhả cầu lửa 0,60 giây vẫn có điểm neo. Hai lần đổi tư thế cánh mạnh trong Adult Fly dùng cửa sổ 35 ms để hạn chế bóng chồng. Các động tác khác nhau vẫn chuyển tại pose gốc của state đích. Khi shader hoặc dữ liệu thiếu, renderer phát pose theo cách cũ. [Handoff làm mượt](../Handoffs/FIRE-MOTION-SMOOTHING.md)
+
+## Giữ một silhouette khi nội suy
+
+Ảnh Play Mode sau PR #25 cho thấy cánh/chân chồng bóng và có đốm đỏ sau gáy Adult. Shader hiện chọn một pose nguồn cho toàn bộ khung hình, rồi biến dạng tọa độ texture theo hướng tới pose kế. Độ biến dạng giảm về 0 ở vùng mà phép so khớp tiến/lùi lệch lớn. Các pose có vùng che khuất thay đổi mạnh vẫn có thể đổi đường viền rõ khi chuyển nguồn ở giữa khoảng nội suy.
+
+Các pose Adult có lớp màu mauve còn sót trong khe giữa gai gáy và cánh, cùng một số cụm pixel tách khỏi silhouette. Bản xuất Unity xử lý riêng kênh alpha ở vùng này và dọn cụm nhỏ. RGBA nguồn trong gói Motion Demo, rig, prefab, VFX và thời điểm phóng giữ theo bản tham chiếu. Atlas dịch chuyển được tái tạo từ atlas Unity đã làm sạch. [Handoff](../Handoffs/FIRE-MOTION-CLEAN-SILHOUETTE.md)

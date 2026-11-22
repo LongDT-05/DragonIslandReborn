@@ -77,29 +77,28 @@ def pack(art, clip, tracker):
     return frames, page
 
 
-def blend_preview(first, second, data, progress):
+def warp_preview(first, second, data, progress):
     height, width = first.shape[:2]
     y, x = np.mgrid[:height, :width].astype(np.float32)
-    lx, ly = x / (width - 1), y / (height - 1)
+    uv = np.stack((x / (width - 1), y / (height - 1)), axis=-1)
     raw = (data.astype(np.float32) / 255 * 2 - 1) * RANGE
 
-    def warp(image, field, fraction):
-        def lookup(u, v):
-            return cv2.remap(field, u * (SIZE - 1), v * (SIZE - 1), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-        estimate = lookup(lx, ly)
-        motion = lookup(lx - fraction * estimate[..., 0], ly - fraction * estimate[..., 1])
-        rgb = image.astype(np.float32) / 255
-        rgb[..., :3] *= rgb[..., 3:]
-        return cv2.remap(rgb, x - motion[..., 0] * fraction * (width - 1),
-                         y - motion[..., 1] * fraction * (height - 1), cv2.INTER_LINEAR)
+    def lookup(field, location):
+        return cv2.remap(field, location[..., 0] * (SIZE - 1), location[..., 1] * (SIZE - 1),
+                         cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 
-    a = warp(first, raw[..., :2], progress)
-    b = warp(second, raw[..., 2:], 1-progress)
-    output = (1-progress) * a + progress * b
+    image, field, reverse, fraction = (first, raw[..., :2], raw[..., 2:], progress) if progress < .5 else (
+        second, raw[..., 2:], raw[..., :2], 1-progress)
+    source = uv - fraction * lookup(field, uv)
+    motion = lookup(field, source)
+    residual = np.linalg.norm(motion + lookup(reverse, source + motion), axis=-1)
+    mismatch = np.clip((residual - .025) / (.095 - .025), 0, 1)
+    weight = 1 - mismatch*mismatch*(3-2*mismatch)
+    mapped = uv - fraction * motion * weight[..., None]
+    rgba = image.astype(np.float32) / 255
+    rgba[..., :3] *= rgba[..., 3:]
+    output = cv2.remap(rgba, mapped[..., 0] * (width - 1), mapped[..., 1] * (height - 1), cv2.INTER_LINEAR)
     output[..., :3] /= np.maximum(output[..., 3:], 1e-6)
-    # Suppress edge echoes only when the two warped silhouettes disagree.
-    trim = .45 * 4 * progress * (1-progress) * np.abs(a[..., 3] - b[..., 3])
-    output[..., 3] = np.maximum(0, (output[..., 3] - trim) / (1-trim))
     return Image.fromarray(np.uint8(np.round(output.clip(0, 1) * 255)))
 
 
@@ -123,13 +122,13 @@ def proof(path, frames, page, clip):
         q = max(0, (elapsed - begin) / (end - begin))
         if q > 0 and (clip["loop"] or segment + 1 < len(order)):
             data = np.array(page.crop(cell(segment, 4, SIZE, SIZE, PAD)))
-            smooth = blend_preview(original, frames[order[(segment + 1) % len(order)]], data, q if locomotion else q*q*(3-2*q))
+            smooth = warp_preview(original, frames[order[(segment + 1) % len(order)]], data, q if locomotion else q*q*(3-2*q))
         else:
             smooth = Image.fromarray(original)
         demo = Image.new("RGB", (590, 315), "#15303c")
         draw = ImageDraw.Draw(demo)
         draw.text((14, 8), "Original timing (stepped)", fill="white")
-        draw.text((310, 8), "Motion interpolation", fill="white")
+        draw.text((310, 8), "Single-pose warp", fill="white")
         for left, frame in ((4, Image.fromarray(original)), (299, smooth)):
             frame.thumbnail((285, 282), Image.Resampling.LANCZOS)
             demo.paste(frame, (left, 29), frame)
