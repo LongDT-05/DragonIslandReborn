@@ -27,3 +27,4 @@ Mỗi mục ghi riêng nguồn quyết định, nhãn, bằng chứng triển kh
 - [FOOD-001 · Thuyền Thức Ăn và Ấp Rồng](FOOD-001.md) có gameplay và save v2. Các thông số tạm tính và phần tích hợp ghi trong handoff.
 - [BREED-001 · Giao dịch Lai Rồng](BREED-001.md) dùng roster bền vững để báo giá, tạo Baby và chúc phúc. Bảng cân bằng thử và việc nối ví, scene ghi trong handoff.
 - [COMMON-COMBAT-001 · Chiến đấu của bộ rồng phổ biến](COMMON-COMBAT-001.md) có logic HP, sát thương khi chạm và hiệu ứng của năm hệ, kèm cấu hình thử.
+- [FIRE-MOTION-RECOVERY · Rồng Lửa Baby và Adult](FIRE-MOTION-RECOVERY.md) có hai prefab biến thể dùng nguồn Motion Demo. Gate Unity và nghiệm thu đang mở.
