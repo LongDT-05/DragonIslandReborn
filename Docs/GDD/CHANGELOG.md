@@ -80,3 +80,7 @@ Chốt mốc tham chiếu 30★ × 30★ là 1.000 Hồng Ngọc. Bảng phí th
 ## 22-11-2026 · FIRE-MOTION-CLEAN-SILHOUETTE
 
 - Nội suy Rồng Lửa dùng một pose biến dạng mỗi khung thay cho trộn hai silhouette. Làm sạch lớp màu thừa sau gáy trong atlas Unity Adult và giữ nguyên rig.
+
+## 22-11-2026 · FIRE-MOTION-STABLE-POSES
+
+- Gỡ nội suy biến dạng làm xé silhouette khi hiển thị. Sửa mảng alpha đục giữa gáy và cánh của bốn pose Hungry Adult.

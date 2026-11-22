@@ -38,3 +38,9 @@ Phản hồi trên Unity sau PR #24 ghi nhận chuyển động còn khựng gi�
 Ảnh Play Mode sau PR #25 cho thấy cánh/chân chồng bóng và có đốm đỏ sau gáy Adult. Shader hiện chọn một pose nguồn cho toàn bộ khung hình, rồi biến dạng tọa độ texture theo hướng tới pose kế. Độ biến dạng giảm về 0 ở vùng mà phép so khớp tiến/lùi lệch lớn. Các pose có vùng che khuất thay đổi mạnh vẫn có thể đổi đường viền rõ khi chuyển nguồn ở giữa khoảng nội suy.
 
 Các pose Adult có lớp màu mauve còn sót trong khe giữa gai gáy và cánh, cùng một số cụm pixel tách khỏi silhouette. Bản xuất Unity xử lý riêng kênh alpha ở vùng này và dọn cụm nhỏ. RGBA nguồn trong gói Motion Demo, rig, prefab, VFX và thời điểm phóng giữ theo bản tham chiếu. Atlas dịch chuyển được tái tạo từ atlas Unity đã làm sạch. [Handoff](../Handoffs/FIRE-MOTION-CLEAN-SILHOUETTE.md)
+
+## Ổn định pose sau phản hồi Unity
+
+Ảnh Hungry sau PR #26 xác nhận mảng đỏ sau gáy còn nguyên và báo hình bị xé khi chuyển động. Mảng ở Hungry có alpha đục và màu khác swatch dùng ở PR trước. Bản xuất cắt alpha theo đường viền riêng của bốn frame Hungry. Giữ màu RGB, pivot, biểu cảm và hiệu ứng báo đói.
+
+Đường render đọc trực tiếp một sprite hoàn chỉnh theo mốc gốc. Gỡ shader biến dạng và atlas flow khỏi runtime. Nhịp nhấc/hạ khi bay, pha dùng chung giữa Fly và Combat Fly và timing Attack vẫn giữ. Walk và Fly có thể thấy nhịp đổi frame của nguồn rõ hơn. Chuyển động giữa các bộ phận cần clip hoặc pose bổ sung có kiểm tra hình dáng trước khi áp dụng lại. [Handoff](../Handoffs/FIRE-MOTION-STABLE-POSES.md)
