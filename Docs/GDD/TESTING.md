@@ -44,3 +44,9 @@ Gemini chạy Unity 6000.3.28f1 trên Windows với SHA `7605952`. Batch đạt 
 ## GDB-005 · Phí Hồng Ngọc
 
 Duyệt toàn bộ cặp bố mẹ 1–30★ và 12 cấp trứng theo bảng đề xuất. Kiểm tra Hồng Ngọc dương, tăng theo tổng sao bố mẹ, đối xứng khi đổi bố mẹ và khớp mốc 1.000.
+
+## LIFE-001 · Tầng Sinh Mệnh và Ấp Rồng
+
+- **.NET 8** — LIFE-001 4/4, FOOD-001 4/4, DRAGON-001 4/4. Ca gồm chuyển save thật dạng v2 lên v3, phần dư EXP, từ chối nguyên liệu thiếu hoặc reward lặp, tám mốc nâng, mở lồng, báo giá từ 3★ và 23★, áp giảm, tải lại và nhận Adult một lần.
+- **Compile tham chiếu** — Runtime netstandard2.1 với UnityEngine.CoreModule, 0 lỗi và 0 cảnh báo.
+- **Unity 6000.3.28f1** — Chưa chạy tại Cloud. Dùng `Unity -batchmode -projectPath <project> -executeMethod DragonIslandReborn.LifeTowerValidation.RunBatch -logFile <log>` hoặc menu **Dragon Island → Baseline → Run life tower checks**. Kỳ vọng exit 0 và marker `LIFE-001 PASS 4/4`.

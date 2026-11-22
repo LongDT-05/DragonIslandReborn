@@ -53,22 +53,15 @@ namespace DragonIslandReborn
     {
         readonly DragonRosterStore store;
         readonly Func<long> now;
-        readonly Func<OwnedDragon, long> growthTarget;
         readonly Func<string, bool> ownsSkin;
         readonly Func<long> playerLevel;
-        readonly Func<int> unlockedSlots;
-        readonly Func<(int Time, int BonBon)> lifeDiscountBasisPoints;
 
-        internal FoodBoat(DragonRosterStore store, Func<long> playerLevel, Func<int> unlockedSlots,
-            Func<string, bool> ownsSkin = null, Func<OwnedDragon, long> growthTarget = null, Func<long> clock = null,
-            Func<(int Time, int BonBon)> lifeDiscountBasisPoints = null)
+        internal FoodBoat(DragonRosterStore store, Func<long> playerLevel,
+            Func<string, bool> ownsSkin = null, Func<long> clock = null)
         {
             this.store = store ?? throw new ArgumentNullException(nameof(store));
             this.playerLevel = playerLevel ?? throw new ArgumentNullException(nameof(playerLevel));
-            this.unlockedSlots = unlockedSlots ?? throw new ArgumentNullException(nameof(unlockedSlots));
             this.ownsSkin = ownsSkin;
-            this.growthTarget = growthTarget ?? FoodBoatBalance.DefaultGrowthTarget;
-            this.lifeDiscountBasisPoints = lifeDiscountBasisPoints;
             now = clock ?? (() => DateTimeOffset.UtcNow.ToUnixTimeSeconds());
         }
 
@@ -199,7 +192,7 @@ namespace DragonIslandReborn
 
                 var stats = FoodBoatBalance.Stats(food, state.Food.Level(food));
                 long xp = dragon.Experience + Math.Min(long.MaxValue - dragon.Experience, stats.DragonXp);
-                bool mature = dragon.Stage == DragonStage.Baby && xp >= GrowthTarget(dragon);
+                bool mature = dragon.Stage == DragonStage.Baby && xp >= FoodBoatBalance.GrowthTarget(dragon.Stars);
                 state.Dragons[index] = dragon.Nourished(xp, time + stats.DigestionSeconds, mature, dragon.Location);
                 return RosterResult.Applied;
             });
@@ -227,8 +220,8 @@ namespace DragonIslandReborn
             if (dragon?.Stage != DragonStage.Baby || dragon.Location != DragonLocation.Bag)
                 return Array.Empty<IncubationOffer>();
             bool available = SlotAvailable(state, slot);
-            long target = GrowthTarget(dragon);
-            var discount = lifeDiscountBasisPoints?.Invoke() ?? default;
+            long target = FoodBoatBalance.GrowthTarget(dragon.Stars);
+            var discount = state.LifeTower.Discounts;
             return new[] { Quote(state, dragon, target, slot, FoodKind.BonBon, available, discount),
                 Quote(state, dragon, target, slot, FoodKind.Kobe, available, discount) };
         }
@@ -241,9 +234,9 @@ namespace DragonIslandReborn
                 if (dragon.Location != DragonLocation.Bag) return RosterResult.WrongLocation;
                 if (!SlotAvailable(state, selected.Slot)) return RosterResult.SlotUnavailable;
 
-                long target = GrowthTarget(dragon);
+                long target = FoodBoatBalance.GrowthTarget(dragon.Stars);
                 var quote = Quote(state, dragon, target, selected.Slot, selected.Candy, true,
-                    lifeDiscountBasisPoints?.Invoke() ?? default);
+                    state.LifeTower.Discounts);
                 if (selected.Count != quote.Count || selected.Seconds != quote.Seconds || selected.MissingXp != quote.MissingXp)
                     return RosterResult.StaleRevision;
                 if (!quote.CanStart) return RosterResult.OutOfStock;
@@ -267,11 +260,12 @@ namespace DragonIslandReborn
             bool slotAvailable, (int Time, int BonBon) discount)
         {
             long missing = Math.Max(0, target - dragon.Experience);
-            long baseCount = missing == 0 ? 0 : FoodBoatBalance.CandyCount(missing, candy);
+            bool free = dragon.Stars <= 3 || missing == 0;
+            long baseCount = free ? 0 : FoodBoatBalance.CandyCount(missing, candy);
             long count = candy == FoodKind.BonBon && baseCount > 0
                 ? Math.Max(1, Discount(baseCount, discount.BonBon)) : baseCount;
-            long baseDuration = baseCount * (candy == FoodKind.BonBon ? 5 : 15);
-            long duration = Math.Max(5, Discount(baseDuration, discount.Time));
+            long baseDuration = free ? 11 : 11 + (long)Math.Ceiling(4589m * missing / 477000m);
+            long duration = Math.Max(1, Discount(baseDuration, discount.Time));
             return new IncubationOffer(state.Revision, dragon.Id, slot, candy, missing, count, duration,
                 state.Food.Stock[CandyIndex(candy)], slotAvailable);
         }
@@ -279,10 +273,9 @@ namespace DragonIslandReborn
         static long Discount(long amount, int basisPoints) =>
             (long)Math.Ceiling(amount * ((10000 - Math.Max(0, Math.Min(10000, basisPoints))) / 10000m));
 
-        bool SlotAvailable(RosterSave state, int slot) => slot >= 0 && slot < Math.Min(3, unlockedSlots())
+        bool SlotAvailable(RosterSave state, int slot) => slot >= 0 && slot < state.LifeTower.UnlockedSlots
             && state.Dragons.All(dragon => dragon.IncubatorSlot != slot);
 
-        long GrowthTarget(OwnedDragon dragon) => Math.Max(1, growthTarget(dragon));
 
         static RosterResult CanFeed(OwnedDragon dragon, long time)
         {

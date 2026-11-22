@@ -12,7 +12,7 @@ Cơ chế theo yêu cầu của chủ dự án ngày 22-11-2026 và GDB §5.2–
 
 ## Mốc tham chiếu và thông số tạm tính
 
-[Quyết định ngày 22-11-2026](BREEDING-LIFE-2026-11-22.md) có đề xuất mới cho EXP và thời gian ấp. Các giá trị bên dưới mô tả runtime của FOOD-001.
+[Quyết định ngày 22-11-2026](BREEDING-LIFE-2026-11-22.md) có đề xuất mới cho EXP và thời gian ấp. Các giá trị bên dưới mô tả lần bàn giao FOOD-001. Từ LIFE-001, gameplay dùng bảng EXP và công thức thời gian theo tài liệu cập nhật, cùng giảm từ Tầng Sinh Mệnh.
 
 | Thức ăn | Cấp tham chiếu | EXP hiển thị | EXP rồng | Tiêu hóa | Vàng/phút và tổng | Hiệu quả đến cấp |
 | --- | --- | ---: | ---: | --- | --- | --- |
