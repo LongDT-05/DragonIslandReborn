@@ -31,3 +31,7 @@
 ## 22-11-2026 · Năm mốc phí lai
 
 - Hiệu chỉnh đề xuất phí Hổ Phách và Thạch Anh theo năm mốc chủ dự án cung cấp. Bổ sung ví dụ 1★ × 30★ ở trứng cấp 1 và biểu giá thử cho Hồng Ngọc. [Bảng cân bằng](BREEDING-LIFE-2026-11-22.md#sao-baby-và-phí-lai--proposed)
+
+## GDB-005 · Phí Hồng Ngọc
+
+Chốt mốc tham chiếu 30★ × 30★ là 1.000 Hồng Ngọc. Bảng phí thử nội suy chưa có thêm mẫu.
