@@ -6,6 +6,8 @@ import math
 import re
 from pathlib import Path
 
+import cv2
+import numpy as np
 from PIL import Image, ImageChops, ImageDraw
 
 
@@ -15,6 +17,32 @@ BABY_PADDING = 20
 def rgba(path):
     with Image.open(path) as bitmap:
         return bitmap.convert("RGBA")
+
+
+def clean_adult_pose(frame, action):
+    pixels = np.array(frame)
+    alpha = pixels[..., 3]
+    # Original poses carry small isolated matte fragments. Include their very faint fringes.
+    _, labels, metrics, _ = cv2.connectedComponentsWithStats((alpha >= 12).astype(np.uint8), 8)
+    tiny = (metrics[:, cv2.CC_STAT_AREA] <= 24)
+    tiny[0] = False
+    removed = cv2.dilate(tiny[labels].astype(np.uint8), np.ones((3, 3), np.uint8)) != 0
+    removed &= tiny[labels] | (alpha < 12)
+    alpha[removed] = 0
+
+    # Paint-sheet residue between Adult's nape spikes and near wing used a shared mauve matte.
+    # Constrain the key to the nape in the affected drawn sequences so shadows elsewhere stay opaque.
+    if action in ("idle", "walk", "eat", "fly", "sleep"):
+        nape = pixels[92:209, 149:228]
+        delta = nape[..., :3].astype(np.int32) - (150, 57, 63)
+        distance = np.sqrt(np.sum(delta * delta, axis=-1))
+        # Mauve has at least as much blue as green. The warm red/orange neck and wing do not.
+        mauve = nape[..., 2].astype(np.int32) >= nape[..., 1].astype(np.int32) - 5
+        likely_matte = ((distance < 40) & mauve & (nape[..., 3] >= 12)).astype(np.uint8)
+        at_matte = (cv2.dilate(likely_matte, np.ones((5, 5), np.uint8)) != 0) & mauve
+        keep = np.clip((distance - 40) / 16, 0, 1)
+        nape[..., 3] = np.where(at_matte, np.round(keep * nape[..., 3]), nape[..., 3])
+    return Image.fromarray(pixels)
 
 
 def baby_frame(parts, action, phase):
@@ -181,13 +209,14 @@ def main():
     references = {}
     for name, data in timing["clips"].items():
         paths = data["frames"]
-        frames = [rgba(src / "web/dist" / path) for path in paths]
+        originals = [rgba(src / "web/dist" / path) for path in paths]
+        frames = [clean_adult_pose(frame, name) for frame in originals]
         is_air = name in ("fly", "attack")
         clips.append(pack(out, "adult_" + name, frames,
                           [paths.index(seg["frame"]) for seg in data["segments"]],
                           [seg["endsBeforeSeconds"] for seg in data["segments"]],
                           data["loop"], (240, 358) if is_air else (224, 360), 345))
-        references[name] = frames[0]
+        references[name] = originals[0]
 
     inputs = {name: rgba(src / "source-art/FireRig46" / ("FireBaby_" + name + ".png"))
              for name in ("Tail", "Wing", "RearLeg", "FrontLeg", "Body", "Blink1", "Blink2")}
@@ -229,7 +258,8 @@ def main():
             clip = by_name[name]
             start = 2 + (BABY_PADDING if name == "baby_idle" else 0)
             stored = page.crop((start, start, start + reference.width, start + reference.height))
-            assert stored.tobytes() == reference.tobytes()
+            expected = clean_adult_pose(reference, "idle") if name == "adult_idle" else reference
+            assert stored.tobytes() == expected.tobytes()
             comparison(reference, stored).save(args.qa / (name + "-art-compare.png"))
             if args.rig:
                 full_frame = page.crop((2, 2, 2 + clip["width"], 2 + clip["height"]))

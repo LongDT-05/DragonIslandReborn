@@ -81,3 +81,9 @@ Duyệt toàn bộ cặp bố mẹ 1–30★ và 12 cấp trứng theo bảng đ
 - Kiểm tra tĩnh 14 atlas dịch chuyển có bốn kênh dữ liệu tuyến tính, gồm cả kênh alpha. Pack lại bằng OpenCV 4.11 và đối chiếu byte. Mã C# runtime compile trên API tham chiếu với 0 lỗi và 0 cảnh báo.
 - Chạy kiểm tra hàm thời gian trích trực tiếp từ runtime trên .NET. Các vòng Walk/Fly có pose trung gian, nối về pose đầu, Idle giữ nhịp, Attack giữ pose mở hàm tại 0,60 giây và giữ pose cuối. GIF 0,35× so song song bản đổi pose thẳng với nội suy CPU cùng công thức, dùng để kiểm mắt và cánh trước khi vào Unity.
 - Unity 6000.3.28f1 chưa chạy trong Cloud. Runner `DragonIslandReborn.Art.FireDragon.Editor.FireMotionRecoveryQA.RunBatch` thêm kiểm tra timing, texture và gắn shader khi có thiết bị đồ họa. Kỳ vọng `FIRE-MOTION-RECOVERY PASS 3/3`. So Walk, Fly, Attack và bật chín rồng trong scene Motion Recovery để ghi nhận hình ảnh và hiệu năng.
+
+## FIRE-MOTION-CLEAN-SILHOUETTE
+
+- Dùng `sprite-animation-pipeline` và `unity-tests`. Xác minh bản xuất từ 36 pose Adult giữ mọi giá trị RGB và kích thước frame. Có 26 pose thay đổi alpha ở cụm pixel nhỏ và vùng matte phía gáy. Mẫu Walk 1 tại (176, 152) từ alpha 255 về 0. Không đổi dữ liệu atlas Baby, VFX, catalog, rig, prefab hoặc animation timing.
+- Mẫu tổng hợp hai silhouette tách rời kiểm qua bảy mức nội suy. Mỗi mẫu chỉ giữ vùng phủ từ một pose nguồn. Chạy lại pipeline atlas và displacement rồi so byte. Ảnh trước/sau và GIF 0,35× là bản xuất ngoại tuyến.
+- Unity 6000.3.28f1 chưa chạy trong workspace này. Hồi quy local dùng `FireMotionRecoveryQA.RunBatch` và preview, kiểm Walk/Fly/Idle/Hungry, hai hướng, 0,35× và 1×.
