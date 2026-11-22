@@ -47,3 +47,8 @@ Chốt mốc tham chiếu 30★ × 30★ là 1.000 Hồng Ngọc. Bảng phí th
 ## GDB-008 · Đính chính giá Đột phá I
 
 - Đột phá I cần 50 Bụi Tiên và 1 Đá Đột Phá theo xác nhận mới nhất của chủ dự án. Tổng I–VIII là 1.800 Bụi Tiên và 36 Đá Đột Phá.
+
+## LIFE-001 · Tầng Sinh Mệnh và tính lại giá ấp
+
+- Lưu EXP Thuốc Tiên, Đột phá I–VIII, kho Bụi Tiên/Đá Đột Phá và số lồng đã mở trên hồ sơ v3.
+- Dùng EXP còn thiếu và thưởng Tầng Sinh Mệnh cho báo giá ấp. Chỉ giảm số lượng Bòn Bon. [Luật bản thử và handoff](BREEDING-LIFE-2026-11-22.md#life-001--cấu-hình-bản-chơi-thử)

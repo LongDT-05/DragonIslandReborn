@@ -11,11 +11,10 @@ namespace DragonIslandReborn
         internal static DragonRoster Open(Func<Guid, bool> meetsHungerCondition = null) =>
             new DragonRoster(OpenStore(), meetsHungerCondition);
 
-        internal static FoodBoat OpenFoodBoat(Func<long> playerLevel, Func<int> unlockedSlots,
-            Func<string, bool> ownsSkin = null, Func<OwnedDragon, long> growthTarget = null,
-            Func<(int Time, int BonBon)> lifeDiscountBasisPoints = null) =>
-            new FoodBoat(OpenStore(), playerLevel, unlockedSlots, ownsSkin, growthTarget,
-                lifeDiscountBasisPoints: lifeDiscountBasisPoints);
+        internal static FoodBoat OpenFoodBoat(Func<long> playerLevel, Func<string, bool> ownsSkin = null) =>
+            new FoodBoat(OpenStore(), playerLevel, ownsSkin);
+
+        internal static LifeTower OpenLifeTower() => new LifeTower(OpenStore());
 
         static DragonRosterStore OpenStore() => new DragonRosterStore(Application.persistentDataPath, () =>
             PlayerPrefs.HasKey(LegacyKey) ? PlayerPrefs.GetString(LegacyKey) : null);

@@ -81,8 +81,10 @@ namespace DragonIslandReborn
             using var stream = File.OpenRead(path);
             var save = (RosterSave)new DataContractJsonSerializer(typeof(RosterSave)).ReadObject(stream);
             if (save?.Version == 1)
-            {
                 save.Food = new FoodBoatSave();
+            if (save?.Version == 1 || save?.Version == 2)
+            {
+                save.LifeTower = new LifeTowerSave();
                 save.Version = RosterSave.CurrentVersion;
             }
             if (save == null || !save.IsValid()) throw new InvalidDataException("Invalid or unsupported roster save.");

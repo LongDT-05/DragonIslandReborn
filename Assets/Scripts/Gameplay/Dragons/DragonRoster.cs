@@ -11,7 +11,7 @@ namespace DragonIslandReborn
     {
         Applied, NoChange, StaleRevision, UnknownDragon, InvalidData, WrongLocation,
         IslandFull, HungerNotMet, AdultRequired, CapacityAtMaximum, SaveUnavailable, OutOfStock, ConfirmationRequired,
-        PlayerLevelTooLow, UpgradeNotAuthorized, NotDigesting, BabyRequired, SlotUnavailable, NotReady
+        PlayerLevelTooLow, UpgradeNotAuthorized, NotDigesting, BabyRequired, SlotUnavailable, NotReady, BreakthroughAtMaximum
     }
 
     [DataContract]
@@ -97,7 +97,7 @@ namespace DragonIslandReborn
     [DataContract]
     internal sealed class RosterSave
     {
-        internal const int CurrentVersion = 2;
+        internal const int CurrentVersion = 3;
         internal const int InitialCapacity = 6;
         internal const int MaximumCapacity = 9;
 
@@ -109,13 +109,15 @@ namespace DragonIslandReborn
         [DataMember] internal string ConstructionV1Archive;
 
         [DataMember] internal FoodBoatSave Food = new FoodBoatSave();
+        [DataMember] internal LifeTowerSave LifeTower = new LifeTowerSave();
 
         internal int IslandCount => Dragons.Count(dragon => dragon.Location == DragonLocation.Island);
 
         internal bool IsValid()
         {
             if (Version != CurrentVersion || Revision < 0 || Capacity < InitialCapacity
-                || Capacity > MaximumCapacity || Dragons == null || Food == null || !Food.IsValid())
+                || Capacity > MaximumCapacity || Dragons == null || Food == null || !Food.IsValid()
+                || LifeTower == null || !LifeTower.IsValid())
                 return false;
 
             var ids = new HashSet<Guid>();

@@ -107,3 +107,9 @@ Làm tròn theo bội số 20 để khớp đơn vị nhỏ nhất của Thuốc
 | 10 | 640 | 22 | 3.060 | 34 | 7.280 | 46 | 13.320 | 58 | 21.160 | 70 | 30.800 |
 | 11 | 780 | 23 | 3.340 | 35 | 7.700 | 47 | 13.900 | 59 | 21.900 | — | — |
 | 12 | 920 | 24 | 3.640 | 36 | 8.160 | 48 | 14.500 | 60 | 22.640 | — | — |
+
+## LIFE-001 · Cấu hình bản chơi thử
+
+Gameplay áp dụng bảng EXP và phí nêu trên. Phần giảm cơ bản tạm tăng tuyến tính từ **0% ở cấp 1** đến **10,5% ở cấp 70** cho thời gian và Bòn Bon, làm tròn xuống theo điểm cơ bản. Sau cấp 70, phần giảm cơ bản giữ ở 10,5%, còn EXP cấp tiếp theo vẫn dùng công thức. Phần Đột phá cộng vào giảm cơ bản. Mốc I–VIII tiến tuần tự khi đủ nguyên liệu, hiện chưa đặt thêm yêu cầu cấp Tầng Sinh Mệnh.
+
+Báo giá ấp làm tròn lên số giây và số viên Bòn Bon sau giảm. Kho và mốc hoàn thành được lưu cùng hồ sơ v3. Hồ sơ v1/v2 nạp với Tầng Sinh Mệnh mới, giữ dữ liệu rồng và các lượt ấp đang chạy. Cấp nguyên liệu có API dành cho giao dịch event và thành tựu, với GUID chống cấp lặp. Phần thưởng thực tế và giao diện cần tích hợp qua [handoff](../Handoffs/LIFE-001.md).

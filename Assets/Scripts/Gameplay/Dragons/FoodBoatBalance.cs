@@ -47,7 +47,15 @@ namespace DragonIslandReborn
             _ => 0
         };
 
-        internal static long DefaultGrowthTarget(OwnedDragon dragon) => 1000L * dragon.Stars * dragon.Stars;
+        // Provisional anchors and interpolated values in BREEDING-LIFE-2026-11-22.md.
+        static readonly int[] GrowthExperience =
+        {
+            25, 61, 150, 227, 344, 520, 788, 1193, 1805, 2733,
+            4100, 6149, 9224, 13836, 20754, 31137, 46716, 70088, 105154, 157764,
+            228128, 329874, 477000, 1500000, 2100000, 2940000, 4116000, 5762400, 8067360, 11294304
+        };
+
+        internal static long GrowthTarget(int stars) => GrowthExperience[stars - 1];
 
         internal static long CandyCount(long remainingXp, FoodKind candy) =>
             1 + (remainingXp - 1) / Stats(candy, 1).DragonXp;
