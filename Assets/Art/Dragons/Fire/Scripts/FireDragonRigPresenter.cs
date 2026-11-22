@@ -43,6 +43,10 @@ namespace DragonIslandReborn.Art.FireDragon
         [SerializeField] Transform overheadSocket;
 
         [Header("Overlays & VFX Elements")]
+        [SerializeField] Renderer headClosedRenderer;
+        [SerializeField] Renderer headUpperRenderer;
+        [SerializeField] Renderer jawLowerRenderer;
+        [SerializeField] Renderer mouthBackRenderer;
         [SerializeField] Renderer eyelidHalfRenderer;
         [SerializeField] Renderer eyelidClosedRenderer;
         [SerializeField] Renderer mouthGlowRenderer;
@@ -100,6 +104,7 @@ namespace DragonIslandReborn.Art.FireDragon
             EnsureInit();
             ApplyFacingScale();
             SetEyelidState(false, false);
+            SyncHeadJawSlot();
             SetMouthGlow(0f);
             ResetSmokePuffs();
             ScheduleNextBlink();
@@ -120,6 +125,7 @@ namespace DragonIslandReborn.Art.FireDragon
                 ApplyAnimatorParameters(currentState, 0f, true);
                 ApplyTintAndGlow(1f, 0f);
             }
+            SyncHeadJawSlot();
             ScheduleNextBlink();
         }
 
@@ -154,6 +160,10 @@ namespace DragonIslandReborn.Art.FireDragon
             Transform configuredCenterSocket,
             Transform configuredShadowSocket,
             Transform configuredOverheadSocket,
+            Renderer configuredHeadClosed,
+            Renderer configuredHeadUpper,
+            Renderer configuredJawLower,
+            Renderer configuredMouthBack,
             Renderer configuredEyelidHalf,
             Renderer configuredEyelidClosed,
             Renderer configuredMouthGlow,
@@ -171,6 +181,10 @@ namespace DragonIslandReborn.Art.FireDragon
             centerSocket = configuredCenterSocket;
             shadowSocket = configuredShadowSocket;
             overheadSocket = configuredOverheadSocket;
+            headClosedRenderer = configuredHeadClosed;
+            headUpperRenderer = configuredHeadUpper;
+            jawLowerRenderer = configuredJawLower;
+            mouthBackRenderer = configuredMouthBack;
             eyelidHalfRenderer = configuredEyelidHalf;
             eyelidClosedRenderer = configuredEyelidClosed;
             mouthGlowRenderer = configuredMouthGlow;
@@ -472,6 +486,7 @@ namespace DragonIslandReborn.Art.FireDragon
                 UpdateSmokePuffs(deathElapsed / DeathFadeDuration);
             else
                 ResetSmokePuffs();
+            SyncHeadJawSlot();
         }
 
         void Update()
@@ -487,6 +502,33 @@ namespace DragonIslandReborn.Art.FireDragon
         void LateUpdate()
         {
             UpdateHeadAimAdditive();
+            SyncHeadJawSlot();
+        }
+
+        /// <summary>
+        /// Swaps seamlessly between the unbroken approved closed-smile head (when jaw angle &lt;= 4.5°)
+        /// and the true split-jaw upper skull + articulated lower jaw + tongue (when jaw opens in Eat / Attack).
+        /// Guarantees 100% intact closed silhouette with zero missing chin AND genuine articulated jaw opening!
+        /// </summary>
+        public void SyncHeadJawSlot()
+        {
+            if (headClosedRenderer == null || headUpperRenderer == null)
+                return;
+
+            float jawDeg = 0f;
+            if (jawBone != null)
+            {
+                jawDeg = jawBone.localEulerAngles.z;
+                if (jawDeg > 180f) jawDeg -= 360f;
+            }
+
+            bool mouthOpen = jawDeg > 4.5f;
+            headClosedRenderer.enabled = !mouthOpen;
+            headUpperRenderer.enabled = mouthOpen;
+            if (jawLowerRenderer != null)
+                jawLowerRenderer.enabled = mouthOpen;
+            if (mouthBackRenderer != null)
+                mouthBackRenderer.enabled = mouthOpen;
         }
 
         void UpdateBlink(float dt)

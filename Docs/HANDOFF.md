@@ -16,7 +16,7 @@
 
 Xem [Docs/Handoffs/](Handoffs/README.md) và [ownership](OWNERSHIP.md). Các mục bên trên ghi lại phân quyền ban đầu.
 
-### Cập nhật gần nhất · `FIRE-RIG-001` (Gemini)
-- Đã triển khai hoàn chỉnh rig xương 2D (`SkinnedMeshRenderer` 29 xương, 12 bộ phận/prefab, `BoneWeight` chuẩn hóa `1.0`), 14 `AnimationClip` (Adult 8 trạng thái gồm Expressive Attack 4.6c + Baby 6 trạng thái sinh hoạt không combat), 2 `AnimatorController`, `FireDragonAdult.prefab`, `FireDragonBaby.prefab`, scene preview `FireDragonRigPreview.unity` và Shared Contract `Assets/Scripts/Contracts/DragonPresentationContract.cs`.
-- Đã kiểm thử thực tế trên Unity `6000.3.28f1`: `FIRE-RIG-001 QA PASS 8/8` kèm 5 bảng ảnh chụp Camera Unity, `DRAGON-001 PASS 4/4`, `GDB-002 PASS 4/4`, `CheckEconomy PASS`.
+### Cập nhật gần nhất · `FIRE-RIG-001` (Gemini · v6)
+- Đã nâng cấp toàn diện rig xương 2D theo đúng `Docs/GameDev-Knowledge/docs/examples/dragon-skeletal-animation.md` (§1.1 vẽ dư gốc đặc & §2.3 khóa weight giải phẫu liên tiếp `100/0 → 75/25 → 50/50 → 25/75 → 0/100`): 30 xương, 14 `SkinnedMeshRenderer`/prefab, cổ đặc mở rộng gán tới xương `Head` (không hở cổ ở mọi góc xoay), `WingNear` nằm gọn sau lưng (`SortingOrder = -14`), chân gần hòa màu liền khối với thân, tỷ lệ 1:1 theo bản thiết kế duyệt và đổi slot `HeadClosed` ↔ tách hàm thật `HeadUpper + JawLower + MouthBack`.
+- Đã kiểm thử thực tế trên Unity `6000.3.28f1`: `FIRE-RIG-001 QA PASS 8/8` kèm 5 bảng ảnh Camera Unity đối chiếu 1:1, `DRAGON-001 PASS 4/4`, `GDB-002 PASS 4/4`, `CheckEconomy PASS`.
 - Chi tiết bàn giao, GUID và hướng dẫn kiểm tra xem tại [Docs/Handoffs/FIRE-RIG-001.md](Handoffs/FIRE-RIG-001.md).

@@ -264,24 +264,36 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
                 anim.Update(0f);
                 presenter.ApplySnapshot(new DragonPresentationSnapshot(Guid.NewGuid(), "fire_dragon", "fire", DragonVisualStage.Adult, DragonVisualState.CombatFly, DragonFacing.Left, DragonExpression.Neutral, 0f, false, 1));
                 anim.Update(0.20f);
+                presenter.SyncHeadJawSlot();
+                var headClosedR = inst.transform.Find("RigRoot/SkinnedParts/HeadClosed")?.GetComponent<Renderer>();
+                var headUpperR = inst.transform.Find("RigRoot/SkinnedParts/HeadUpper")?.GetComponent<Renderer>();
+                var jawLowerR = inst.transform.Find("RigRoot/SkinnedParts/JawLower")?.GetComponent<Renderer>();
+                Assert(headClosedR != null && headUpperR != null && jawLowerR != null, "Missing HeadClosed / HeadUpper / JawLower renderers!");
+                Assert(headClosedR.enabled && !headUpperR.enabled && !jawLowerR.enabled,
+                    "Expected HeadClosed enabled and split jaw disabled when mouth is closed!");
+
                 presenter.TryDispatchCue(new DragonPresentationCue(presenter.DragonId, "qa-live-atk", DragonCueKind.AttackStart, 1, Vector2.left));
                 Transform jawTf = inst.transform.Find("RigRoot/Root/Pelvis/Chest/NeckBase/NeckUpper/Head/Jaw");
                 Transform mouthTf = inst.transform.Find("RigRoot/Root/Pelvis/Chest/NeckBase/NeckUpper/Head/MouthBack");
                 float peakJawZ = 0f, peakMouthScale = 0f;
                 bool stayedInCombatAttack = false;
+                bool sawOpenJawSlotSwap = false;
                 for (int step = 0; step < 12; step++)
                 {
                     anim.Update(0.05f);
+                    presenter.SyncHeadJawSlot();
                     AnimatorStateInfo st = anim.GetCurrentAnimatorStateInfo(0);
                     if (st.IsName("CombatAttack")) stayedInCombatAttack = true;
                     float jz = jawTf.localEulerAngles.z;
                     if (jz > 180f) jz -= 360f;
                     if (jz > peakJawZ) peakJawZ = jz;
                     if (mouthTf.localScale.x > peakMouthScale) peakMouthScale = mouthTf.localScale.x;
+                    if (jz > 20f && !headClosedR.enabled && headUpperR.enabled && jawLowerR.enabled)
+                        sawOpenJawSlotSwap = true;
                 }
                 Assert(stayedInCombatAttack, "Live Animator never entered/stayed in CombatAttack!");
-                Assert(peakJawZ > 30f && peakMouthScale > 0.90f,
-                    $"Live Animator failed to open true jaw at attack peak: peakJawZ={peakJawZ:F1}°, peakMouthBack={peakMouthScale:F2}");
+                Assert(peakJawZ > 30f && peakMouthScale > 0.90f && sawOpenJawSlotSwap,
+                    $"Live Animator failed to open true split jaw at attack peak: peakJawZ={peakJawZ:F1}°, peakMouthBack={peakMouthScale:F2}, slotSwapped={sawOpenJawSlotSwap}");
             }
             finally
             {
@@ -497,6 +509,7 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(FireDragonRigBuilder.RootDir + "/" + clipRelPath);
             if (clip != null)
                 clip.SampleAnimation(go, time);
+            presenter.SyncHeadJawSlot();
         }
 
         static void RenderGridSheet(Camera cam, string outputPath, int width, int height, int cols, int rows, float cellHalfHeight, Action<int, Transform>[] builders)
