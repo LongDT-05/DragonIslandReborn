@@ -35,3 +35,7 @@
 ## GDB-005 · Phí Hồng Ngọc
 
 Chốt mốc tham chiếu 30★ × 30★ là 1.000 Hồng Ngọc. Bảng phí thử nội suy chưa có thêm mẫu.
+
+## GDB-006 · Nguyên liệu Đột phá
+
+- Chốt tên Bụi Tiên và Đá Đột Phá. Nguồn nhận là đổi trong event và thưởng hoàn thành thành tựu. [Luật hiện hành](BREEDING-LIFE-2026-11-22.md#nguyên-liệu-đột-phá--approved)

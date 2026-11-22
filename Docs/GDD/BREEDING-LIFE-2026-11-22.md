@@ -11,6 +11,10 @@ Nguồn quyết định là chỉ dẫn của chủ dự án ngày 22-11-2026. M
 - Bòn Bon cho 1.000 EXP, Kobe cho 500.000 EXP. Cho ăn kẹo ngoài đảo cần xác nhận và có 15 giây tiêu hóa. Hai phương án ấp báo riêng số lượng và thời gian, chỉ dùng phương án đã chọn.
 - Tầng Sinh Mệnh nhận EXP theo thứ tự **Phổ biến +20**, **Hiếm +100**, **Cực hiếm +500**, **Event +2.000**. Đột phá cộng dồn theo từng thuộc tính của các mốc trong ảnh. Đột phá II và III lần lượt mở lồng thứ 2 và thứ 3.
 
+### Nguyên liệu Đột phá · APPROVED
+
+**Bụi Tiên** (biểu tượng lọ vàng) và **Đá Đột Phá** (biểu tượng tinh thể đỏ) là hai nguyên liệu hiếm dùng để Đột phá Tầng Sinh Mệnh. Hai nguồn nhận được duyệt là **đổi trong event** và **thưởng khi hoàn thành thành tựu**. Công trình không sản xuất hoặc cho thu thập hai nguyên liệu này. Số lượng thưởng, tỷ lệ đổi và chi phí nguyên liệu từng mốc Đột phá còn chờ cân bằng.
+
 ### Đột phá cộng dồn
 
 | Mốc | Cộng mới | Tổng giảm thời gian | Tổng giảm Bòn Bon |
