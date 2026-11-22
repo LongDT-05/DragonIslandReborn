@@ -43,3 +43,7 @@ Chốt mốc tham chiếu 30★ × 30★ là 1.000 Hồng Ngọc. Bảng phí th
 ## GDB-007 · Giá từng mốc Đột phá
 
 - Ghi mốc I đã chốt ở 50 Bụi Tiên và tính bảng II–VIII từ mốc tham chiếu II là 100 Bụi Tiên và 2 Đá Đột Phá. Kiểm tra các mốc và tổng chi bằng Python. [Bảng giá đề xuất](BREEDING-LIFE-2026-11-22.md#giá-đột-phá)
+
+## GDB-008 · Đính chính giá Đột phá I
+
+- Đột phá I cần 50 Bụi Tiên và 1 Đá Đột Phá theo xác nhận mới nhất của chủ dự án. Tổng I–VIII là 1.800 Bụi Tiên và 36 Đá Đột Phá.
