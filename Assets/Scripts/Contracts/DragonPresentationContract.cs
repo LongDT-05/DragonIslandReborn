@@ -35,7 +35,8 @@ namespace DragonIslandReborn.Contracts
         Sleep = 5,
         CombatFly = 6,
         CombatAttack = 7,
-        Death = 8
+        Death = 8,
+        Hungry = 9
     }
 
     /// <summary>
@@ -47,7 +48,8 @@ namespace DragonIslandReborn.Contracts
         Happy = 1,
         Surprised = 2,
         Relaxed = 3,
-        Fierce = 4
+        Fierce = 4,
+        Hungry = 5
     }
 
     /// <summary>

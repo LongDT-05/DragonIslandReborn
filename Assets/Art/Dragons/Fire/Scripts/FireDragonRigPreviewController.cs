@@ -119,7 +119,9 @@ namespace DragonIslandReborn.Art.FireDragon
             if (fireballMesh == null || fireballMaterial == null) return;
             var go = new GameObject("PreviewFireball");
             go.transform.position = worldPos + new Vector3(0f, 0f, -0.08f);
-            go.transform.localScale = Vector3.one * 0.42f;
+            go.transform.localScale = new Vector3(0.68f, 0.36f, 1f);
+            float angleDeg = Mathf.Atan2(forward.y, forward.x) * Mathf.Rad2Deg - 180f;
+            go.transform.rotation = Quaternion.Euler(0f, 0f, angleDeg);
             var mf = go.AddComponent<MeshFilter>();
             mf.sharedMesh = fireballMesh;
             var mr = go.AddComponent<MeshRenderer>();
@@ -246,6 +248,7 @@ namespace DragonIslandReborn.Art.FireDragon
             StateButton("Idle", DragonVisualState.Idle);
             StateButton("Walk", DragonVisualState.Walk);
             StateButton("Fly", DragonVisualState.Fly);
+            StateButton("Hungry", DragonVisualState.Hungry);
             StateButton("Eat", DragonVisualState.Eat);
             StateButton("Rest", DragonVisualState.Rest);
             StateButton("Sleep", DragonVisualState.Sleep);
