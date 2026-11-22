@@ -31,15 +31,17 @@ Nguồn quyết định là chỉ dẫn của chủ dự án ngày 22-11-2026. M
 1. Cho phép khoảng **trung tâm ±2★**. Trung tâm là trung bình sao bố mẹ làm tròn xuống, giới hạn bởi trần cấp trứng. Phân bố trước khi áp biên là **10% / 20% / 40% / 20% / 10%**. Cắt kết quả dưới 1★ hoặc trên trần về điểm biên, cộng xác suất trùng. Ví dụ **10★ × 20★** khi trần đủ cao ra **13–17★**, thường nhất 15★. **1★ × 1★** có thể cho 1★ với xác suất 70%. Với **1★ × 30★ và trứng cấp 1**, trung bình làm tròn xuống là 15★. Giới hạn trung tâm về 10★ trước khi lấy ngẫu nhiên, rồi gộp các kết quả 11★ và 12★ vào 10★. Phân bố cuối là **8★ 10%, 9★ 20%, 10★ 70%**.
 2. Đề xuất trần 12 cấp theo thứ tự **10 / 12 / 14 / 16 / 18 / 20 / 22 / 24 / 25 / 26 / 27 / 28★**. Mở rộng khoảng sao cấp đầu hoặc thu hẹp ở cấp cao có thể cân bằng sau khi thử phân bố.
 3. Báo giá trước theo **sao cao nhất có thể ra ở lượt đó**. Nếu khoảng là 13–17★, cả lượt dùng Thạch Anh và hiển thị rõ trước khi trừ. Như vậy nhóm tài nguyên không phụ thuộc kết quả ngẫu nhiên. Nếu muốn cho người chơi chủ động dùng Hổ Phách, có thể duyệt thêm tùy chọn giới hạn lượt lai ở 15★.
-4. Tính số lượng theo tổng sao bố mẹ **T** sau khi đã chọn loại nguyên liệu từ trần kết quả thực tế **S**. Công thức dưới đây khớp năm mẫu chủ dự án cung cấp ngày 22-11-2026. Giá ngoài các mốc là đề xuất.
+4. Tính số lượng theo tổng sao bố mẹ **T** sau khi đã chọn loại nguyên liệu từ trần kết quả thực tế **S**. Công thức dưới đây khớp sáu mẫu chủ dự án cung cấp ngày 22-11-2026. Giá ngoài các mốc là đề xuất.
 
 | Nguyên liệu | Công thức đề xuất | Mẫu kiểm tra |
 | --- | --- | --- |
 | Hổ Phách, S ≤ 15★ | T từ 2 đến 6 dùng `ceil(70 × T / 6)`. T từ 7 trở lên dùng `95 + ceil(150 × (T − 7) / 13)` | 3★ × 3★ = 70, 4★ × 3★ = 95, 10★ × 10★ = 245 |
 | Thạch Anh, S từ 16–24★ | `300 + 35 × (T − 29)`, tối thiểu 1 | 16★ × 13★ = 300, 24★ × 20★ = 825 |
-| Hồng Ngọc, S từ 25–28★ | `S − 24` | Trần lượt 25/26/27/28★ lần lượt cần 1/2/3/4. Chưa có mốc thực tế để nội suy. |
+| Hồng Ngọc, S từ 25–28★ | `1.000 − 50 × (60 − T)` | **30★ × 30★ = 1.000** theo mẫu. Dốc 50 Hồng Ngọc mỗi sao là đề xuất. |
 
-Các mẫu giá chưa kèm cấp trứng. Để khớp nhóm tài nguyên với đề xuất hiện tại, trứng phải cho phép ca **16★ × 13★** có S ≥ 16★ và ca **24★ × 20★** có S ≥ 16★. Với cặp **1★ × 30★** ở trứng cấp 1, S = 10★ và T = 31, báo giá là **372 Hổ Phách** theo ngoại suy. Tính theo cả sao bố mẹ có nghĩa là cặp sao cao vẫn tốn nhiều hơn khi dùng trứng cấp thấp. Mức giá ngoại suy và Hồng Ngọc cần đối chiếu với sản lượng tài nguyên trước khi chốt.
+Các mẫu giá chưa kèm cấp trứng. Để khớp nhóm tài nguyên với đề xuất hiện tại, trứng phải cho phép ca **16★ × 13★** có S ≥ 16★ và ca **24★ × 20★** có S ≥ 16★. Với cặp **1★ × 30★** ở trứng cấp 1, S = 10★ và T = 31, báo giá là **372 Hổ Phách** theo ngoại suy. Tính theo cả sao bố mẹ có nghĩa là cặp sao cao vẫn tốn nhiều hơn khi dùng trứng cấp thấp. Mức giá ngoại suy cần đối chiếu với sản lượng tài nguyên trước khi chốt.
+
+Với trứng đủ cấp để lượt lai có thể ra Baby từ 25★, giá Hồng Ngọc thử là **300** cho 23★ × 23★, **400** cho 24★ × 24★, **600** cho 26★ × 26★ và **800** cho 28★ × 28★. Đây là ngoại suy từ một điểm neo. Trần trứng quyết định nhóm nguyên liệu. Khi đã thuộc nhóm Hồng Ngọc, số lượng chỉ phụ thuộc tổng sao bố mẹ.
 
 ## EXP trưởng thành và giá ấp · PROPOSED
 

@@ -40,3 +40,7 @@ Gemini chạy Unity 6000.3.28f1 trên Windows với SHA `7605952`. Batch đạt 
 ## GDB-004 · Hiệu chỉnh phí lai
 
 - Kiểm tra bằng Python năm giá mẫu, đối xứng khi đổi thứ tự bố mẹ, các ranh nguyên liệu và phân bố 1★ × 30★ ở trứng cấp 1. Chỉ kiểm tra phép tính tài liệu.
+
+## GDB-005 · Phí Hồng Ngọc
+
+Duyệt toàn bộ cặp bố mẹ 1–30★ và 12 cấp trứng theo bảng đề xuất. Kiểm tra Hồng Ngọc dương, tăng theo tổng sao bố mẹ, đối xứng khi đổi bố mẹ và khớp mốc 1.000.
