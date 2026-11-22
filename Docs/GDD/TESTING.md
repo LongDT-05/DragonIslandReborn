@@ -51,8 +51,15 @@ Duyệt toàn bộ cặp bố mẹ 1–30★ và 12 cấp trứng theo bảng đ
 - **Compile tham chiếu** — Runtime netstandard2.1 với UnityEngine.CoreModule, 0 lỗi và 0 cảnh báo.
 - **Unity 6000.3.28f1** — Chưa chạy tại Cloud. Dùng `Unity -batchmode -projectPath <project> -executeMethod DragonIslandReborn.LifeTowerValidation.RunBatch -logFile <log>` hoặc menu **Dragon Island → Baseline → Run life tower checks**. Kỳ vọng exit 0 và marker `LIFE-001 PASS 4/4`.
 
+## BREED-001 · Giao dịch Lai Rồng
+
+- **Tĩnh** — Base `28fd2abc52317057e8a8443246f5bcfa9c14560a`, mã `7d714a742c7a0af2111854f77df2b9b188cd8233`. Compile C# 9 với `netstandard2.1` và API tham chiếu Unity, 0 lỗi và 0 cảnh báo. GitHub Actions chỉ kiểm tra quy trình.
+- **Tự động ngoài Unity** — .NET SDK 8.0.100 chạy [DragonBreedingChecks](../../Assets/Tests/DragonBreedingChecks.cs), đạt `BREED-001 PASS 4/4`. Các nhóm đối chiếu bảng giá mẫu và toàn bộ 10.800 tổ hợp cấp trứng/sao bố mẹ, lệnh sai/thiếu kho, rollback lỗi thay file, retry sau lỗi, chặn giao dịch lặp sau restart, Baby song hệ qua chúc phúc và ấp, di trú v3 giữ dữ liệu cũ. DRAGON-001, FOOD-001 và LIFE-001 đều đạt 4/4.
+- **Unity 6000.3.28f1** — Chưa có Editor trong môi trường Codex. Áp dụng `unity-tests` bằng runner Edit Mode của repo vì project chưa có Unity Test Framework và CI hiện dùng bộ kiểm tra ownership. Chạy `Unity -batchmode -projectPath <project> -executeMethod DragonIslandReborn.DragonBreedingValidation.RunBatch -logFile <log-mới>` hoặc menu **Dragon Island → Baseline → Run dragon breeding checks**. Xác minh exit 0, bốn marker nhóm và `BREED-001 PASS 4/4`. Smoke Play Mode dành cho PR nối scene.
+
 ## COMMON-COMBAT-001 · Bộ rồng phổ biến
 
 - **Tĩnh** — Base `38bd96c81bcf695ccfe61734d445eca182852156`. Đối chiếu ba mô tả kỹ năng trong ảnh, luật Adult và Rồng Lửa theo GDB. Compile C# 9 `netstandard2.1` với API tham chiếu Unity, 0 lỗi và 0 cảnh báo.
 - **Tự động ngoài Unity** — .NET 8 chạy [CommonDragonCombatChecks](../../Assets/Tests/CommonDragonCombatChecks.cs) và đạt 4/4 nhóm CATALOG, IMPACT, ATTACK-SLOW, STATUS. Kiểm tra HP, Adult/Baby, tầm đánh, đòn hụt, sát thương một lần khi va chạm, HP về 0, hồi đòn kéo dài và thời điểm hiệu ứng hết hạn. Các suite DRAGON-001, FOOD-001 và LIFE-001 cũng đều đạt 4/4.
 - **Unity 6000.3.28f1** — Chờ chạy Editor. Dùng `Unity -batchmode -projectPath <project> -executeMethod DragonIslandReborn.CommonDragonCombatValidation.RunBatch -logFile <log>` hoặc menu **Dragon Island → Baseline → Run common dragon combat checks**. Kỳ vọng exit 0 và marker `COMMON-COMBAT-001 PASS 4/4`.
+- **Hồi quy khi đồng bộ PR #19** — Áp dụng `unity-tests` với runner của dự án. Gộp `main` tại `d9d0fcc`, chạy lại .NET 8 trên bản gộp. COMMON-COMBAT-001, BREED-001, DRAGON-001, FOOD-001 và LIFE-001 đều đạt 4/4. Compile tham chiếu `netstandard2.1` đạt 0 lỗi và 0 cảnh báo. Unity Editor chưa chạy.

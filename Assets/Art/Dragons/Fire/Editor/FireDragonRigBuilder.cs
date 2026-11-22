@@ -136,7 +136,7 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("FIRE-RIG-001 BUILD PASS: Built v6 Seamless Organic dragon-skeletal-animation Adult & Baby rigs, clips, controllers, prefabs and preview scene.");
+            Debug.Log("FIRE-RIG-001 BUILD PASS: Built v7 Reference-Matched Seamless Adult & Baby rigs, clips, controllers, prefabs and preview scene.");
         }
 
         public static void BuildAllBatch()
@@ -276,26 +276,25 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
 
                 BoneSet b = CreateAdultBones(rootGo.transform);
 
-                // v6 — True dragon-skeletal-animation.md §1.1/§2.3 seamless organic rig:
-                // 1:1 approved Adult.png proportions, WingNear cleanly behind Torso's back/dorsal spines (-14),
-                // solid opaque extended neck plug inside Torso bound up to b.Head (ZERO blue neck hole ever!),
-                // color-matched shoulder/hip seams with 100/0->75/25->50/50->25/75->0/100 chain weights!
+                // v7 — 1:1 Reference-Matched Adult Fire Dragon Rig (dragon-skeletal-animation.md §1.1/§2.3):
+                // Upright sleek chest, bold heroic head, Far Wing peeking clearly above Near Wing,
+                // wide grounded 4-leg A-stance, solid crimson neck bound up to b.Head, seamless HeadClosed <-> split-jaw swap!
                 var parts = new[]
                 {
-                    new PartSpec { Name = "WingFar",     TextureFile = "Adult_WingFar.png",     Center = new Vector2( 0.140f, 0.625f), Size = new Vector2(0.520f, 0.375f), GridX = 16, GridY = 10, SortingOrder = -50, ZOffset =  0.050f, InfluenceBones = new[] { b.Chest, b.WingUpperFar, b.WingForeFar, b.WingTipFar }, Sigma = 0.16f },
-                    new PartSpec { Name = "HindLegFar",  TextureFile = "Adult_HindLegFar.png",  Center = new Vector2( 0.045f, 0.205f), Size = new Vector2(0.240f, 0.405f), GridX = 8,  GridY = 14, SortingOrder = -40, ZOffset =  0.040f, InfluenceBones = new[] { b.Pelvis, b.HindUpperFar, b.HindLowerFar, b.HindFootFar }, Sigma = 0.11f },
-                    new PartSpec { Name = "ForeLegFar",  TextureFile = "Adult_ForeLegFar.png",  Center = new Vector2(-0.235f, 0.188f), Size = new Vector2(0.215f, 0.360f), GridX = 8,  GridY = 14, SortingOrder = -30, ZOffset =  0.030f, InfluenceBones = new[] { b.Chest, b.ForeUpperFar, b.ForeLowerFar, b.ForeFootFar }, Sigma = 0.11f },
-                    new PartSpec { Name = "Tail",        TextureFile = "Adult_Tail.png",        Center = new Vector2( 0.365f, 0.335f), Size = new Vector2(0.495f, 0.348f), GridX = 18, GridY = 8,  SortingOrder = -20, ZOffset =  0.020f, InfluenceBones = new[] { b.Pelvis, b.Tail01, b.Tail02, b.Tail03, b.TailTip }, Sigma = 0.14f },
-                    new PartSpec { Name = "WingNear",    TextureFile = "Adult_WingNear.png",    Center = new Vector2( 0.175f, 0.585f), Size = new Vector2(0.565f, 0.406f), GridX = 16, GridY = 10, SortingOrder = -14, ZOffset =  0.014f, InfluenceBones = new[] { b.Chest, b.WingUpperNear, b.WingForeNear, b.WingTipNear }, Sigma = 0.16f },
-                    new PartSpec { Name = "Torso",       TextureFile = "Adult_Torso.png",       Center = new Vector2(-0.010f, 0.411f), Size = new Vector2(0.610f, 0.571f), GridX = 14, GridY = 18, SortingOrder = -10, ZOffset =  0.010f, InfluenceBones = new[] { b.Pelvis, b.Chest, b.NeckBase, b.NeckUpper, b.Head }, Sigma = 0.16f },
-                    new PartSpec { Name = "HindLegNear", TextureFile = "Adult_HindLegNear.png", Center = new Vector2( 0.148f, 0.215f), Size = new Vector2(0.268f, 0.435f), GridX = 8,  GridY = 14, SortingOrder =  12, ZOffset = -0.012f, InfluenceBones = new[] { b.Pelvis, b.HindUpperNear, b.HindLowerNear, b.HindFootNear }, Sigma = 0.12f },
-                    new PartSpec { Name = "ForeLegNear", TextureFile = "Adult_ForeLegNear.png", Center = new Vector2(-0.095f, 0.164f), Size = new Vector2(0.228f, 0.320f), GridX = 8,  GridY = 14, SortingOrder =  16, ZOffset = -0.016f, InfluenceBones = new[] { b.Chest, b.ForeUpperNear, b.ForeLowerNear, b.ForeFootNear }, Sigma = 0.11f },
-                    new PartSpec { Name = "MouthBack",   TextureFile = "Adult_MouthBack.png",   Center = new Vector2(-0.255f, 0.572f), Size = new Vector2(0.190f, 0.155f), GridX = 4,  GridY = 4,  SortingOrder =  22, ZOffset = -0.022f, InfluenceBones = new[] { b.MouthBack }, RigidFirstBone = true },
-                    new PartSpec { Name = "JawLower",    TextureFile = "Adult_JawLower.png",    Center = new Vector2(-0.270f, 0.568f), Size = new Vector2(0.252f, 0.148f), GridX = 6,  GridY = 4,  SortingOrder =  26, ZOffset = -0.026f, InfluenceBones = new[] { b.Jaw }, RigidFirstBone = true },
-                    new PartSpec { Name = "HeadUpper",   TextureFile = "Adult_HeadUpper.png",   Center = new Vector2(-0.155f, 0.675f), Size = new Vector2(0.555f, 0.421f), GridX = 4,  GridY = 4,  SortingOrder =  30, ZOffset = -0.030f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
-                    new PartSpec { Name = "HeadClosed",  TextureFile = "Adult_HeadClosed.png",  Center = new Vector2(-0.155f, 0.675f), Size = new Vector2(0.555f, 0.421f), GridX = 4,  GridY = 4,  SortingOrder =  31, ZOffset = -0.031f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
-                    new PartSpec { Name = "EyelidHalf",  TextureFile = "Adult_EyelidHalf.png",  Center = new Vector2(-0.155f, 0.675f), Size = new Vector2(0.555f, 0.421f), GridX = 2,  GridY = 2,  SortingOrder =  34, ZOffset = -0.034f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
-                    new PartSpec { Name = "EyelidClosed",TextureFile = "Adult_EyelidClosed.png",Center = new Vector2(-0.155f, 0.675f), Size = new Vector2(0.555f, 0.421f), GridX = 2,  GridY = 2,  SortingOrder =  36, ZOffset = -0.036f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
+                    new PartSpec { Name = "WingFar",     TextureFile = "Adult_WingFar.png",     Center = new Vector2( 0.085f, 0.675f), Size = new Vector2(0.540f, 0.390f), GridX = 16, GridY = 10, SortingOrder = -50, ZOffset =  0.050f, InfluenceBones = new[] { b.Chest, b.WingUpperFar, b.WingForeFar, b.WingTipFar }, Sigma = 0.16f },
+                    new PartSpec { Name = "HindLegFar",  TextureFile = "Adult_HindLegFar.png",  Center = new Vector2( 0.030f, 0.198f), Size = new Vector2(0.215f, 0.375f), GridX = 8,  GridY = 14, SortingOrder = -40, ZOffset =  0.040f, InfluenceBones = new[] { b.Pelvis, b.HindUpperFar, b.HindLowerFar, b.HindFootFar }, Sigma = 0.11f },
+                    new PartSpec { Name = "ForeLegFar",  TextureFile = "Adult_ForeLegFar.png",  Center = new Vector2(-0.205f, 0.185f), Size = new Vector2(0.200f, 0.345f), GridX = 8,  GridY = 14, SortingOrder = -30, ZOffset =  0.030f, InfluenceBones = new[] { b.Chest, b.ForeUpperFar, b.ForeLowerFar, b.ForeFootFar }, Sigma = 0.11f },
+                    new PartSpec { Name = "Tail",        TextureFile = "Adult_Tail.png",        Center = new Vector2( 0.355f, 0.345f), Size = new Vector2(0.485f, 0.350f), GridX = 18, GridY = 8,  SortingOrder = -20, ZOffset =  0.020f, InfluenceBones = new[] { b.Pelvis, b.Tail01, b.Tail02, b.Tail03, b.TailTip }, Sigma = 0.14f },
+                    new PartSpec { Name = "Torso",       TextureFile = "Adult_Torso.png",       Center = new Vector2(-0.045f, 0.415f), Size = new Vector2(0.520f, 0.495f), GridX = 14, GridY = 18, SortingOrder = -10, ZOffset =  0.010f, InfluenceBones = new[] { b.Pelvis, b.Chest, b.NeckBase, b.NeckUpper, b.Head }, Sigma = 0.16f },
+                    new PartSpec { Name = "WingNear",    TextureFile = "Adult_WingNear.png",    Center = new Vector2( 0.205f, 0.595f), Size = new Vector2(0.590f, 0.425f), GridX = 16, GridY = 10, SortingOrder =   5, ZOffset = -0.005f, InfluenceBones = new[] { b.Chest, b.WingUpperNear, b.WingForeNear, b.WingTipNear }, Sigma = 0.16f },
+                    new PartSpec { Name = "HindLegNear", TextureFile = "Adult_HindLegNear.png", Center = new Vector2( 0.145f, 0.220f), Size = new Vector2(0.275f, 0.440f), GridX = 8,  GridY = 14, SortingOrder =  12, ZOffset = -0.012f, InfluenceBones = new[] { b.Pelvis, b.HindUpperNear, b.HindLowerNear, b.HindFootNear }, Sigma = 0.12f },
+                    new PartSpec { Name = "ForeLegNear", TextureFile = "Adult_ForeLegNear.png", Center = new Vector2(-0.095f, 0.195f), Size = new Vector2(0.232f, 0.380f), GridX = 8,  GridY = 14, SortingOrder =  16, ZOffset = -0.016f, InfluenceBones = new[] { b.Chest, b.ForeUpperNear, b.ForeLowerNear, b.ForeFootNear }, Sigma = 0.11f },
+                    new PartSpec { Name = "MouthBack",   TextureFile = "Adult_MouthBack.png",   Center = new Vector2(-0.265f, 0.578f), Size = new Vector2(0.195f, 0.160f), GridX = 4,  GridY = 4,  SortingOrder =  22, ZOffset = -0.022f, InfluenceBones = new[] { b.MouthBack }, RigidFirstBone = true },
+                    new PartSpec { Name = "JawLower",    TextureFile = "Adult_JawLower.png",    Center = new Vector2(-0.280f, 0.575f), Size = new Vector2(0.260f, 0.152f), GridX = 6,  GridY = 4,  SortingOrder =  26, ZOffset = -0.026f, InfluenceBones = new[] { b.Jaw }, RigidFirstBone = true },
+                    new PartSpec { Name = "HeadUpper",   TextureFile = "Adult_HeadUpper.png",   Center = new Vector2(-0.168f, 0.688f), Size = new Vector2(0.600f, 0.455f), GridX = 4,  GridY = 4,  SortingOrder =  30, ZOffset = -0.030f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
+                    new PartSpec { Name = "HeadClosed",  TextureFile = "Adult_HeadClosed.png",  Center = new Vector2(-0.168f, 0.688f), Size = new Vector2(0.600f, 0.455f), GridX = 4,  GridY = 4,  SortingOrder =  31, ZOffset = -0.031f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
+                    new PartSpec { Name = "EyelidHalf",  TextureFile = "Adult_EyelidHalf.png",  Center = new Vector2(-0.168f, 0.688f), Size = new Vector2(0.600f, 0.455f), GridX = 2,  GridY = 2,  SortingOrder =  34, ZOffset = -0.034f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
+                    new PartSpec { Name = "EyelidClosed",TextureFile = "Adult_EyelidClosed.png",Center = new Vector2(-0.168f, 0.688f), Size = new Vector2(0.600f, 0.455f), GridX = 2,  GridY = 2,  SortingOrder =  36, ZOffset = -0.036f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
                 };
 
                 b.MouthBack.localScale = Vector3.zero;
@@ -433,26 +432,25 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
 
                 BoneSet b = CreateBabyBones(rootGo.transform);
 
-                // v6 — True dragon-skeletal-animation.md §1.1/§2.3 seamless organic Baby rig:
-                // 1:1 approved Baby Design Sheet Hero proportions, WingNear cleanly behind Torso (-14),
-                // solid opaque extended neck plug inside Torso bound up to b.Head (ZERO neck gap during Eat!),
-                // chubby stubby ForeLegNear seated on red chest flank so adorable wide golden belly stays unobstructed!
+                // v7 — 1:1 Reference-Matched Baby Fire Dragon Rig (dragon-skeletal-animation.md §1.1/§2.3):
+                // Authentic upper-flank golden flame swirl on Torso, proud nose-up HeadClosed,
+                // pixel-identical HeadUpper + cute Chibi JawOpen, straight convex ForeLegNear, lush flame Tail!
                 var parts = new[]
                 {
-                    new PartSpec { Name = "WingFar",     TextureFile = "Baby_WingFar.png",     Center = new Vector2( 0.148f, 0.482f), Size = new Vector2(0.355f, 0.200f), GridX = 14, GridY = 8,  SortingOrder = -50, ZOffset =  0.050f, InfluenceBones = new[] { b.Chest, b.WingUpperFar, b.WingForeFar, b.WingTipFar }, Sigma = 0.14f },
-                    new PartSpec { Name = "HindLegFar",  TextureFile = "Baby_HindLegFar.png",  Center = new Vector2( 0.025f, 0.162f), Size = new Vector2(0.205f, 0.328f), GridX = 8,  GridY = 12, SortingOrder = -40, ZOffset =  0.040f, InfluenceBones = new[] { b.Pelvis, b.HindUpperFar, b.HindLowerFar, b.HindFootFar }, Sigma = 0.10f },
-                    new PartSpec { Name = "ForeLegFar",  TextureFile = "Baby_ForeLegFar.png",  Center = new Vector2(-0.190f, 0.155f), Size = new Vector2(0.185f, 0.298f), GridX = 8,  GridY = 12, SortingOrder = -30, ZOffset =  0.030f, InfluenceBones = new[] { b.Chest, b.ForeUpperFar, b.ForeLowerFar, b.ForeFootFar }, Sigma = 0.10f },
-                    new PartSpec { Name = "Tail",        TextureFile = "Baby_Tail.png",        Center = new Vector2( 0.280f, 0.275f), Size = new Vector2(0.415f, 0.252f), GridX = 16, GridY = 8,  SortingOrder = -20, ZOffset =  0.020f, InfluenceBones = new[] { b.Pelvis, b.Tail01, b.Tail02, b.Tail03, b.TailTip }, Sigma = 0.12f },
-                    new PartSpec { Name = "WingNear",    TextureFile = "Baby_WingNear.png",    Center = new Vector2( 0.172f, 0.448f), Size = new Vector2(0.382f, 0.222f), GridX = 14, GridY = 8,  SortingOrder = -14, ZOffset =  0.014f, InfluenceBones = new[] { b.Chest, b.WingUpperNear, b.WingForeNear, b.WingTipNear }, Sigma = 0.14f },
-                    new PartSpec { Name = "Torso",       TextureFile = "Baby_Torso.png",       Center = new Vector2(-0.015f, 0.390f), Size = new Vector2(0.475f, 0.535f), GridX = 12, GridY = 16, SortingOrder = -10, ZOffset =  0.010f, InfluenceBones = new[] { b.Pelvis, b.Chest, b.NeckBase, b.NeckUpper, b.Head }, Sigma = 0.15f },
-                    new PartSpec { Name = "HindLegNear", TextureFile = "Baby_HindLegNear.png", Center = new Vector2( 0.115f, 0.168f), Size = new Vector2(0.228f, 0.348f), GridX = 8,  GridY = 12, SortingOrder =  12, ZOffset = -0.012f, InfluenceBones = new[] { b.Pelvis, b.HindUpperNear, b.HindLowerNear, b.HindFootNear }, Sigma = 0.10f },
-                    new PartSpec { Name = "ForeLegNear", TextureFile = "Baby_ForeLegNear.png", Center = new Vector2(-0.068f, 0.130f), Size = new Vector2(0.205f, 0.258f), GridX = 8,  GridY = 12, SortingOrder =  16, ZOffset = -0.016f, InfluenceBones = new[] { b.Chest, b.ForeUpperNear, b.ForeLowerNear, b.ForeFootNear }, Sigma = 0.10f },
-                    new PartSpec { Name = "MouthBack",   TextureFile = "Baby_MouthBack.png",   Center = new Vector2(-0.190f, 0.602f), Size = new Vector2(0.180f, 0.145f), GridX = 4,  GridY = 4,  SortingOrder =  22, ZOffset = -0.022f, InfluenceBones = new[] { b.MouthBack }, RigidFirstBone = true },
-                    new PartSpec { Name = "JawLower",    TextureFile = "Baby_JawOpen.png",     Center = new Vector2(-0.195f, 0.588f), Size = new Vector2(0.275f, 0.150f), GridX = 6,  GridY = 4,  SortingOrder =  26, ZOffset = -0.026f, InfluenceBones = new[] { b.Jaw }, RigidFirstBone = true },
-                    new PartSpec { Name = "Head",        TextureFile = "Baby_Head.png",        Center = new Vector2(-0.095f, 0.700f), Size = new Vector2(0.555f, 0.425f), GridX = 4,  GridY = 4,  SortingOrder =  30, ZOffset = -0.030f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
-                    new PartSpec { Name = "HeadClosed",  TextureFile = "Baby_HeadClosed.png",  Center = new Vector2(-0.095f, 0.700f), Size = new Vector2(0.555f, 0.425f), GridX = 4,  GridY = 4,  SortingOrder =  31, ZOffset = -0.031f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
-                    new PartSpec { Name = "EyelidHalf",  TextureFile = "Baby_EyelidHalf.png",  Center = new Vector2(-0.095f, 0.700f), Size = new Vector2(0.555f, 0.425f), GridX = 2,  GridY = 2,  SortingOrder =  34, ZOffset = -0.034f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
-                    new PartSpec { Name = "EyelidClosed",TextureFile = "Baby_EyelidClosed.png",Center = new Vector2(-0.095f, 0.700f), Size = new Vector2(0.555f, 0.425f), GridX = 2,  GridY = 2,  SortingOrder =  36, ZOffset = -0.036f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
+                    new PartSpec { Name = "WingFar",     TextureFile = "Baby_WingFar.png",     Center = new Vector2( 0.125f, 0.485f), Size = new Vector2(0.325f, 0.185f), GridX = 14, GridY = 8,  SortingOrder = -50, ZOffset =  0.050f, InfluenceBones = new[] { b.Chest, b.WingUpperFar, b.WingForeFar, b.WingTipFar }, Sigma = 0.14f },
+                    new PartSpec { Name = "HindLegFar",  TextureFile = "Baby_HindLegFar.png",  Center = new Vector2( 0.025f, 0.148f), Size = new Vector2(0.165f, 0.265f), GridX = 8,  GridY = 12, SortingOrder = -40, ZOffset =  0.040f, InfluenceBones = new[] { b.Pelvis, b.HindUpperFar, b.HindLowerFar, b.HindFootFar }, Sigma = 0.10f },
+                    new PartSpec { Name = "ForeLegFar",  TextureFile = "Baby_ForeLegFar.png",  Center = new Vector2(-0.118f, 0.142f), Size = new Vector2(0.140f, 0.235f), GridX = 8,  GridY = 12, SortingOrder = -30, ZOffset =  0.030f, InfluenceBones = new[] { b.Chest, b.ForeUpperFar, b.ForeLowerFar, b.ForeFootFar }, Sigma = 0.10f },
+                    new PartSpec { Name = "Tail",        TextureFile = "Baby_Tail.png",        Center = new Vector2( 0.235f, 0.305f), Size = new Vector2(0.345f, 0.355f), GridX = 16, GridY = 10, SortingOrder = -20, ZOffset =  0.020f, InfluenceBones = new[] { b.Pelvis, b.Tail01, b.Tail02, b.Tail03, b.TailTip }, Sigma = 0.12f },
+                    new PartSpec { Name = "Torso",       TextureFile = "Baby_Torso.png",       Center = new Vector2(-0.008f, 0.368f), Size = new Vector2(0.395f, 0.425f), GridX = 12, GridY = 16, SortingOrder = -10, ZOffset =  0.010f, InfluenceBones = new[] { b.Pelvis, b.Chest, b.NeckBase, b.NeckUpper, b.Head }, Sigma = 0.15f },
+                    new PartSpec { Name = "WingNear",    TextureFile = "Baby_WingNear.png",    Center = new Vector2( 0.168f, 0.475f), Size = new Vector2(0.365f, 0.212f), GridX = 14, GridY = 8,  SortingOrder =   5, ZOffset = -0.005f, InfluenceBones = new[] { b.Chest, b.WingUpperNear, b.WingForeNear, b.WingTipNear }, Sigma = 0.14f },
+                    new PartSpec { Name = "HindLegNear", TextureFile = "Baby_HindLegNear.png", Center = new Vector2( 0.118f, 0.156f), Size = new Vector2(0.205f, 0.315f), GridX = 8,  GridY = 12, SortingOrder =  12, ZOffset = -0.012f, InfluenceBones = new[] { b.Pelvis, b.HindUpperNear, b.HindLowerNear, b.HindFootNear }, Sigma = 0.10f },
+                    new PartSpec { Name = "ForeLegNear", TextureFile = "Baby_ForeLegNear.png", Center = new Vector2(-0.022f, 0.150f), Size = new Vector2(0.162f, 0.280f), GridX = 8,  GridY = 12, SortingOrder =  16, ZOffset = -0.016f, InfluenceBones = new[] { b.Chest, b.ForeUpperNear, b.ForeLowerNear, b.ForeFootNear }, Sigma = 0.10f },
+                    new PartSpec { Name = "MouthBack",   TextureFile = "Baby_MouthBack.png",   Center = new Vector2(-0.180f, 0.562f), Size = new Vector2(0.155f, 0.120f), GridX = 4,  GridY = 4,  SortingOrder =  22, ZOffset = -0.022f, InfluenceBones = new[] { b.MouthBack }, RigidFirstBone = true },
+                    new PartSpec { Name = "JawLower",    TextureFile = "Baby_JawOpen.png",     Center = new Vector2(-0.178f, 0.558f), Size = new Vector2(0.225f, 0.130f), GridX = 6,  GridY = 4,  SortingOrder =  26, ZOffset = -0.026f, InfluenceBones = new[] { b.Jaw }, RigidFirstBone = true },
+                    new PartSpec { Name = "Head",        TextureFile = "Baby_Head.png",        Center = new Vector2(-0.098f, 0.668f), Size = new Vector2(0.600f, 0.455f), GridX = 4,  GridY = 4,  SortingOrder =  30, ZOffset = -0.030f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
+                    new PartSpec { Name = "HeadClosed",  TextureFile = "Baby_HeadClosed.png",  Center = new Vector2(-0.098f, 0.668f), Size = new Vector2(0.600f, 0.455f), GridX = 4,  GridY = 4,  SortingOrder =  31, ZOffset = -0.031f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
+                    new PartSpec { Name = "EyelidHalf",  TextureFile = "Baby_EyelidHalf.png",  Center = new Vector2(-0.098f, 0.668f), Size = new Vector2(0.600f, 0.455f), GridX = 2,  GridY = 2,  SortingOrder =  34, ZOffset = -0.034f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
+                    new PartSpec { Name = "EyelidClosed",TextureFile = "Baby_EyelidClosed.png",Center = new Vector2(-0.098f, 0.668f), Size = new Vector2(0.600f, 0.455f), GridX = 2,  GridY = 2,  SortingOrder =  36, ZOffset = -0.036f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
                 };
 
                 b.MouthBack.localScale = Vector3.zero;
@@ -525,11 +523,11 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
 
             b.Pelvis = CreateWorldBone(b.Root, "Pelvis", new Vector3(0.06f, 0.27f, 0f));
             b.Chest = CreateWorldBone(b.Pelvis, "Chest", new Vector3(-0.050f, 0.37f, 0f));
-            b.NeckBase = CreateWorldBone(b.Chest, "NeckBase", new Vector3(-0.070f, 0.465f, 0f));
-            b.NeckUpper = CreateWorldBone(b.NeckBase, "NeckUpper", new Vector3(-0.070f, 0.525f, 0f));
-            b.Head = CreateWorldBone(b.NeckUpper, "Head", new Vector3(-0.070f, 0.560f, 0f));
-            b.Jaw = CreateWorldBone(b.Head, "Jaw", new Vector3(-0.090f, 0.605f, 0f));
-            b.MouthBack = CreateWorldBone(b.Head, "MouthBack", new Vector3(-0.190f, 0.602f, 0f));
+            b.NeckBase = CreateWorldBone(b.Chest, "NeckBase", new Vector3(-0.055f, 0.445f, 0f));
+            b.NeckUpper = CreateWorldBone(b.NeckBase, "NeckUpper", new Vector3(-0.055f, 0.505f, 0f));
+            b.Head = CreateWorldBone(b.NeckUpper, "Head", new Vector3(-0.060f, 0.545f, 0f));
+            b.Jaw = CreateWorldBone(b.Head, "Jaw", new Vector3(-0.085f, 0.580f, 0f));
+            b.MouthBack = CreateWorldBone(b.Head, "MouthBack", new Vector3(-0.180f, 0.562f, 0f));
 
             b.WingUpperNear = CreateWorldBone(b.Chest, "WingUpper_Near", new Vector3(0.025f, 0.405f, 0f));
             b.WingForeNear = CreateWorldBone(b.WingUpperNear, "WingFore_Near", new Vector3(0.140f, 0.515f, 0f));
@@ -1647,14 +1645,14 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             SetRotZ(clip, P_NeckUpper, (0f, 0f), (0.24f, 7f), (0.60f, 2f), (0.90f, 5f), (d, 0f));
             SetRotZ(clip, P_Head,      (0f, 0f), (0.22f, 7f), (0.46f, -6f),(0.74f, 6f), (1.00f, -4f), (d, 0f));
 
-            // REAL BABY HINGED JAW opening & munching! (ZERO sticker on cheek!)
+            // REAL BABY HINGED JAW opening & munching! (Compact chibi jaw angle so cheek stays 100% seamless!)
             SetRotZ(clip, P_Jaw,
                 (0.00f,  0f),
-                (0.20f, 28f), // Happy wide baby bite!
+                (0.20f, 16f), // Happy chibi baby bite!
                 (0.38f,  2f),
-                (0.62f, 22f), // Munch 1
+                (0.62f, 13f), // Munch 1
                 (0.82f,  2f),
-                (1.02f, 16f), // Munch 2
+                (1.02f, 11f), // Munch 2
                 (d,      0f));
             SetScaleUniform(clip, P_MouthBack,
                 (0.00f, 0.00f),
