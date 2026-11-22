@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Mat_Adult_MouthInterior
+  m_Name: Mat_Adult_MouthBack
   m_Shader: {fileID: 4800000, guid: e2d1e220ad663134486081026e67379c, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -24,7 +24,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: 285676a640ee0e747ba16555f4eb6075, type: 3}
+        m_Texture: {fileID: 2800000, guid: e0a0f02da51775b48a91759a646c448c, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []

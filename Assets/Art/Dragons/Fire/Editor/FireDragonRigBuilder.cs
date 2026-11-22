@@ -11,10 +11,10 @@ using UnityEngine.SceneManagement;
 namespace DragonIslandReborn.Art.FireDragon.Editor
 {
     /// <summary>
-    /// Deterministic Unity 6.3 LTS builder for FIRE-RIG-001.
-    /// Constructs true bone-skinned SkinnedMeshRenderer rigs, normalized smooth multi-bone weights
-    /// (following GameDev-Knowledge dragon-skeletal-animation.md), AnimationClips, AnimatorControllers,
-    /// FireDragonAdult.prefab, FireDragonBaby.prefab, and FireDragonRigPreview.unity.
+    /// Deterministic Unity 6.3 LTS builder for FIRE-RIG-001 (v4 True Split-Jaw & Living Chibi Motion).
+    /// Constructs true bone-skinned SkinnedMeshRenderer rigs with genuine split upper-head / hinged lower-jaw,
+    /// plump chibi Adult & Baby proportions, socket-welded normalized multi-bone weights (sum == 1.0),
+    /// biological asymmetric animation curves (non-puppet motion), AnimatorControllers, Prefabs & Preview Scene.
     /// </summary>
     public static class FireDragonRigBuilder
     {
@@ -35,7 +35,7 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             public Transform NeckUpper;
             public Transform Head;
             public Transform Jaw;
-            public Transform MouthOpen;
+            public Transform MouthBack;
 
             public Transform WingUpperNear, WingForeNear, WingTipNear;
             public Transform WingUpperFar, WingForeFar, WingTipFar;
@@ -60,7 +60,7 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             {
                 AllBones = new[]
                 {
-                    Root, Pelvis, Chest, NeckBase, NeckUpper, Head, Jaw, MouthOpen,
+                    Root, Pelvis, Chest, NeckBase, NeckUpper, Head, Jaw, MouthBack,
                     WingUpperNear, WingForeNear, WingTipNear,
                     WingUpperFar, WingForeFar, WingTipFar,
                     Tail01, Tail02, Tail03, TailTip,
@@ -88,7 +88,6 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             public Transform[] InfluenceBones;
             public float Sigma;
             public bool RigidFirstBone;
-            public bool ExcludeFromBodyTint;
         }
 
         [MenuItem("Dragon Island/Fire Rig/Open & Play Preview Scene")]
@@ -108,7 +107,6 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             EnsureFolders();
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
 
-            // Force re-import of all rig textures so AssetPostprocessor settings (Kaiser mipmaps + Trilinear) apply universally.
             foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { RootDir + "/Textures" }))
             {
                 string texPath = AssetDatabase.GUIDToAssetPath(guid);
@@ -124,21 +122,21 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             Texture2D fireCoreTex = EnsureSoftRadialTexture(RootDir + "/Textures/Shared/FireChargeGlow.png", true);
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
 
-            Material shadowMat = CreateOrUpdateMaterial(RootDir + "/Materials/Shared/Mat_DragonShadow.mat", shader, softDiscTex, new Color(0.08f, 0.04f, 0.06f, 0.38f), 0f);
+            Material shadowMat = CreateOrUpdateMaterial(RootDir + "/Materials/Shared/Mat_DragonShadow.mat", shader, softDiscTex, new Color(0.05f, 0.03f, 0.05f, 0.44f), 0f);
             Material smokeMat = CreateOrUpdateMaterial(RootDir + "/Materials/Shared/Mat_DragonSmoke.mat", shader, softDiscTex, new Color(0.92f, 0.87f, 0.82f, 0.85f), 0f);
-            Material mouthGlowMat = CreateOrUpdateMaterial(RootDir + "/Materials/Shared/Mat_FireMouthGlow.mat", shader, fireCoreTex, new Color(1f, 0.86f, 0.35f, 0.92f), 1.35f);
+            Material mouthGlowMat = CreateOrUpdateMaterial(RootDir + "/Materials/Shared/Mat_FireMouthGlow.mat", shader, fireCoreTex, new Color(1f, 0.86f, 0.35f, 0.90f), 1.15f);
             Mesh quadMesh = CreateOrUpdateQuadMesh(RootDir + "/Meshes/Shared/UnitQuad.asset");
 
             AnimatorController adultController = BuildAdultAnimatorController();
             AnimatorController babyController = BuildBabyAnimatorController();
 
             BuildAdultPrefab(shader, adultController, shadowMat, smokeMat, mouthGlowMat, quadMesh);
-            BuildBabyPrefab(shader, babyController, shadowMat, smokeMat, mouthGlowMat, quadMesh);
+            BuildBabyPrefab(shader, babyController, shadowMat, smokeMat, quadMesh);
             BuildPreviewScene(mouthGlowMat, quadMesh);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("FIRE-RIG-001 BUILD PASS: Built Adult & Baby skinned rigs, clips, controllers, prefabs and preview scene.");
+            Debug.Log("FIRE-RIG-001 BUILD PASS: Built v4 True Split-Jaw Chibi Adult & Baby skinned rigs, clips, controllers, prefabs and preview scene.");
         }
 
         public static void BuildAllBatch()
@@ -261,7 +259,7 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
         }
 
         // =========================================================================
-        // ADULT PREFAB & SMOOTH SKINNING
+        // ADULT PREFAB — TRUE SPLIT-JAW + PLUMP CHIBI PROPORTIONS
         // =========================================================================
         static void BuildAdultPrefab(
             Shader shader,
@@ -278,28 +276,30 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
 
                 BoneSet b = CreateAdultBones(rootGo.transform);
 
-                // Compact chibi Adult proportions directly matching Adult.png & Character Design Sheet:
-                // Big expressive head nestled low onto plump golden-bellied chest, sturdy chibi legs,
-                // socket-welded limb/wing/tail skinning, and visible open-mouth interior for Attack & Eat.
+                // TRUE SPLIT-JAW layering:
+                //   22: MouthBack (dark fiery inner throat behind both HeadUpper & JawLower, hidden when closed)
+                //   26: JawLower  (REAL articulated red lower jaw + sculpted tongue, hinges genuinely on Jaw bone!)
+                //   28: MouthGlow (concentrated fiery glow inside the real open mouth cavity, behind upper fangs)
+                //   30: HeadUpper (REAL upper skull + upper snout + upper fangs — NO lower jaw painted!)
                 var parts = new[]
                 {
-                    new PartSpec { Name = "WingFar",       TextureFile = "Adult_WingFar.png",       Center = new Vector2( 0.135f, 0.585f), Size = new Vector2(0.50f, 0.360f), GridX = 14, GridY = 10, SortingOrder = -50, ZOffset =  0.050f, InfluenceBones = new[] { b.Chest, b.WingUpperFar, b.WingForeFar, b.WingTipFar }, Sigma = 0.17f },
-                    new PartSpec { Name = "HindLegFar",    TextureFile = "Adult_HindLegFar.png",    Center = new Vector2( 0.030f, 0.178f), Size = new Vector2(0.210f, 0.340f), GridX = 8,  GridY = 12, SortingOrder = -40, ZOffset =  0.040f, InfluenceBones = new[] { b.Pelvis, b.HindUpperFar, b.HindLowerFar, b.HindFootFar }, Sigma = 0.11f },
-                    new PartSpec { Name = "ForeLegFar",    TextureFile = "Adult_ForeLegFar.png",    Center = new Vector2(-0.205f, 0.168f), Size = new Vector2(0.200f, 0.320f), GridX = 8,  GridY = 12, SortingOrder = -30, ZOffset =  0.030f, InfluenceBones = new[] { b.Chest, b.ForeUpperFar, b.ForeLowerFar, b.ForeFootFar }, Sigma = 0.11f },
-                    new PartSpec { Name = "Tail",          TextureFile = "Adult_Tail.png",          Center = new Vector2( 0.335f, 0.315f), Size = new Vector2(0.50f, 0.352f), GridX = 16, GridY = 8,  SortingOrder = -20, ZOffset =  0.020f, InfluenceBones = new[] { b.Pelvis, b.Tail01, b.Tail02, b.Tail03, b.TailTip }, Sigma = 0.14f },
-                    new PartSpec { Name = "Torso",         TextureFile = "Adult_Torso.png",         Center = new Vector2(-0.015f, 0.382f), Size = new Vector2(0.505f, 0.425f), GridX = 12, GridY = 14, SortingOrder = -10, ZOffset =  0.010f, InfluenceBones = new[] { b.Pelvis, b.Chest, b.NeckBase, b.NeckUpper }, Sigma = 0.16f },
-                    new PartSpec { Name = "WingNear",      TextureFile = "Adult_WingNear.png",      Center = new Vector2( 0.195f, 0.560f), Size = new Vector2(0.545f, 0.392f), GridX = 14, GridY = 10, SortingOrder =   5, ZOffset = -0.005f, InfluenceBones = new[] { b.Chest, b.WingUpperNear, b.WingForeNear, b.WingTipNear }, Sigma = 0.17f },
-                    new PartSpec { Name = "HindLegNear",   TextureFile = "Adult_HindLegNear.png",   Center = new Vector2( 0.125f, 0.180f), Size = new Vector2(0.232f, 0.358f), GridX = 8,  GridY = 12, SortingOrder =  12, ZOffset = -0.012f, InfluenceBones = new[] { b.Pelvis, b.HindUpperNear, b.HindLowerNear, b.HindFootNear }, Sigma = 0.11f },
-                    new PartSpec { Name = "ForeLegNear",   TextureFile = "Adult_ForeLegNear.png",   Center = new Vector2(-0.080f, 0.165f), Size = new Vector2(0.212f, 0.326f), GridX = 8,  GridY = 12, SortingOrder =  16, ZOffset = -0.016f, InfluenceBones = new[] { b.Chest, b.ForeUpperNear, b.ForeLowerNear, b.ForeFootNear }, Sigma = 0.11f },
-                    new PartSpec { Name = "JawLower",      TextureFile = "Adult_JawLower.png",      Center = new Vector2(-0.315f, 0.545f), Size = new Vector2(0.255f, 0.190f), GridX = 8,  GridY = 6,  SortingOrder =  20, ZOffset = -0.020f, InfluenceBones = new[] { b.Jaw, b.Head }, Sigma = 0.085f },
-                    new PartSpec { Name = "HeadUpper",     TextureFile = "Adult_HeadUpper.png",     Center = new Vector2(-0.195f, 0.660f), Size = new Vector2(0.640f, 0.486f), GridX = 4,  GridY = 4,  SortingOrder =  30, ZOffset = -0.030f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
-                    new PartSpec { Name = "MouthInterior", TextureFile = "Adult_MouthInterior.png", Center = new Vector2(-0.335f, 0.515f), Size = new Vector2(0.245f, 0.184f), GridX = 4,  GridY = 4,  SortingOrder =  32, ZOffset = -0.032f, InfluenceBones = new[] { b.MouthOpen }, RigidFirstBone = true },
-                    new PartSpec { Name = "EyelidHalf",    TextureFile = "Adult_EyelidHalf.png",    Center = new Vector2(-0.195f, 0.660f), Size = new Vector2(0.640f, 0.486f), GridX = 2,  GridY = 2,  SortingOrder =  34, ZOffset = -0.034f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true, ExcludeFromBodyTint = false },
-                    new PartSpec { Name = "EyelidClosed",  TextureFile = "Adult_EyelidClosed.png",  Center = new Vector2(-0.195f, 0.660f), Size = new Vector2(0.640f, 0.486f), GridX = 2,  GridY = 2,  SortingOrder =  36, ZOffset = -0.036f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true, ExcludeFromBodyTint = false },
+                    new PartSpec { Name = "WingFar",     TextureFile = "Adult_WingFar.png",     Center = new Vector2( 0.135f, 0.585f), Size = new Vector2(0.500f, 0.360f), GridX = 14, GridY = 10, SortingOrder = -50, ZOffset =  0.050f, InfluenceBones = new[] { b.Chest, b.WingUpperFar, b.WingForeFar, b.WingTipFar }, Sigma = 0.17f },
+                    new PartSpec { Name = "HindLegFar",  TextureFile = "Adult_HindLegFar.png",  Center = new Vector2( 0.030f, 0.178f), Size = new Vector2(0.210f, 0.340f), GridX = 8,  GridY = 12, SortingOrder = -40, ZOffset =  0.040f, InfluenceBones = new[] { b.Pelvis, b.HindUpperFar, b.HindLowerFar, b.HindFootFar }, Sigma = 0.11f },
+                    new PartSpec { Name = "ForeLegFar",  TextureFile = "Adult_ForeLegFar.png",  Center = new Vector2(-0.205f, 0.168f), Size = new Vector2(0.200f, 0.320f), GridX = 8,  GridY = 12, SortingOrder = -30, ZOffset =  0.030f, InfluenceBones = new[] { b.Chest, b.ForeUpperFar, b.ForeLowerFar, b.ForeFootFar }, Sigma = 0.11f },
+                    new PartSpec { Name = "Tail",        TextureFile = "Adult_Tail.png",        Center = new Vector2( 0.335f, 0.315f), Size = new Vector2(0.500f, 0.352f), GridX = 16, GridY = 8,  SortingOrder = -20, ZOffset =  0.020f, InfluenceBones = new[] { b.Pelvis, b.Tail01, b.Tail02, b.Tail03, b.TailTip }, Sigma = 0.14f },
+                    new PartSpec { Name = "Torso",       TextureFile = "Adult_Torso.png",       Center = new Vector2(-0.010f, 0.378f), Size = new Vector2(0.510f, 0.435f), GridX = 12, GridY = 14, SortingOrder = -10, ZOffset =  0.010f, InfluenceBones = new[] { b.Pelvis, b.Chest, b.NeckBase, b.NeckUpper }, Sigma = 0.16f },
+                    new PartSpec { Name = "WingNear",    TextureFile = "Adult_WingNear.png",    Center = new Vector2( 0.195f, 0.560f), Size = new Vector2(0.545f, 0.392f), GridX = 14, GridY = 10, SortingOrder =   5, ZOffset = -0.005f, InfluenceBones = new[] { b.Chest, b.WingUpperNear, b.WingForeNear, b.WingTipNear }, Sigma = 0.17f },
+                    new PartSpec { Name = "HindLegNear", TextureFile = "Adult_HindLegNear.png", Center = new Vector2( 0.125f, 0.180f), Size = new Vector2(0.232f, 0.358f), GridX = 8,  GridY = 12, SortingOrder =  12, ZOffset = -0.012f, InfluenceBones = new[] { b.Pelvis, b.HindUpperNear, b.HindLowerNear, b.HindFootNear }, Sigma = 0.11f },
+                    new PartSpec { Name = "ForeLegNear", TextureFile = "Adult_ForeLegNear.png", Center = new Vector2(-0.080f, 0.165f), Size = new Vector2(0.212f, 0.326f), GridX = 8,  GridY = 12, SortingOrder =  16, ZOffset = -0.016f, InfluenceBones = new[] { b.Chest, b.ForeUpperNear, b.ForeLowerNear, b.ForeFootNear }, Sigma = 0.11f },
+                    new PartSpec { Name = "MouthBack",   TextureFile = "Adult_MouthBack.png",   Center = new Vector2(-0.315f, 0.515f), Size = new Vector2(0.220f, 0.180f), GridX = 4,  GridY = 4,  SortingOrder =  22, ZOffset = -0.022f, InfluenceBones = new[] { b.MouthBack }, RigidFirstBone = true },
+                    new PartSpec { Name = "JawLower",    TextureFile = "Adult_JawLower.png",    Center = new Vector2(-0.335f, 0.514f), Size = new Vector2(0.295f, 0.173f), GridX = 6,  GridY = 4,  SortingOrder =  26, ZOffset = -0.026f, InfluenceBones = new[] { b.Jaw }, RigidFirstBone = true },
+                    new PartSpec { Name = "HeadUpper",   TextureFile = "Adult_HeadUpper.png",   Center = new Vector2(-0.195f, 0.638f), Size = new Vector2(0.660f, 0.500f), GridX = 4,  GridY = 4,  SortingOrder =  30, ZOffset = -0.030f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
+                    new PartSpec { Name = "EyelidHalf",  TextureFile = "Adult_EyelidHalf.png",  Center = new Vector2(-0.195f, 0.638f), Size = new Vector2(0.660f, 0.500f), GridX = 2,  GridY = 2,  SortingOrder =  34, ZOffset = -0.034f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
+                    new PartSpec { Name = "EyelidClosed",TextureFile = "Adult_EyelidClosed.png",Center = new Vector2(-0.195f, 0.638f), Size = new Vector2(0.660f, 0.500f), GridX = 2,  GridY = 2,  SortingOrder =  36, ZOffset = -0.036f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
                 };
 
-                // Hidden at rest; expands cleanly during Adult_CombatAttack & Adult_Eat
-                b.MouthOpen.localScale = Vector3.zero;
+                // MouthBack hidden when jaw is closed; expands behind jaw & upper lip as real jaw opens!
+                b.MouthBack.localScale = Vector3.zero;
 
                 var bodyRenderers = new List<Renderer>();
                 Renderer eyeHalf = null, eyeClosed = null;
@@ -321,7 +321,7 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
                 }
 
                 Renderer shadowRenderer = CreateAuxQuad("GroundShadow", b.ShadowSocket, Vector3.zero, new Vector3(0.86f, 0.22f, 1f), shadowMat, quadMesh, -60, 0.06f);
-                Renderer mouthGlow = CreateAuxQuad("MouthChargeGlow", b.MouthSocket, Vector3.zero, new Vector3(0.24f, 0.24f, 1f), mouthGlowMat, quadMesh, 33, -0.033f);
+                Renderer mouthGlow = CreateAuxQuad("MouthChargeGlow", b.MouthSocket, Vector3.zero, new Vector3(0.24f, 0.24f, 1f), mouthGlowMat, quadMesh, 28, -0.028f);
                 mouthGlow.enabled = false;
 
                 Transform[] smokePuffs = CreateSmokePuffs(b.CenterSocket, smokeMat, quadMesh, 50);
@@ -366,10 +366,11 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             b.Pelvis = CreateWorldBone(b.Root, "Pelvis", new Vector3(0.08f, 0.30f, 0f));
             b.Chest = CreateWorldBone(b.Pelvis, "Chest", new Vector3(-0.075f, 0.39f, 0f));
             b.NeckBase = CreateWorldBone(b.Chest, "NeckBase", new Vector3(-0.120f, 0.465f, 0f));
-            b.NeckUpper = CreateWorldBone(b.NeckBase, "NeckUpper", new Vector3(-0.125f, 0.530f, 0f));
-            b.Head = CreateWorldBone(b.NeckUpper, "Head", new Vector3(-0.125f, 0.560f, 0f));
-            b.Jaw = CreateWorldBone(b.Head, "Jaw", new Vector3(-0.195f, 0.555f, 0f));
-            b.MouthOpen = CreateWorldBone(b.Head, "MouthOpen", new Vector3(-0.335f, 0.515f, 0f));
+            b.NeckUpper = CreateWorldBone(b.NeckBase, "NeckUpper", new Vector3(-0.125f, 0.505f, 0f));
+            b.Head = CreateWorldBone(b.NeckUpper, "Head", new Vector3(-0.125f, 0.532f, 0f));
+            // Real TMJ anatomical jaw hinge right at the back corner of the upper cheek/mouth!
+            b.Jaw = CreateWorldBone(b.Head, "Jaw", new Vector3(-0.205f, 0.538f, 0f));
+            b.MouthBack = CreateWorldBone(b.Head, "MouthBack", new Vector3(-0.315f, 0.515f, 0f));
 
             b.WingUpperNear = CreateWorldBone(b.Chest, "WingUpper_Near", new Vector3(-0.035f, 0.425f, 0f));
             b.WingForeNear = CreateWorldBone(b.WingUpperNear, "WingFore_Near", new Vector3(0.085f, 0.625f, 0f));
@@ -400,8 +401,7 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             b.HindLowerFar = CreateWorldBone(b.HindUpperFar, "HindLower_Far", new Vector3(0.040f, 0.135f, 0f));
             b.HindFootFar = CreateWorldBone(b.HindLowerFar, "HindFoot_Far", new Vector3(0.010f, 0.040f, 0f));
 
-            // Sockets
-            b.MouthSocket = CreateWorldBone(b.Head, "MouthSocket", new Vector3(-0.425f, 0.525f, 0f));
+            b.MouthSocket = CreateWorldBone(b.Head, "MouthSocket", new Vector3(-0.420f, 0.495f, 0f));
             b.CenterSocket = CreateWorldBone(b.Chest, "CenterSocket", new Vector3(0.0f, 0.40f, 0f));
             b.ShadowSocket = CreateWorldBone(b.RigRoot, "ShadowSocket", new Vector3(-0.02f, 0.01f, 0f));
             b.OverheadSocket = CreateWorldBone(b.RigRoot, "OverheadSocket", new Vector3(-0.05f, 1.05f, 0f));
@@ -411,14 +411,13 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
         }
 
         // =========================================================================
-        // BABY PREFAB & SMOOTH SKINNING
+        // BABY PREFAB — TRUE SPLIT-JAW + PLUMP ROUND CHUBBY CHIBI BODY
         // =========================================================================
         static void BuildBabyPrefab(
             Shader shader,
             AnimatorController controller,
             Material shadowMat,
             Material smokeMat,
-            Material mouthGlowMat,
             Mesh quadMesh)
         {
             var rootGo = new GameObject("FireDragonBaby");
@@ -428,24 +427,27 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
 
                 BoneSet b = CreateBabyBones(rootGo.transform);
 
-                // Adorable chibi Baby proportions directly matching fire_dragon_baby_design_sheet.jpg:
-                // Big round expressive head (~55% height) nestled directly onto chubby teardrop torso,
-                // compact cute paws welded into torso, deep wing & tail roots, big happy eating mouth!
+                // Plump, round, chubby Baby matching fire_dragon_baby_design_sheet.jpg:
+                // ZERO back tumor, upright chubby paws, HUGE round head with TRUE hinged JawLower!
                 var parts = new[]
                 {
-                    new PartSpec { Name = "WingFar",     TextureFile = "Baby_WingFar.png",     Center = new Vector2( 0.140f, 0.435f), Size = new Vector2(0.365f, 0.220f), GridX = 12, GridY = 8,  SortingOrder = -50, ZOffset =  0.050f, InfluenceBones = new[] { b.Chest, b.WingUpperFar, b.WingForeFar, b.WingTipFar }, Sigma = 0.14f },
-                    new PartSpec { Name = "HindLegFar",  TextureFile = "Baby_HindLegFar.png",  Center = new Vector2( 0.030f, 0.135f), Size = new Vector2(0.195f, 0.258f), GridX = 8,  GridY = 10, SortingOrder = -40, ZOffset =  0.040f, InfluenceBones = new[] { b.Pelvis, b.HindUpperFar, b.HindLowerFar, b.HindFootFar }, Sigma = 0.09f },
-                    new PartSpec { Name = "ForeLegFar",  TextureFile = "Baby_ForeLegFar.png",  Center = new Vector2(-0.165f, 0.118f), Size = new Vector2(0.165f, 0.218f), GridX = 8,  GridY = 10, SortingOrder = -30, ZOffset =  0.030f, InfluenceBones = new[] { b.Chest, b.ForeUpperFar, b.ForeLowerFar, b.ForeFootFar }, Sigma = 0.09f },
-                    new PartSpec { Name = "Tail",        TextureFile = "Baby_Tail.png",        Center = new Vector2( 0.270f, 0.295f), Size = new Vector2(0.365f, 0.380f), GridX = 14, GridY = 8,  SortingOrder = -20, ZOffset =  0.020f, InfluenceBones = new[] { b.Pelvis, b.Tail01, b.Tail02, b.Tail03, b.TailTip }, Sigma = 0.12f },
-                    new PartSpec { Name = "Torso",       TextureFile = "Baby_Torso.png",       Center = new Vector2(-0.015f, 0.318f), Size = new Vector2(0.430f, 0.395f), GridX = 10, GridY = 12, SortingOrder = -10, ZOffset =  0.010f, InfluenceBones = new[] { b.Pelvis, b.Chest, b.NeckBase, b.NeckUpper }, Sigma = 0.15f },
-                    new PartSpec { Name = "WingNear",    TextureFile = "Baby_WingNear.png",    Center = new Vector2( 0.175f, 0.410f), Size = new Vector2(0.390f, 0.234f), GridX = 12, GridY = 8,  SortingOrder =   5, ZOffset = -0.005f, InfluenceBones = new[] { b.Chest, b.WingUpperNear, b.WingForeNear, b.WingTipNear }, Sigma = 0.14f },
-                    new PartSpec { Name = "HindLegNear", TextureFile = "Baby_HindLegNear.png", Center = new Vector2( 0.110f, 0.136f), Size = new Vector2(0.210f, 0.268f), GridX = 8,  GridY = 10, SortingOrder =  12, ZOffset = -0.012f, InfluenceBones = new[] { b.Pelvis, b.HindUpperNear, b.HindLowerNear, b.HindFootNear }, Sigma = 0.09f },
-                    new PartSpec { Name = "ForeLegNear", TextureFile = "Baby_ForeLegNear.png", Center = new Vector2(-0.075f, 0.115f), Size = new Vector2(0.170f, 0.215f), GridX = 8,  GridY = 10, SortingOrder =  16, ZOffset = -0.016f, InfluenceBones = new[] { b.Chest, b.ForeUpperNear, b.ForeLowerNear, b.ForeFootNear }, Sigma = 0.09f },
-                    new PartSpec { Name = "Head",        TextureFile = "Baby_Head.png",        Center = new Vector2(-0.095f, 0.640f), Size = new Vector2(0.675f, 0.516f), GridX = 4,  GridY = 4,  SortingOrder =  30, ZOffset = -0.030f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
-                    new PartSpec { Name = "JawOpen",     TextureFile = "Baby_JawOpen.png",     Center = new Vector2(-0.235f, 0.518f), Size = new Vector2(0.215f, 0.122f), GridX = 4,  GridY = 4,  SortingOrder =  32, ZOffset = -0.032f, InfluenceBones = new[] { b.Jaw }, RigidFirstBone = true },
-                    new PartSpec { Name = "EyelidHalf",  TextureFile = "Baby_EyelidHalf.png",  Center = new Vector2(-0.095f, 0.640f), Size = new Vector2(0.675f, 0.516f), GridX = 2,  GridY = 2,  SortingOrder =  34, ZOffset = -0.034f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
-                    new PartSpec { Name = "EyelidClosed",TextureFile = "Baby_EyelidClosed.png",Center = new Vector2(-0.095f, 0.640f), Size = new Vector2(0.675f, 0.516f), GridX = 2,  GridY = 2,  SortingOrder =  36, ZOffset = -0.036f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
+                    new PartSpec { Name = "WingFar",     TextureFile = "Baby_WingFar.png",     Center = new Vector2( 0.135f, 0.430f), Size = new Vector2(0.355f, 0.200f), GridX = 12, GridY = 8,  SortingOrder = -50, ZOffset =  0.050f, InfluenceBones = new[] { b.Chest, b.WingUpperFar, b.WingForeFar, b.WingTipFar }, Sigma = 0.14f },
+                    new PartSpec { Name = "HindLegFar",  TextureFile = "Baby_HindLegFar.png",  Center = new Vector2( 0.015f, 0.140f), Size = new Vector2(0.175f, 0.285f), GridX = 8,  GridY = 10, SortingOrder = -40, ZOffset =  0.040f, InfluenceBones = new[] { b.Pelvis, b.HindUpperFar, b.HindLowerFar, b.HindFootFar }, Sigma = 0.09f },
+                    new PartSpec { Name = "ForeLegFar",  TextureFile = "Baby_ForeLegFar.png",  Center = new Vector2(-0.155f, 0.135f), Size = new Vector2(0.165f, 0.268f), GridX = 8,  GridY = 10, SortingOrder = -30, ZOffset =  0.030f, InfluenceBones = new[] { b.Chest, b.ForeUpperFar, b.ForeLowerFar, b.ForeFootFar }, Sigma = 0.09f },
+                    new PartSpec { Name = "Tail",        TextureFile = "Baby_Tail.png",        Center = new Vector2( 0.255f, 0.235f), Size = new Vector2(0.415f, 0.252f), GridX = 14, GridY = 8,  SortingOrder = -20, ZOffset =  0.020f, InfluenceBones = new[] { b.Pelvis, b.Tail01, b.Tail02, b.Tail03, b.TailTip }, Sigma = 0.12f },
+                    new PartSpec { Name = "Torso",       TextureFile = "Baby_Torso.png",       Center = new Vector2(-0.025f, 0.315f), Size = new Vector2(0.375f, 0.418f), GridX = 10, GridY = 12, SortingOrder = -10, ZOffset =  0.010f, InfluenceBones = new[] { b.Pelvis, b.Chest, b.NeckBase, b.NeckUpper }, Sigma = 0.15f },
+                    new PartSpec { Name = "WingNear",    TextureFile = "Baby_WingNear.png",    Center = new Vector2( 0.175f, 0.405f), Size = new Vector2(0.385f, 0.222f), GridX = 12, GridY = 8,  SortingOrder =   5, ZOffset = -0.005f, InfluenceBones = new[] { b.Chest, b.WingUpperNear, b.WingForeNear, b.WingTipNear }, Sigma = 0.14f },
+                    new PartSpec { Name = "HindLegNear", TextureFile = "Baby_HindLegNear.png", Center = new Vector2( 0.090f, 0.142f), Size = new Vector2(0.192f, 0.298f), GridX = 8,  GridY = 10, SortingOrder =  12, ZOffset = -0.012f, InfluenceBones = new[] { b.Pelvis, b.HindUpperNear, b.HindLowerNear, b.HindFootNear }, Sigma = 0.09f },
+                    new PartSpec { Name = "ForeLegNear", TextureFile = "Baby_ForeLegNear.png", Center = new Vector2(-0.075f, 0.132f), Size = new Vector2(0.172f, 0.278f), GridX = 8,  GridY = 10, SortingOrder =  16, ZOffset = -0.016f, InfluenceBones = new[] { b.Chest, b.ForeUpperNear, b.ForeLowerNear, b.ForeFootNear }, Sigma = 0.09f },
+                    new PartSpec { Name = "MouthBack",   TextureFile = "Baby_MouthBack.png",   Center = new Vector2(-0.215f, 0.532f), Size = new Vector2(0.205f, 0.170f), GridX = 4,  GridY = 4,  SortingOrder =  22, ZOffset = -0.022f, InfluenceBones = new[] { b.MouthBack }, RigidFirstBone = true },
+                    new PartSpec { Name = "JawLower",    TextureFile = "Baby_JawOpen.png",     Center = new Vector2(-0.232f, 0.540f), Size = new Vector2(0.320f, 0.168f), GridX = 6,  GridY = 4,  SortingOrder =  26, ZOffset = -0.026f, InfluenceBones = new[] { b.Jaw }, RigidFirstBone = true },
+                    new PartSpec { Name = "Head",        TextureFile = "Baby_Head.png",        Center = new Vector2(-0.105f, 0.648f), Size = new Vector2(0.680f, 0.508f), GridX = 4,  GridY = 4,  SortingOrder =  30, ZOffset = -0.030f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
+                    new PartSpec { Name = "EyelidHalf",  TextureFile = "Baby_EyelidHalf.png",  Center = new Vector2(-0.105f, 0.648f), Size = new Vector2(0.680f, 0.508f), GridX = 2,  GridY = 2,  SortingOrder =  34, ZOffset = -0.034f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
+                    new PartSpec { Name = "EyelidClosed",TextureFile = "Baby_EyelidClosed.png",Center = new Vector2(-0.105f, 0.648f), Size = new Vector2(0.680f, 0.508f), GridX = 2,  GridY = 2,  SortingOrder =  36, ZOffset = -0.036f, InfluenceBones = new[] { b.Head }, RigidFirstBone = true },
                 };
+
+                // MouthBack hidden when closed; real JawLower stays permanently visible & hinges open on Eat!
+                b.MouthBack.localScale = Vector3.zero;
 
                 var bodyRenderers = new List<Renderer>();
                 Renderer eyeHalf = null, eyeClosed = null;
@@ -466,10 +468,7 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
                     if (spec.Name == "EyelidClosed") { eyeClosed = r; r.enabled = false; }
                 }
 
-                // Default JawOpen hidden (scale 0) except during Baby_Eat.anim
-                b.Jaw.localScale = Vector3.zero;
-
-                Renderer shadowRenderer = CreateAuxQuad("GroundShadow", b.ShadowSocket, Vector3.zero, new Vector3(0.68f, 0.18f, 1f), shadowMat, quadMesh, -60, 0.06f);
+                Renderer shadowRenderer = CreateAuxQuad("GroundShadow", b.ShadowSocket, Vector3.zero, new Vector3(0.66f, 0.18f, 1f), shadowMat, quadMesh, -60, 0.06f);
 
                 var animator = rootGo.AddComponent<Animator>();
                 animator.runtimeAnimatorController = controller;
@@ -489,7 +488,7 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
                     b.OverheadSocket,
                     eyeHalf,
                     eyeClosed,
-                    null, // Baby never charges fireballs
+                    null,
                     shadowRenderer,
                     bodyRenderers.ToArray(),
                     Array.Empty<Transform>());
@@ -508,42 +507,43 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             b.RigRoot = CreateChild(prefabRoot, "RigRoot", Vector3.zero);
             b.Root = CreateChild(b.RigRoot, "Root", Vector3.zero);
 
-            b.Pelvis = CreateWorldBone(b.Root, "Pelvis", new Vector3(0.06f, 0.24f, 0f));
-            b.Chest = CreateWorldBone(b.Pelvis, "Chest", new Vector3(-0.045f, 0.32f, 0f));
-            b.NeckBase = CreateWorldBone(b.Chest, "NeckBase", new Vector3(-0.065f, 0.40f, 0f));
-            b.NeckUpper = CreateWorldBone(b.NeckBase, "NeckUpper", new Vector3(-0.065f, 0.46f, 0f));
-            b.Head = CreateWorldBone(b.NeckUpper, "Head", new Vector3(-0.065f, 0.49f, 0f));
-            b.Jaw = CreateWorldBone(b.Head, "Jaw", new Vector3(-0.235f, 0.518f, 0f));
-            b.MouthOpen = CreateWorldBone(b.Head, "MouthOpen", new Vector3(-0.235f, 0.518f, 0f));
+            b.Pelvis = CreateWorldBone(b.Root, "Pelvis", new Vector3(0.05f, 0.24f, 0f));
+            b.Chest = CreateWorldBone(b.Pelvis, "Chest", new Vector3(-0.045f, 0.33f, 0f));
+            b.NeckBase = CreateWorldBone(b.Chest, "NeckBase", new Vector3(-0.065f, 0.42f, 0f));
+            b.NeckUpper = CreateWorldBone(b.NeckBase, "NeckUpper", new Vector3(-0.065f, 0.48f, 0f));
+            b.Head = CreateWorldBone(b.NeckUpper, "Head", new Vector3(-0.065f, 0.490f, 0f));
+            // Real Baby jaw hinge right at the mouth corner behind Baby_HeadUpper's cheek!
+            b.Jaw = CreateWorldBone(b.Head, "Jaw", new Vector3(-0.095f, 0.545f, 0f));
+            b.MouthBack = CreateWorldBone(b.Head, "MouthBack", new Vector3(-0.215f, 0.532f, 0f));
 
-            b.WingUpperNear = CreateWorldBone(b.Chest, "WingUpper_Near", new Vector3(0.005f, 0.34f, 0f));
-            b.WingForeNear = CreateWorldBone(b.WingUpperNear, "WingFore_Near", new Vector3(0.120f, 0.46f, 0f));
-            b.WingTipNear = CreateWorldBone(b.WingForeNear, "WingTip_Near", new Vector3(0.310f, 0.49f, 0f));
+            b.WingUpperNear = CreateWorldBone(b.Chest, "WingUpper_Near", new Vector3(0.015f, 0.355f, 0f));
+            b.WingForeNear = CreateWorldBone(b.WingUpperNear, "WingFore_Near", new Vector3(0.125f, 0.465f, 0f));
+            b.WingTipNear = CreateWorldBone(b.WingForeNear, "WingTip_Near", new Vector3(0.315f, 0.495f, 0f));
 
-            b.WingUpperFar = CreateWorldBone(b.Chest, "WingUpper_Far", new Vector3(-0.020f, 0.37f, 0f));
-            b.WingForeFar = CreateWorldBone(b.WingUpperFar, "WingFore_Far", new Vector3(0.090f, 0.48f, 0f));
-            b.WingTipFar = CreateWorldBone(b.WingForeFar, "WingTip_Far", new Vector3(0.270f, 0.51f, 0f));
+            b.WingUpperFar = CreateWorldBone(b.Chest, "WingUpper_Far", new Vector3(-0.015f, 0.380f, 0f));
+            b.WingForeFar = CreateWorldBone(b.WingUpperFar, "WingFore_Far", new Vector3(0.095f, 0.485f, 0f));
+            b.WingTipFar = CreateWorldBone(b.WingForeFar, "WingTip_Far", new Vector3(0.275f, 0.510f, 0f));
 
-            b.Tail01 = CreateWorldBone(b.Pelvis, "Tail01", new Vector3(0.13f, 0.22f, 0f));
-            b.Tail02 = CreateWorldBone(b.Tail01, "Tail02", new Vector3(0.25f, 0.19f, 0f));
-            b.Tail03 = CreateWorldBone(b.Tail02, "Tail03", new Vector3(0.35f, 0.28f, 0f));
-            b.TailTip = CreateWorldBone(b.Tail03, "TailTip", new Vector3(0.40f, 0.44f, 0f));
+            b.Tail01 = CreateWorldBone(b.Pelvis, "Tail01", new Vector3(0.11f, 0.21f, 0f));
+            b.Tail02 = CreateWorldBone(b.Tail01, "Tail02", new Vector3(0.24f, 0.17f, 0f));
+            b.Tail03 = CreateWorldBone(b.Tail02, "Tail03", new Vector3(0.35f, 0.21f, 0f));
+            b.TailTip = CreateWorldBone(b.Tail03, "TailTip", new Vector3(0.43f, 0.32f, 0f));
 
-            b.ForeUpperNear = CreateWorldBone(b.Chest, "ForeUpper_Near", new Vector3(-0.060f, 0.19f, 0f));
-            b.ForeLowerNear = CreateWorldBone(b.ForeUpperNear, "ForeLower_Near", new Vector3(-0.080f, 0.10f, 0f));
-            b.ForeFootNear = CreateWorldBone(b.ForeLowerNear, "ForeFoot_Near", new Vector3(-0.105f, 0.025f, 0f));
+            b.ForeUpperNear = CreateWorldBone(b.Chest, "ForeUpper_Near", new Vector3(-0.065f, 0.225f, 0f));
+            b.ForeLowerNear = CreateWorldBone(b.ForeUpperNear, "ForeLower_Near", new Vector3(-0.075f, 0.115f, 0f));
+            b.ForeFootNear = CreateWorldBone(b.ForeLowerNear, "ForeFoot_Near", new Vector3(-0.095f, 0.028f, 0f));
 
-            b.ForeUpperFar = CreateWorldBone(b.Chest, "ForeUpper_Far", new Vector3(-0.150f, 0.19f, 0f));
-            b.ForeLowerFar = CreateWorldBone(b.ForeUpperFar, "ForeLower_Far", new Vector3(-0.170f, 0.10f, 0f));
-            b.ForeFootFar = CreateWorldBone(b.ForeLowerFar, "ForeFoot_Far", new Vector3(-0.195f, 0.030f, 0f));
+            b.ForeUpperFar = CreateWorldBone(b.Chest, "ForeUpper_Far", new Vector3(-0.145f, 0.225f, 0f));
+            b.ForeLowerFar = CreateWorldBone(b.ForeUpperFar, "ForeLower_Far", new Vector3(-0.155f, 0.115f, 0f));
+            b.ForeFootFar = CreateWorldBone(b.ForeLowerFar, "ForeFoot_Far", new Vector3(-0.175f, 0.032f, 0f));
 
-            b.HindUpperNear = CreateWorldBone(b.Pelvis, "HindUpper_Near", new Vector3(0.110f, 0.215f, 0f));
-            b.HindLowerNear = CreateWorldBone(b.HindUpperNear, "HindLower_Near", new Vector3(0.110f, 0.100f, 0f));
-            b.HindFootNear = CreateWorldBone(b.HindLowerNear, "HindFoot_Near", new Vector3(0.080f, 0.025f, 0f));
+            b.HindUpperNear = CreateWorldBone(b.Pelvis, "HindUpper_Near", new Vector3(0.095f, 0.235f, 0f));
+            b.HindLowerNear = CreateWorldBone(b.HindUpperNear, "HindLower_Near", new Vector3(0.095f, 0.115f, 0f));
+            b.HindFootNear = CreateWorldBone(b.HindLowerNear, "HindFoot_Near", new Vector3(0.075f, 0.028f, 0f));
 
-            b.HindUpperFar = CreateWorldBone(b.Pelvis, "HindUpper_Far", new Vector3(0.030f, 0.215f, 0f));
-            b.HindLowerFar = CreateWorldBone(b.HindUpperFar, "HindLower_Far", new Vector3(0.030f, 0.100f, 0f));
-            b.HindFootFar = CreateWorldBone(b.HindLowerFar, "HindFoot_Far", new Vector3(0.005f, 0.030f, 0f));
+            b.HindUpperFar = CreateWorldBone(b.Pelvis, "HindUpper_Far", new Vector3(0.020f, 0.235f, 0f));
+            b.HindLowerFar = CreateWorldBone(b.HindUpperFar, "HindLower_Far", new Vector3(0.020f, 0.115f, 0f));
+            b.HindFootFar = CreateWorldBone(b.HindLowerFar, "HindFoot_Far", new Vector3(0.000f, 0.032f, 0f));
 
             b.MouthSocket = CreateWorldBone(b.Head, "MouthSocket", new Vector3(-0.34f, 0.54f, 0f));
             b.CenterSocket = CreateWorldBone(b.Chest, "CenterSocket", new Vector3(-0.02f, 0.36f, 0f));
@@ -614,7 +614,6 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             float minX = spec.Center.x - spec.Size.x * 0.5f;
             float minY = spec.Center.y - spec.Size.y * 0.5f;
 
-            // Precompute local positions of influence bones in RigRoot space (rest pose)
             int infCount = spec.InfluenceBones.Length;
             var infPos = new Vector2[infCount];
             var infIdx = new int[infCount];
@@ -641,13 +640,9 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
                     uvs[idx] = new Vector2(u, v);
 
                     if (spec.RigidFirstBone || infCount == 1)
-                    {
                         weights[idx] = new BoneWeight { boneIndex0 = infIdx[0], weight0 = 1f };
-                    }
                     else
-                    {
                         weights[idx] = ComputeSmoothBoneWeight(new Vector2(px, py), infPos, infIdx, invTwoSigmaSq);
-                    }
                 }
             }
 
@@ -666,7 +661,6 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
                 }
             }
 
-            // Compute exact bindposes for every bone in AllBones relative to meshTransform
             var bindposes = new Matrix4x4[bones.AllBones.Length];
             Matrix4x4 meshLocalToWorld = meshTransform.localToWorldMatrix;
             for (int i = 0; i < bones.AllBones.Length; i++)
@@ -683,10 +677,6 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             return mesh;
         }
 
-        /// <summary>
-        /// Computes normalized C1-smooth multi-bone skin weights along anatomical bone segments
-        /// so creases blend smoothly (100/0 -> 75/25 -> 50/50 -> 25/75 -> 0/100) with sum(weights) == 1.
-        /// </summary>
         static BoneWeight ComputeSmoothBoneWeight(Vector2 p, Vector2[] bonePos, int[] boneIdx, float invTwoSigmaSq)
         {
             int n = bonePos.Length;
@@ -694,7 +684,6 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
 
             for (int i = 0; i < n; i++)
             {
-                // Measure shortest distance to segment connecting this bone to its next child in the chain
                 float distSq;
                 if (i < n - 1)
                 {
@@ -703,7 +692,6 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
                     Vector2 ab = b - a;
                     float lenSq = ab.sqrMagnitude;
                     float proj = lenSq > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / lenSq) : 0f;
-                    // Bias weight toward start of segment so each joint owns its own anatomical segment cleanly
                     Vector2 closest = Vector2.Lerp(a, b, proj * 0.65f);
                     distSq = (p - closest).sqrMagnitude;
                 }
@@ -714,7 +702,6 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
                 raw[i] = Mathf.Exp(-distSq * invTwoSigmaSq) + 1e-5f;
             }
 
-            // Pick top 4 weights and normalize strictly to 1.0
             int[] order = new int[n];
             for (int i = 0; i < n; i++) order[i] = i;
             Array.Sort(order, (a, b) => raw[b].CompareTo(raw[a]));
@@ -729,7 +716,6 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             if (count > 2) { bw.boneIndex2 = boneIdx[order[2]]; bw.weight2 = raw[order[2]] / sum; }
             if (count > 3) { bw.boneIndex3 = boneIdx[order[3]]; bw.weight3 = raw[order[3]] / sum; }
 
-            // Re-absorb floating-point remainder into weight0 so sum == 1.0f exactly
             float total = bw.weight0 + bw.weight1 + bw.weight2 + bw.weight3;
             bw.weight0 += (1f - total);
             return bw;
@@ -777,19 +763,17 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
-            // Position bone at exact rigLocalPosition in prefab-unscaled RigRoot space
             Transform rigRoot = parent;
             while (rigRoot.parent != null && rigRoot.name != "RigRoot")
                 rigRoot = rigRoot.parent;
-            Vector3 worldTarget = rigRoot.TransformPoint(rigLocalPosition);
-            go.transform.position = worldTarget;
+            go.transform.position = rigRoot.TransformPoint(rigLocalPosition);
             go.transform.localRotation = Quaternion.identity;
             go.transform.localScale = Vector3.one;
             return go.transform;
         }
 
         // =========================================================================
-        // ANIMATION CURVE HELPERS & CLIPS (ADULT + BABY)
+        // BIOLOGICAL / LIVING-CREATURE ANIMATION CURVE HELPERS (NON-PUPPET!)
         // =========================================================================
         const string P_Root = "RigRoot/Root";
         const string P_Pelvis = "RigRoot/Root/Pelvis";
@@ -798,7 +782,7 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
         const string P_NeckUpper = "RigRoot/Root/Pelvis/Chest/NeckBase/NeckUpper";
         const string P_Head = "RigRoot/Root/Pelvis/Chest/NeckBase/NeckUpper/Head";
         const string P_Jaw = "RigRoot/Root/Pelvis/Chest/NeckBase/NeckUpper/Head/Jaw";
-        const string P_MouthOpen = "RigRoot/Root/Pelvis/Chest/NeckBase/NeckUpper/Head/MouthOpen";
+        const string P_MouthBack = "RigRoot/Root/Pelvis/Chest/NeckBase/NeckUpper/Head/MouthBack";
 
         const string P_WingUN = "RigRoot/Root/Pelvis/Chest/WingUpper_Near";
         const string P_WingFN = "RigRoot/Root/Pelvis/Chest/WingUpper_Near/WingFore_Near";
@@ -852,22 +836,19 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             clip.SetCurve(path, typeof(Transform), "localEulerAnglesRaw.z", curve);
         }
 
-        static void SetSineRotZ(AnimationClip clip, string path, float duration, float centerDeg, float ampDeg, float phaseRad = 0f, int samples = 12, float cycles = 1f)
+        static void SetSampledRotZ(AnimationClip clip, string path, float duration, Func<float, float> evalDeg, int samples = 18)
         {
             var curve = new AnimationCurve();
             for (int i = 0; i <= samples; i++)
             {
                 float u = (float)i / samples;
-                float t = u * duration;
-                float angle = u * Mathf.PI * 2f * cycles + phaseRad;
-                float val = centerDeg + Mathf.Sin(angle) * ampDeg;
-                float slope = Mathf.Cos(angle) * ampDeg * (Mathf.PI * 2f * cycles / duration);
-                curve.AddKey(new Keyframe(t, val, slope, slope));
+                curve.AddKey(new Keyframe(u * duration, evalDeg(u)));
             }
+            SmoothLoopTangents(curve);
             clip.SetCurve(path, typeof(Transform), "localEulerAnglesRaw.z", curve);
         }
 
-        static void SetPosXY(AnimationClip clip, string path, float duration, Func<float, Vector2> eval, int samples = 12)
+        static void SetPosXY(AnimationClip clip, string path, float duration, Func<float, Vector2> eval, int samples = 18)
         {
             var cx = new AnimationCurve();
             var cy = new AnimationCurve();
@@ -886,6 +867,27 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             clip.SetCurve(path, typeof(Transform), "m_LocalPosition.x", cx);
             clip.SetCurve(path, typeof(Transform), "m_LocalPosition.y", cy);
             clip.SetCurve(path, typeof(Transform), "m_LocalPosition.z", cz);
+        }
+
+        static void SetScaleXY(AnimationClip clip, string path, float duration, Func<float, Vector2> eval, int samples = 16)
+        {
+            var cx = new AnimationCurve();
+            var cy = new AnimationCurve();
+            var cz = new AnimationCurve();
+            for (int i = 0; i <= samples; i++)
+            {
+                float u = (float)i / samples;
+                float t = u * duration;
+                Vector2 s = eval(u);
+                cx.AddKey(new Keyframe(t, s.x));
+                cy.AddKey(new Keyframe(t, s.y));
+                cz.AddKey(new Keyframe(t, 1f));
+            }
+            SmoothLoopTangents(cx);
+            SmoothLoopTangents(cy);
+            clip.SetCurve(path, typeof(Transform), "m_LocalScale.x", cx);
+            clip.SetCurve(path, typeof(Transform), "m_LocalScale.y", cy);
+            clip.SetCurve(path, typeof(Transform), "m_LocalScale.z", cz);
         }
 
         static void SetScaleUniform(AnimationClip clip, string path, params (float t, float s)[] keys)
@@ -914,82 +916,155 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
                 curve.SmoothTangents(i, 0.25f);
         }
 
-        static void AddTailWave(AnimationClip clip, float duration, float baseAmp, float baseCenter = 0f, float cycles = 1f)
+        /// <summary>
+        /// Organic breathing waveform: slow gentle inhale (0..0.42), brief natural hold (0.42..0.54),
+        /// relaxed exhale (0.54..0.86), calm rest pause (0.86..1.00). Zero mechanical metronome feel!
+        /// </summary>
+        static float BreathWave(float u)
         {
-            // Overlapping follow-through along tail chain (Pelvis -> Tail01 -> Tail02 -> Tail03 -> TailTip)
-            SetSineRotZ(clip, P_Tail1, duration, baseCenter, baseAmp, 0.0f, 12, cycles);
-            SetSineRotZ(clip, P_Tail2, duration, baseCenter * 0.5f, baseAmp * 1.25f, -0.75f, 12, cycles);
-            SetSineRotZ(clip, P_Tail3, duration, 0f, baseAmp * 1.45f, -1.50f, 12, cycles);
-            SetSineRotZ(clip, P_TailTip, duration, 0f, baseAmp * 1.65f, -2.25f, 12, cycles);
+            u = Mathf.Repeat(u, 1f);
+            if (u < 0.42f) return Mathf.SmoothStep(0f, 1f, u / 0.42f);
+            if (u < 0.54f) return 1f;
+            if (u < 0.86f) return Mathf.SmoothStep(1f, 0f, (u - 0.54f) / 0.32f);
+            return 0f;
         }
 
-        static void AddWingFlap(AnimationClip clip, float duration, float upperCenter, float upperAmp, float foreAmp, float tipAmp, float cycles = 1f)
+        /// <summary>
+        /// Asymmetric aerodynamic wingbeat waveform:
+        /// Fast snappy power downstroke (0.00 -> 0.34: +1 -> -1) followed by
+        /// slower graceful lifting recovery (0.34 -> 1.00: -1 -> +1).
+        /// </summary>
+        static float AsymmetricFlap(float u)
         {
-            // Shoulder leads, elbow lags by ~0.75 rad, wingtip trails by ~1.45 rad (organic elastic dragon wingbeat!)
-            SetSineRotZ(clip, P_WingUN, duration, upperCenter, upperAmp, 0.0f, 16, cycles);
-            SetSineRotZ(clip, P_WingFN, duration, 0f, foreAmp, -0.80f, 16, cycles);
-            SetSineRotZ(clip, P_WingTN, duration, 0f, tipAmp, -1.55f, 16, cycles);
-
-            // Far wing slightly offset in phase for rich 3D parallax depth
-            SetSineRotZ(clip, P_WingUF, duration, upperCenter + 4f, upperAmp * 0.92f, 0.22f, 16, cycles);
-            SetSineRotZ(clip, P_WingFF, duration, 0f, foreAmp * 0.90f, -0.58f, 16, cycles);
-            SetSineRotZ(clip, P_WingTF, duration, 0f, tipAmp * 0.90f, -1.32f, 16, cycles);
+            u = Mathf.Repeat(u, 1f);
+            if (u < 0.34f)
+            {
+                float t = u / 0.34f;
+                // Snappy power acceleration on downstroke
+                float e = t * t * (3f - 2f * t);
+                return Mathf.Lerp(1f, -1f, e);
+            }
+            else
+            {
+                float t = (u - 0.34f) / 0.66f;
+                float e = t * t * (3f - 2f * t);
+                return Mathf.Lerp(-1f, 1f, e);
+            }
         }
 
-        static void AddQuadrupedWalkLegs(AnimationClip clip, float duration, float strideAmp, float kneeAmp)
+        /// <summary>
+        /// Adds true living aerodynamic wingbeats: fast downstroke, delayed elbow & wingtip whip,
+        /// subtle wing-fold foreshortening on the slower upstroke, and subtle parallax offset on far wing.
+        /// </summary>
+        static void AddLivingWingbeat(AnimationClip clip, float duration, float upperCenter, float upperAmp, float foreAmp, float tipAmp, float cycles = 1f)
         {
-            // Diagonal quadruped gait: ForeNear + HindFar paired, ForeFar + HindNear paired (180 deg offset)
-            SetSineRotZ(clip, P_ForeUN, duration, 0f, strideAmp, 0f, 12);
-            SetSineRotZ(clip, P_ForeLN, duration, -6f, kneeAmp, -1.2f, 12);
-            SetSineRotZ(clip, P_ForeFtN, duration, 4f, kneeAmp * 0.55f, -2.1f, 12);
+            SetSampledRotZ(clip, P_WingUN, duration, u => upperCenter + AsymmetricFlap(u * cycles) * upperAmp, 20);
+            SetSampledRotZ(clip, P_WingFN, duration, u => AsymmetricFlap(u * cycles - 0.12f) * foreAmp, 20);
+            SetSampledRotZ(clip, P_WingTN, duration, u => AsymmetricFlap(u * cycles - 0.24f) * tipAmp, 20);
 
-            SetSineRotZ(clip, P_ForeUF, duration, 0f, strideAmp, Mathf.PI, 12);
-            SetSineRotZ(clip, P_ForeLF, duration, -6f, kneeAmp, Mathf.PI - 1.2f, 12);
-            SetSineRotZ(clip, P_ForeFtF, duration, 4f, kneeAmp * 0.55f, Mathf.PI - 2.1f, 12);
+            // Subtle wing-fold foreshortening on upstroke (feels 3D & alive, not like a stiff cardboard hinge!)
+            SetScaleXY(clip, P_WingUN, duration, u =>
+            {
+                float f = AsymmetricFlap(u * cycles - 0.05f); // +1 top, -1 bottom
+                float fold = Mathf.Lerp(1.03f, 0.88f, (f + 1f) * 0.5f);
+                return new Vector2(1f, fold);
+            }, 16);
 
-            SetSineRotZ(clip, P_HindUN, duration, 0f, strideAmp * 0.9f, Mathf.PI, 12);
-            SetSineRotZ(clip, P_HindLN, duration, 6f, kneeAmp * 0.85f, Mathf.PI - 1.1f, 12);
-            SetSineRotZ(clip, P_HindFtN, duration, -4f, kneeAmp * 0.5f, Mathf.PI - 2.0f, 12);
-
-            SetSineRotZ(clip, P_HindUF, duration, 0f, strideAmp * 0.9f, 0f, 12);
-            SetSineRotZ(clip, P_HindLF, duration, 6f, kneeAmp * 0.85f, -1.1f, 12);
-            SetSineRotZ(clip, P_HindFtF, duration, -4f, kneeAmp * 0.5f, -2.0f, 12);
+            SetSampledRotZ(clip, P_WingUF, duration, u => upperCenter + 4f + AsymmetricFlap(u * cycles + 0.04f) * (upperAmp * 0.92f), 20);
+            SetSampledRotZ(clip, P_WingFF, duration, u => AsymmetricFlap(u * cycles - 0.08f) * (foreAmp * 0.90f), 20);
+            SetSampledRotZ(clip, P_WingTF, duration, u => AsymmetricFlap(u * cycles - 0.20f) * (tipAmp * 0.90f), 20);
         }
 
-        static void SetPlantedLegs(AnimationClip clip, float duration, float hipBias = 0f)
+        /// <summary>
+        /// Subtle organic living tail wave (layered fundamental + gentle 2nd harmonic with segment lag).
+        /// </summary>
+        static void AddOrganicTailWave(AnimationClip clip, float duration, float baseAmp, float baseCenter = 0f, float cycles = 1f)
         {
-            SetRotZ(clip, P_ForeUN, (0f, hipBias), (duration, hipBias));
-            SetRotZ(clip, P_ForeLN, (0f, 0f), (duration, 0f));
-            SetRotZ(clip, P_ForeFtN, (0f, 0f), (duration, 0f));
-            SetRotZ(clip, P_ForeUF, (0f, hipBias), (duration, hipBias));
-            SetRotZ(clip, P_ForeLF, (0f, 0f), (duration, 0f));
-            SetRotZ(clip, P_ForeFtF, (0f, 0f), (duration, 0f));
-            SetRotZ(clip, P_HindUN, (0f, -hipBias), (duration, -hipBias));
-            SetRotZ(clip, P_HindLN, (0f, 0f), (duration, 0f));
-            SetRotZ(clip, P_HindFtN, (0f, 0f), (duration, 0f));
-            SetRotZ(clip, P_HindUF, (0f, -hipBias), (duration, -hipBias));
-            SetRotZ(clip, P_HindLF, (0f, 0f), (duration, 0f));
-            SetRotZ(clip, P_HindFtF, (0f, 0f), (duration, 0f));
+            Func<float, float> wave = p =>
+                Mathf.Sin(p * Mathf.PI * 2f) * 0.78f + Mathf.Sin(p * Mathf.PI * 4f + 0.6f) * 0.22f;
+
+            SetSampledRotZ(clip, P_Tail1, duration, u => baseCenter + wave(u * cycles) * baseAmp, 18);
+            SetSampledRotZ(clip, P_Tail2, duration, u => baseCenter * 0.45f + wave(u * cycles - 0.12f) * (baseAmp * 1.25f), 18);
+            SetSampledRotZ(clip, P_Tail3, duration, u => wave(u * cycles - 0.24f) * (baseAmp * 1.45f), 18);
+            SetSampledRotZ(clip, P_TailTip, duration, u => wave(u * cycles - 0.36f) * (baseAmp * 1.60f), 18);
+        }
+
+        /// <summary>
+        /// True weighty quadruped stride: 60% planted flat ground stance + 40% knee-bent foot lift & swing.
+        /// Eliminates stiff scissor-leg "marionette" walk!
+        /// </summary>
+        static void AddGroundedQuadrupedWalk(AnimationClip clip, float duration, float strideAmp, float liftKnee)
+        {
+            void AddLeg(string upper, string lower, string foot, float phaseOffset, bool isHind)
+            {
+                float dir = isHind ? 0.92f : 1.0f;
+                SetSampledRotZ(clip, upper, duration, u =>
+                {
+                    float p = Mathf.Repeat(u + phaseOffset, 1f);
+                    // 0.00..0.60: planted stance sweeping smoothly backward (-stride -> +stride)
+                    // 0.60..1.00: forward swing (+stride -> -stride)
+                    if (p < 0.60f)
+                        return Mathf.Lerp(-strideAmp, strideAmp, p / 0.60f) * dir;
+                    float t = (p - 0.60f) / 0.40f;
+                    return Mathf.Lerp(strideAmp, -strideAmp, t * t * (3f - 2f * t)) * dir;
+                }, 18);
+
+                SetSampledRotZ(clip, lower, duration, u =>
+                {
+                    float p = Mathf.Repeat(u + phaseOffset, 1f);
+                    // Straight weight-bearing during planted stance, crisp knee bend lifting paw during swing!
+                    if (p < 0.58f)
+                        return -3f * Mathf.Sin(p / 0.58f * Mathf.PI);
+                    float t = (p - 0.58f) / 0.42f;
+                    float bend = Mathf.Sin(t * Mathf.PI);
+                    return (isHind ? -liftKnee : liftKnee) * bend;
+                }, 18);
+
+                SetSampledRotZ(clip, foot, duration, u =>
+                {
+                    float p = Mathf.Repeat(u + phaseOffset, 1f);
+                    if (p < 0.60f)
+                        return Mathf.Lerp(strideAmp * 0.55f, -strideAmp * 0.45f, p / 0.60f) * dir;
+                    float t = (p - 0.60f) / 0.40f;
+                    return Mathf.Sin(t * Mathf.PI) * (isHind ? 10f : -10f);
+                }, 18);
+            }
+
+            // Natural diagonal quadruped gait
+            AddLeg(P_ForeUN, P_ForeLN, P_ForeFtN, 0.00f, false);
+            AddLeg(P_HindUF, P_HindLF, P_HindFtF, 0.06f, true);
+            AddLeg(P_ForeUF, P_ForeLF, P_ForeFtF, 0.50f, false);
+            AddLeg(P_HindUN, P_HindLN, P_HindFtN, 0.56f, true);
+        }
+
+        static void SetPlantedLegs(AnimationClip clip, float duration)
+        {
+            string[] legPaths =
+            {
+                P_ForeUN, P_ForeLN, P_ForeFtN, P_ForeUF, P_ForeLF, P_ForeFtF,
+                P_HindUN, P_HindLN, P_HindFtN, P_HindUF, P_HindLF, P_HindFtF
+            };
+            foreach (string p in legPaths)
+                SetRotZ(clip, p, (0f, 0f), (duration, 0f));
         }
 
         static void SetTuckedFlyingLegs(AnimationClip clip, float duration, float amp = 4f)
         {
-            // Streamlined aerial tuck backward toward tail (+Z rotates downward-hanging legs toward +X tail!)
-            SetSineRotZ(clip, P_ForeUN, duration, 22f, amp, 0.3f, 12);
-            SetSineRotZ(clip, P_ForeLN, duration, -18f, amp * 0.7f, -0.4f, 12);
-            SetSineRotZ(clip, P_ForeFtN, duration, 12f, amp * 0.5f, -1.0f, 12);
+            SetSampledRotZ(clip, P_ForeUN, duration, u => 20f + AsymmetricFlap(u - 0.15f) * amp, 16);
+            SetSampledRotZ(clip, P_ForeLN, duration, u => -16f + AsymmetricFlap(u - 0.25f) * (amp * 0.7f), 16);
+            SetSampledRotZ(clip, P_ForeFtN, duration, u => 10f + AsymmetricFlap(u - 0.35f) * (amp * 0.5f), 16);
 
-            SetSineRotZ(clip, P_ForeUF, duration, 18f, amp, 0.6f, 12);
-            SetSineRotZ(clip, P_ForeLF, duration, -15f, amp * 0.7f, -0.2f, 12);
-            SetSineRotZ(clip, P_ForeFtF, duration, 10f, amp * 0.5f, -0.8f, 12);
+            SetSampledRotZ(clip, P_ForeUF, duration, u => 16f + AsymmetricFlap(u - 0.10f) * amp, 16);
+            SetSampledRotZ(clip, P_ForeLF, duration, u => -14f + AsymmetricFlap(u - 0.20f) * (amp * 0.7f), 16);
+            SetSampledRotZ(clip, P_ForeFtF, duration, u => 8f + AsymmetricFlap(u - 0.30f) * (amp * 0.5f), 16);
 
-            SetSineRotZ(clip, P_HindUN, duration, 26f, amp * 1.1f, 0.1f, 12);
-            SetSineRotZ(clip, P_HindLN, duration, -16f, amp * 0.8f, -0.6f, 12);
-            SetSineRotZ(clip, P_HindFtN, duration, 14f, amp * 0.6f, -1.2f, 12);
+            SetSampledRotZ(clip, P_HindUN, duration, u => 24f + AsymmetricFlap(u - 0.18f) * (amp * 1.1f), 16);
+            SetSampledRotZ(clip, P_HindLN, duration, u => -14f + AsymmetricFlap(u - 0.28f) * (amp * 0.8f), 16);
+            SetSampledRotZ(clip, P_HindFtN, duration, u => 12f + AsymmetricFlap(u - 0.38f) * (amp * 0.6f), 16);
 
-            SetSineRotZ(clip, P_HindUF, duration, 22f, amp * 1.1f, 0.4f, 12);
-            SetSineRotZ(clip, P_HindLF, duration, -14f, amp * 0.8f, -0.3f, 12);
-            SetSineRotZ(clip, P_HindFtF, duration, 12f, amp * 0.6f, -1.0f, 12);
+            SetSampledRotZ(clip, P_HindUF, duration, u => 20f + AsymmetricFlap(u - 0.12f) * (amp * 1.1f), 16);
+            SetSampledRotZ(clip, P_HindLF, duration, u => -12f + AsymmetricFlap(u - 0.22f) * (amp * 0.8f), 16);
+            SetSampledRotZ(clip, P_HindFtF, duration, u => 10f + AsymmetricFlap(u - 0.32f) * (amp * 0.6f), 16);
         }
 
         // =========================================================================
@@ -1029,17 +1104,15 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             AnimatorState sCombatAtk = AddState(sm, "CombatAttack", combatAttack, new Vector3(540, 220, 0));
             sm.defaultState = sIdle;
 
-            AddStateIntTransition(sm, sIdle, (int)DragonVisualState.Idle, 0.16f);
+            AddStateIntTransition(sm, sIdle, (int)DragonVisualState.Idle, 0.18f);
             AddStateIntTransition(sm, sWalk, (int)DragonVisualState.Walk, 0.14f);
             AddStateIntTransition(sm, sFly, (int)DragonVisualState.Fly, 0.16f);
             AddStateIntTransition(sm, sEat, (int)DragonVisualState.Eat, 0.14f);
-            AddStateIntTransition(sm, sRest, (int)DragonVisualState.Rest, 0.22f);
-            AddStateIntTransition(sm, sSleep, (int)DragonVisualState.Sleep, 0.24f);
+            AddStateIntTransition(sm, sRest, (int)DragonVisualState.Rest, 0.24f);
+            AddStateIntTransition(sm, sSleep, (int)DragonVisualState.Sleep, 0.28f);
             AddStateIntTransition(sm, sCombatFly, (int)DragonVisualState.CombatFly, 0.14f);
-            // Drive CombatAttack via State == 7 (and optional AttackTrigger) so State == 6 (CombatFly) never interrupts it!
             AddStateIntTransition(sm, sCombatAtk, (int)DragonVisualState.CombatAttack, 0.08f);
 
-            // Expressive Attack trigger from AnyState -> CombatAttack -> CombatFly (interruptible via AttackCancel!)
             AnimatorStateTransition toAtk = sm.AddAnyStateTransition(sCombatAtk);
             toAtk.hasExitTime = false;
             toAtk.duration = 0.08f;
@@ -1048,7 +1121,6 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             toAtk.orderedInterruption = true;
             toAtk.AddCondition(AnimatorConditionMode.If, 0f, FireDragonSpeciesContract.ParamAttackTrigger);
 
-            // Natural completion back to CombatFly (keeps wings flying smoothly!)
             AnimatorStateTransition atkDone = sCombatAtk.AddTransition(sCombatFly);
             atkDone.hasExitTime = true;
             atkDone.exitTime = 0.94f;
@@ -1056,7 +1128,6 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             atkDone.interruptionSource = TransitionInterruptionSource.Destination;
             atkDone.orderedInterruption = true;
 
-            // Immediate early cancel back to CombatFly (dragon-skeletal-animation.md §3 interrupt rule)
             AnimatorStateTransition atkCancel = sCombatAtk.AddTransition(sCombatFly);
             atkCancel.hasExitTime = false;
             atkCancel.duration = 0.10f;
@@ -1070,20 +1141,33 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
 
         static AnimationClip BuildAdultIdleClip(string path)
         {
-            const float d = 2.40f;
+            const float d = 3.20f;
             AnimationClip clip = CreateClipAsset(path, true);
-            SetPosXY(clip, P_Root, d, u => new Vector2(0f, Mathf.Sin(u * Mathf.PI * 2f) * 0.012f), 12);
-            SetSineRotZ(clip, P_Pelvis, d, 0f, 1.4f, 0f);
-            SetSineRotZ(clip, P_Chest, d, 0f, 2.8f, -0.35f);
-            SetSineRotZ(clip, P_NeckBase, d, 0f, -2.0f, -0.5f);
-            SetSineRotZ(clip, P_NeckUpper, d, 0f, -1.6f, -0.8f);
-            // Head counter-stabilizes chest breath (dragon-skeletal-animation.md §3)
-            SetSineRotZ(clip, P_Head, d, 0f, 2.2f, -1.1f);
+            // Rock-solid feet; gentle natural breathing expansion with pause + curious proud look-around!
+            SetPosXY(clip, P_Root, d, u => Vector2.zero, 8);
+            SetScaleXY(clip, P_Chest, d, u =>
+            {
+                float b = BreathWave(u);
+                return new Vector2(1f + b * 0.018f, 1f + b * 0.028f);
+            }, 16);
+            SetSampledRotZ(clip, P_Pelvis, d, u => BreathWave(u) * 1.1f, 16);
+            SetSampledRotZ(clip, P_Chest, d, u => BreathWave(u) * 2.2f, 16);
+            SetSampledRotZ(clip, P_NeckBase, d, u => -BreathWave(u) * 1.6f, 16);
+            SetSampledRotZ(clip, P_NeckUpper, d, u => -BreathWave(u) * 1.2f, 16);
+            // Subtle living head curiosity (gentle proud tilt around 0.45..0.78, calm hold otherwise)
+            SetRotZ(clip, P_Head, (0f, 0f), (1.10f, 0.8f), (1.75f, -4.2f), (2.30f, -2.8f), (d, 0f));
             SetRotZ(clip, P_Jaw, (0f, 0f), (d, 0f));
-            SetScaleUniform(clip, P_MouthOpen, (0f, 0f), (d, 0f));
+            SetScaleUniform(clip, P_MouthBack, (0f, 0f), (d, 0f));
 
-            AddWingFlap(clip, d, upperCenter: -2f, upperAmp: 5.5f, foreAmp: 4.0f, tipAmp: 5.0f);
-            AddTailWave(clip, d, baseAmp: 4.5f, baseCenter: 0f);
+            // Gentle resting wing breath settle (not flapping!)
+            SetSampledRotZ(clip, P_WingUN, d, u => -3f + BreathWave(u - 0.08f) * 4.5f, 16);
+            SetSampledRotZ(clip, P_WingFN, d, u => BreathWave(u - 0.16f) * 3.0f, 16);
+            SetSampledRotZ(clip, P_WingTN, d, u => BreathWave(u - 0.24f) * 3.5f, 16);
+            SetSampledRotZ(clip, P_WingUF, d, u => 1f + BreathWave(u - 0.05f) * 4.0f, 16);
+            SetSampledRotZ(clip, P_WingFF, d, u => BreathWave(u - 0.13f) * 2.6f, 16);
+            SetSampledRotZ(clip, P_WingTF, d, u => BreathWave(u - 0.21f) * 3.0f, 16);
+
+            AddOrganicTailWave(clip, d, baseAmp: 4.0f, baseCenter: 0f);
             SetPlantedLegs(clip, d);
             EditorUtility.SetDirty(clip);
             return clip;
@@ -1091,41 +1175,56 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
 
         static AnimationClip BuildAdultWalkClip(string path)
         {
-            const float d = 0.96f;
+            const float d = 0.92f;
             AnimationClip clip = CreateClipAsset(path, true);
-            // Double-frequency vertical step bounce
-            SetPosXY(clip, P_Root, d, u => new Vector2(0f, Mathf.Abs(Mathf.Sin(u * Mathf.PI * 2f)) * 0.032f), 16);
-            SetSineRotZ(clip, P_Pelvis, d, 0f, 3.2f, 0f);
-            SetSineRotZ(clip, P_Chest, d, -2f, 4.0f, -0.6f);
-            SetSineRotZ(clip, P_NeckBase, d, 3f, 3.5f, -1.0f);
-            SetSineRotZ(clip, P_NeckUpper, d, 2f, 2.8f, -1.4f);
-            SetSineRotZ(clip, P_Head, d, -3f, 3.8f, -1.8f);
+            // Weighty step dip on contact (0.08, 0.58) and push-off rise (0.32, 0.82)
+            SetPosXY(clip, P_Root, d, u =>
+            {
+                float step = Mathf.Sin((u * 2f - 0.16f) * Mathf.PI * 2f);
+                return new Vector2(0f, (step * 0.5f + 0.5f) * 0.026f - 0.008f);
+            }, 18);
+            SetSampledRotZ(clip, P_Pelvis, d, u => Mathf.Sin(u * Mathf.PI * 2f) * 2.4f, 16);
+            SetSampledRotZ(clip, P_Chest, d, u => -1.5f + Mathf.Sin(u * Mathf.PI * 4f - 0.6f) * 2.8f, 16);
+            SetSampledRotZ(clip, P_NeckBase, d, u => 2.0f + Mathf.Sin(u * Mathf.PI * 4f - 1.1f) * 2.2f, 16);
+            SetSampledRotZ(clip, P_NeckUpper, d, u => 1.5f + Mathf.Sin(u * Mathf.PI * 4f - 1.5f) * 1.8f, 16);
+            SetSampledRotZ(clip, P_Head, d, u => -2.0f - Mathf.Sin(u * Mathf.PI * 4f - 1.7f) * 2.6f, 16);
             SetRotZ(clip, P_Jaw, (0f, 0f), (d, 0f));
-            SetScaleUniform(clip, P_MouthOpen, (0f, 0f), (d, 0f));
+            SetScaleUniform(clip, P_MouthBack, (0f, 0f), (d, 0f));
 
-            AddWingFlap(clip, d, upperCenter: -4f, upperAmp: 7.5f, foreAmp: 5.5f, tipAmp: 6.5f, cycles: 2f);
-            AddTailWave(clip, d, baseAmp: 7.0f, baseCenter: 2f);
-            AddQuadrupedWalkLegs(clip, d, strideAmp: 17f, kneeAmp: 14f);
+            // Natural walking wing bounce
+            SetSampledRotZ(clip, P_WingUN, d, u => -6f + Mathf.Sin(u * Mathf.PI * 4f - 0.4f) * 5.5f, 16);
+            SetSampledRotZ(clip, P_WingFN, d, u => Mathf.Sin(u * Mathf.PI * 4f - 1.0f) * 4.0f, 16);
+            SetSampledRotZ(clip, P_WingTN, d, u => Mathf.Sin(u * Mathf.PI * 4f - 1.6f) * 4.5f, 16);
+            SetSampledRotZ(clip, P_WingUF, d, u => -2f + Mathf.Sin(u * Mathf.PI * 4f - 0.2f) * 5.0f, 16);
+            SetSampledRotZ(clip, P_WingFF, d, u => Mathf.Sin(u * Mathf.PI * 4f - 0.8f) * 3.6f, 16);
+            SetSampledRotZ(clip, P_WingTF, d, u => Mathf.Sin(u * Mathf.PI * 4f - 1.4f) * 4.0f, 16);
+
+            AddOrganicTailWave(clip, d, baseAmp: 5.5f, baseCenter: 2f);
+            AddGroundedQuadrupedWalk(clip, d, strideAmp: 15f, liftKnee: 18f);
             EditorUtility.SetDirty(clip);
             return clip;
         }
 
         static AnimationClip BuildAdultFlyClip(string path)
         {
-            const float d = 0.80f;
+            const float d = 0.84f;
             AnimationClip clip = CreateClipAsset(path, true);
-            // Elevated aerial flight with smooth aerodynamic hover bob lagged behind downstroke
-            SetPosXY(clip, P_Root, d, u => new Vector2(0f, 0.24f + Mathf.Sin(u * Mathf.PI * 2f - 0.95f) * 0.068f), 16);
-            SetSineRotZ(clip, P_Pelvis, d, 6f, 4.2f, -0.6f);
-            SetSineRotZ(clip, P_Chest, d, 4f, 4.8f, -0.8f);
-            SetSineRotZ(clip, P_NeckBase, d, -4f, 3.2f, -1.2f);
-            SetSineRotZ(clip, P_NeckUpper, d, -2f, 2.5f, -1.5f);
-            SetSineRotZ(clip, P_Head, d, -3f, 3.0f, -1.8f);
+            // Aerodynamic lift surges right after fast downstroke (0.25..0.52), glides softly on upstroke
+            SetPosXY(clip, P_Root, d, u =>
+            {
+                float lift = -AsymmetricFlap(u - 0.14f); // Peaks upward right after downstroke!
+                return new Vector2(0f, 0.24f + lift * 0.068f);
+            }, 20);
+            SetSampledRotZ(clip, P_Pelvis, d, u => 5f + AsymmetricFlap(u - 0.10f) * 3.5f, 18);
+            SetSampledRotZ(clip, P_Chest, d, u => 3f + AsymmetricFlap(u - 0.14f) * 4.0f, 18);
+            SetSampledRotZ(clip, P_NeckBase, d, u => -3f - AsymmetricFlap(u - 0.18f) * 2.5f, 18);
+            SetSampledRotZ(clip, P_NeckUpper, d, u => -2f - AsymmetricFlap(u - 0.22f) * 2.0f, 18);
+            SetSampledRotZ(clip, P_Head, d, u => -2f - AsymmetricFlap(u - 0.26f) * 2.2f, 18);
             SetRotZ(clip, P_Jaw, (0f, 0f), (d, 0f));
-            SetScaleUniform(clip, P_MouthOpen, (0f, 0f), (d, 0f));
+            SetScaleUniform(clip, P_MouthBack, (0f, 0f), (d, 0f));
 
-            AddWingFlap(clip, d, upperCenter: -4f, upperAmp: 28f, foreAmp: 20f, tipAmp: 22f);
-            AddTailWave(clip, d, baseAmp: 8.5f, baseCenter: -4f);
+            AddLivingWingbeat(clip, d, upperCenter: -2f, upperAmp: 30f, foreAmp: 22f, tipAmp: 24f);
+            AddOrganicTailWave(clip, d, baseAmp: 7.5f, baseCenter: -4f);
             SetTuckedFlyingLegs(clip, d, amp: 5f);
             EditorUtility.SetDirty(clip);
             return clip;
@@ -1133,20 +1232,38 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
 
         static AnimationClip BuildAdultEatClip(string path)
         {
-            const float d = 1.30f;
+            const float d = 1.45f;
             AnimationClip clip = CreateClipAsset(path, true);
-            SetPosXY(clip, P_Root, d, u => new Vector2(-Mathf.Sin(u * Mathf.PI) * 0.03f, -Mathf.Sin(u * Mathf.PI) * 0.025f), 14);
-            SetRotZ(clip, P_Pelvis, (0f, 0f), (0.30f, 4f), (0.75f, 3f), (d, 0f));
-            SetRotZ(clip, P_Chest, (0f, 0f), (0.28f, 10f), (0.62f, 6f), (0.92f, 8f), (d, 0f));
-            SetRotZ(clip, P_NeckBase, (0f, 0f), (0.25f, 14f), (0.58f, 6f), (0.88f, 11f), (d, 0f));
-            SetRotZ(clip, P_NeckUpper, (0f, 0f), (0.25f, 10f), (0.58f, 4f), (0.88f, 8f), (d, 0f));
-            SetRotZ(clip, P_Head, (0f, 0f), (0.22f, 8f), (0.45f, -6f), (0.72f, 6f), (0.98f, -4f), (d, 0f));
-            // Happy double chomp! (+Z opens jaw downward + expands visible open mouth interior!)
-            SetRotZ(clip, P_Jaw, (0f, 0f), (0.20f, 28f), (0.38f, 2f), (0.62f, 24f), (0.84f, 1f), (1.06f, 16f), (d, 0f));
-            SetScaleUniform(clip, P_MouthOpen, (0f, 0f), (0.20f, 0.95f), (0.38f, 0.05f), (0.62f, 0.85f), (0.84f, 0.05f), (1.06f, 0.60f), (d, 0f));
+            // Living eat: lean down to grab food -> snappy bite -> joyful chewing -> happy head lift!
+            SetPosXY(clip, P_Root, d, u => new Vector2(-Mathf.Sin(u * Mathf.PI) * 0.025f, -Mathf.Sin(u * Mathf.PI) * 0.018f), 16);
+            SetRotZ(clip, P_Pelvis,    (0f, 0f), (0.30f, 4f), (0.85f, 2f), (d, 0f));
+            SetRotZ(clip, P_Chest,     (0f, 0f), (0.28f, 9f), (0.65f, 5f), (1.05f, 3f), (d, 0f));
+            SetRotZ(clip, P_NeckBase,  (0f, 0f), (0.26f, 12f),(0.62f, 4f), (1.02f, 2f), (d, 0f));
+            SetRotZ(clip, P_NeckUpper, (0f, 0f), (0.26f, 8f), (0.62f, 2f), (1.02f, 1f), (d, 0f));
+            SetRotZ(clip, P_Head,      (0f, 0f), (0.24f, 6f), (0.48f, -5f),(0.76f, 4f), (1.06f, -4f), (d, 0f));
 
-            AddWingFlap(clip, d, upperCenter: 2f, upperAmp: 9f, foreAmp: 7f, tipAmp: 8f, cycles: 2f);
-            AddTailWave(clip, d, baseAmp: 9f, baseCenter: 4f, cycles: 2f);
+            // REAL HINGED JAW opening & chewing (+Z swings Adult_JawLower genuinely downward!)
+            SetRotZ(clip, P_Jaw,
+                (0.00f,  0f),
+                (0.22f, 26f), // Wide bite!
+                (0.40f,  2f), // Chomp shut!
+                (0.64f, 18f), // Chew 1
+                (0.84f,  2f),
+                (1.06f, 15f), // Chew 2
+                (1.26f,  0f),
+                (d,      0f));
+            SetScaleUniform(clip, P_MouthBack,
+                (0.00f, 0.00f),
+                (0.22f, 0.95f),
+                (0.40f, 0.08f),
+                (0.64f, 0.72f),
+                (0.84f, 0.08f),
+                (1.06f, 0.60f),
+                (1.26f, 0.00f),
+                (d,     0.00f));
+
+            AddLivingWingbeat(clip, d, upperCenter: 2f, upperAmp: 9f, foreAmp: 6f, tipAmp: 8f, cycles: 2f);
+            AddOrganicTailWave(clip, d, baseAmp: 9f, baseCenter: 5f, cycles: 2f);
             SetPlantedLegs(clip, d);
             EditorUtility.SetDirty(clip);
             return clip;
@@ -1154,166 +1271,162 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
 
         static AnimationClip BuildAdultRestClip(string path)
         {
-            const float d = 2.80f;
+            const float d = 3.20f;
             AnimationClip clip = CreateClipAsset(path, true);
-            // Cozy crouched resting pose close to ground
-            SetPosXY(clip, P_Root, d, u => new Vector2(0f, -0.115f + Mathf.Sin(u * Mathf.PI * 2f) * 0.009f), 12);
-            SetSineRotZ(clip, P_Pelvis, d, -4f, 1.2f);
-            SetSineRotZ(clip, P_Chest, d, 5f, 2.0f, -0.3f);
-            SetSineRotZ(clip, P_NeckBase, d, 7f, 1.5f, -0.6f);
-            SetSineRotZ(clip, P_NeckUpper, d, 6f, 1.2f, -0.9f);
-            SetSineRotZ(clip, P_Head, d, -3f, 1.5f, -1.1f);
+            // True lying-down belly rest matching approved sprite sheet "Nghỉ (Rest)"!
+            SetPosXY(clip, P_Root, d, u => new Vector2(0f, -0.145f), 8);
+            SetScaleXY(clip, P_Chest, d, u =>
+            {
+                float b = BreathWave(u);
+                return new Vector2(1f + b * 0.025f, 0.96f + b * 0.045f);
+            }, 16);
+            SetSampledRotZ(clip, P_Pelvis, d, u => -8f + BreathWave(u) * 1.4f, 16);
+            SetSampledRotZ(clip, P_Chest, d, u => 9f + BreathWave(u) * 2.2f, 16);
+            SetSampledRotZ(clip, P_NeckBase, d, u => 9f + BreathWave(u) * 1.4f, 16);
+            SetSampledRotZ(clip, P_NeckUpper, d, u => 7f + BreathWave(u) * 1.0f, 16);
+            SetSampledRotZ(clip, P_Head, d, u => -9f - BreathWave(u) * 1.2f, 16);
             SetRotZ(clip, P_Jaw, (0f, 0f), (d, 0f));
-            SetScaleUniform(clip, P_MouthOpen, (0f, 0f), (d, 0f));
+            SetScaleUniform(clip, P_MouthBack, (0f, 0f), (d, 0f));
 
-            // Wings folded warmly along back
-            SetSineRotZ(clip, P_WingUN, d, -22f, 2.2f);
-            SetSineRotZ(clip, P_WingFN, d, -14f, 1.5f, -0.6f);
-            SetSineRotZ(clip, P_WingTN, d, -10f, 1.5f, -1.2f);
-            SetSineRotZ(clip, P_WingUF, d, -18f, 2.0f, 0.2f);
-            SetSineRotZ(clip, P_WingFF, d, -12f, 1.4f, -0.4f);
-            SetSineRotZ(clip, P_WingTF, d, -8f, 1.4f, -1.0f);
+            // Wings draped low & cozy along resting back
+            SetSampledRotZ(clip, P_WingUN, d, u => -26f + BreathWave(u - 0.1f) * 2.2f, 16);
+            SetSampledRotZ(clip, P_WingFN, d, u => -16f + BreathWave(u - 0.2f) * 1.4f, 16);
+            SetSampledRotZ(clip, P_WingTN, d, u => -12f + BreathWave(u - 0.3f) * 1.2f, 16);
+            SetSampledRotZ(clip, P_WingUF, d, u => -22f + BreathWave(u - 0.08f) * 2.0f, 16);
+            SetSampledRotZ(clip, P_WingFF, d, u => -14f + BreathWave(u - 0.18f) * 1.2f, 16);
+            SetSampledRotZ(clip, P_WingTF, d, u => -10f + BreathWave(u - 0.28f) * 1.0f, 16);
 
-            // Curled comfortable tail
-            AddTailWave(clip, d, baseAmp: 2.5f, baseCenter: -12f);
+            AddOrganicTailWave(clip, d, baseAmp: 2.2f, baseCenter: -14f);
 
-            // Folded tucked legs under resting body
-            SetRotZ(clip, P_ForeUN, (0f, -26f), (d, -26f));
-            SetRotZ(clip, P_ForeLN, (0f, 34f), (d, 34f));
-            SetRotZ(clip, P_ForeFtN, (0f, -8f), (d, -8f));
-            SetRotZ(clip, P_ForeUF, (0f, -24f), (d, -24f));
-            SetRotZ(clip, P_ForeLF, (0f, 30f), (d, 30f));
-            SetRotZ(clip, P_ForeFtF, (0f, -6f), (d, -6f));
-            SetRotZ(clip, P_HindUN, (0f, -28f), (d, -28f));
-            SetRotZ(clip, P_HindLN, (0f, 36f), (d, 36f));
-            SetRotZ(clip, P_HindFtN, (0f, -8f), (d, -8f));
-            SetRotZ(clip, P_HindUF, (0f, -24f), (d, -24f));
-            SetRotZ(clip, P_HindLF, (0f, 32f), (d, 32f));
-            SetRotZ(clip, P_HindFtF, (0f, -8f), (d, -8f));
+            // Forelegs stretched softly forward along ground, hindlegs folded flat underneath!
+            SetRotZ(clip, P_ForeUN,  (0f, -52f), (d, -52f));
+            SetRotZ(clip, P_ForeLN,  (0f,  18f), (d,  18f));
+            SetRotZ(clip, P_ForeFtN, (0f,  34f), (d,  34f));
+            SetRotZ(clip, P_ForeUF,  (0f, -46f), (d, -46f));
+            SetRotZ(clip, P_ForeLF,  (0f,  16f), (d,  16f));
+            SetRotZ(clip, P_ForeFtF, (0f,  30f), (d,  30f));
+            SetRotZ(clip, P_HindUN,  (0f, -44f), (d, -44f));
+            SetRotZ(clip, P_HindLN,  (0f,  52f), (d,  52f));
+            SetRotZ(clip, P_HindFtN, (0f,  -8f), (d,  -8f));
+            SetRotZ(clip, P_HindUF,  (0f, -40f), (d, -40f));
+            SetRotZ(clip, P_HindLF,  (0f,  48f), (d,  48f));
+            SetRotZ(clip, P_HindFtF, (0f,  -8f), (d,  -8f));
             EditorUtility.SetDirty(clip);
             return clip;
         }
 
         static AnimationClip BuildAdultSleepClip(string path)
         {
-            const float d = 3.60f;
+            const float d = 4.00f;
             AnimationClip clip = CreateClipAsset(path, true);
-            SetPosXY(clip, P_Root, d, u => new Vector2(0f, -0.145f + Mathf.Sin(u * Mathf.PI * 2f) * 0.011f), 12);
-            SetSineRotZ(clip, P_Pelvis, d, -6f, 1.4f);
-            SetSineRotZ(clip, P_Chest, d, 7f, 2.6f, -0.3f);
-            SetSineRotZ(clip, P_NeckBase, d, 10f, 1.8f, -0.7f);
-            SetSineRotZ(clip, P_NeckUpper, d, 9f, 1.5f, -1.0f);
-            SetSineRotZ(clip, P_Head, d, -4f, 1.8f, -1.3f);
+            SetPosXY(clip, P_Root, d, u => new Vector2(0f, -0.175f), 8);
+            SetScaleXY(clip, P_Chest, d, u =>
+            {
+                float b = BreathWave(u);
+                return new Vector2(1f + b * 0.032f, 0.94f + b * 0.055f);
+            }, 16);
+            SetSampledRotZ(clip, P_Pelvis, d, u => -10f + BreathWave(u) * 1.6f, 16);
+            SetSampledRotZ(clip, P_Chest, d, u => 12f + BreathWave(u) * 2.8f, 16);
+            SetSampledRotZ(clip, P_NeckBase, d, u => 14f + BreathWave(u) * 1.6f, 16);
+            SetSampledRotZ(clip, P_NeckUpper, d, u => 10f + BreathWave(u) * 1.2f, 16);
+            SetSampledRotZ(clip, P_Head, d, u => -14f - BreathWave(u) * 1.4f, 16);
             SetRotZ(clip, P_Jaw, (0f, 0f), (d, 0f));
-            SetScaleUniform(clip, P_MouthOpen, (0f, 0f), (d, 0f));
+            SetScaleUniform(clip, P_MouthBack, (0f, 0f), (d, 0f));
 
-            SetSineRotZ(clip, P_WingUN, d, -28f, 1.8f);
-            SetSineRotZ(clip, P_WingFN, d, -18f, 1.2f, -0.6f);
-            SetSineRotZ(clip, P_WingTN, d, -14f, 1.2f, -1.2f);
-            SetSineRotZ(clip, P_WingUF, d, -24f, 1.6f, 0.2f);
-            SetSineRotZ(clip, P_WingFF, d, -16f, 1.1f, -0.4f);
-            SetSineRotZ(clip, P_WingTF, d, -12f, 1.1f, -1.0f);
+            SetSampledRotZ(clip, P_WingUN, d, u => -32f + BreathWave(u - 0.1f) * 2.0f, 16);
+            SetSampledRotZ(clip, P_WingFN, d, u => -20f + BreathWave(u - 0.2f) * 1.2f, 16);
+            SetSampledRotZ(clip, P_WingTN, d, u => -16f + BreathWave(u - 0.3f) * 1.0f, 16);
+            SetSampledRotZ(clip, P_WingUF, d, u => -28f + BreathWave(u - 0.08f) * 1.8f, 16);
+            SetSampledRotZ(clip, P_WingFF, d, u => -18f + BreathWave(u - 0.18f) * 1.1f, 16);
+            SetSampledRotZ(clip, P_WingTF, d, u => -14f + BreathWave(u - 0.28f) * 1.0f, 16);
 
-            AddTailWave(clip, d, baseAmp: 1.8f, baseCenter: -16f);
+            AddOrganicTailWave(clip, d, baseAmp: 1.5f, baseCenter: -18f);
 
-            SetRotZ(clip, P_ForeUN, (0f, -32f), (d, -32f));
-            SetRotZ(clip, P_ForeLN, (0f, 40f), (d, 40f));
-            SetRotZ(clip, P_ForeFtN, (0f, -8f), (d, -8f));
-            SetRotZ(clip, P_ForeUF, (0f, -28f), (d, -28f));
-            SetRotZ(clip, P_ForeLF, (0f, 36f), (d, 36f));
-            SetRotZ(clip, P_ForeFtF, (0f, -8f), (d, -8f));
-            SetRotZ(clip, P_HindUN, (0f, -34f), (d, -34f));
-            SetRotZ(clip, P_HindLN, (0f, 42f), (d, 42f));
-            SetRotZ(clip, P_HindFtN, (0f, -8f), (d, -8f));
-            SetRotZ(clip, P_HindUF, (0f, -30f), (d, -30f));
-            SetRotZ(clip, P_HindLF, (0f, 38f), (d, 38f));
-            SetRotZ(clip, P_HindFtF, (0f, -8f), (d, -8f));
+            SetRotZ(clip, P_ForeUN,  (0f, -58f), (d, -58f));
+            SetRotZ(clip, P_ForeLN,  (0f,  20f), (d,  20f));
+            SetRotZ(clip, P_ForeFtN, (0f,  38f), (d,  38f));
+            SetRotZ(clip, P_ForeUF,  (0f, -52f), (d, -52f));
+            SetRotZ(clip, P_ForeLF,  (0f,  18f), (d,  18f));
+            SetRotZ(clip, P_ForeFtF, (0f,  34f), (d,  34f));
+            SetRotZ(clip, P_HindUN,  (0f, -48f), (d, -48f));
+            SetRotZ(clip, P_HindLN,  (0f,  56f), (d,  56f));
+            SetRotZ(clip, P_HindFtN, (0f,  -8f), (d,  -8f));
+            SetRotZ(clip, P_HindUF,  (0f, -44f), (d, -44f));
+            SetRotZ(clip, P_HindLF,  (0f,  52f), (d,  52f));
+            SetRotZ(clip, P_HindFtF, (0f,  -8f), (d,  -8f));
             EditorUtility.SetDirty(clip);
             return clip;
         }
 
         static AnimationClip BuildAdultCombatFlyClip(string path)
         {
-            const float d = 0.68f;
+            const float d = 0.70f;
             AnimationClip clip = CreateClipAsset(path, true);
-            // Energetic aerial battle hover (GDB §9.2: Fire Adult is ALWAYS flying in battle!)
-            SetPosXY(clip, P_Root, d, u => new Vector2(0f, 0.30f + Mathf.Sin(u * Mathf.PI * 2f - 0.9f) * 0.072f), 16);
-            SetSineRotZ(clip, P_Pelvis, d, 8f, 4.5f, -0.5f);
-            SetSineRotZ(clip, P_Chest, d, 6f, 5.2f, -0.8f);
-            SetSineRotZ(clip, P_NeckBase, d, -5f, 3.6f, -1.1f);
-            SetSineRotZ(clip, P_NeckUpper, d, -3f, 2.8f, -1.4f);
-            SetSineRotZ(clip, P_Head, d, -2f, 2.6f, -1.7f);
+            SetPosXY(clip, P_Root, d, u => new Vector2(0f, 0.30f - AsymmetricFlap(u - 0.14f) * 0.072f), 20);
+            SetSampledRotZ(clip, P_Pelvis, d, u => 7f + AsymmetricFlap(u - 0.10f) * 4.0f, 18);
+            SetSampledRotZ(clip, P_Chest, d, u => 5f + AsymmetricFlap(u - 0.14f) * 4.5f, 18);
+            SetSampledRotZ(clip, P_NeckBase, d, u => -4f - AsymmetricFlap(u - 0.18f) * 3.0f, 18);
+            SetSampledRotZ(clip, P_NeckUpper, d, u => -3f - AsymmetricFlap(u - 0.22f) * 2.4f, 18);
+            SetSampledRotZ(clip, P_Head, d, u => -2f - AsymmetricFlap(u - 0.26f) * 2.2f, 18);
             SetRotZ(clip, P_Jaw, (0f, 2f), (d * 0.5f, 5f), (d, 2f));
-            SetScaleUniform(clip, P_MouthOpen, (0f, 0f), (d, 0f));
+            SetScaleUniform(clip, P_MouthBack, (0f, 0f), (d, 0f));
 
-            AddWingFlap(clip, d, upperCenter: -2f, upperAmp: 31f, foreAmp: 22f, tipAmp: 24f);
-            AddTailWave(clip, d, baseAmp: 10.5f, baseCenter: -5f);
+            AddLivingWingbeat(clip, d, upperCenter: 0f, upperAmp: 33f, foreAmp: 24f, tipAmp: 26f);
+            AddOrganicTailWave(clip, d, baseAmp: 10f, baseCenter: -5f);
             SetTuckedFlyingLegs(clip, d, amp: 6f);
             EditorUtility.SetDirty(clip);
             return clip;
         }
 
         /// <summary>
-        /// Expressive Attack 4.6c (GDB §9.5):
-        /// 1. Anticipation coil back (0.00-0.22s)
-        /// 2. Visual forward lunge on Root only (prefab logic position untouched!) (0.22-0.46s)
-        /// 3. Head aims toward target + Jaw opens wide (+32 deg, throat sealed!) (0.24-0.52s)
-        /// 4. Fireball launches from MouthSocket at t = 0.456s (0.48 normalized) with crisp recoil
-        /// 5. Smooth follow-through & return to CombatFly pose while wings keep flapping continuously!
+        /// Expressive Attack 4.6c (GDB §9.5) with TRUE SPLIT-JAW roaring fire launch!
         /// </summary>
         static AnimationClip BuildAdultCombatAttackClip(string path)
         {
             const float d = FireDragonSpeciesContract.AdultAttackClipDuration; // 0.95s
             AnimationClip clip = CreateClipAsset(path, false);
 
-            // Purely visual Root coil-back -> forward lunge -> recoil -> settle back to CombatFly height (0.30)
             SetPosXY(clip, P_Root, d, u =>
             {
                 float x;
-                if (u < 0.24f) x = Mathf.SmoothStep(0f, 0.085f, u / 0.24f);          // Coil back (+X away from Left target)
-                else if (u < 0.48f) x = Mathf.SmoothStep(0.085f, -0.145f, (u - 0.24f) / 0.24f); // Visual forward lunge (-X)
-                else if (u < 0.62f) x = Mathf.SmoothStep(-0.145f, -0.055f, (u - 0.48f) / 0.14f); // Crisp launch recoil
-                else x = Mathf.SmoothStep(-0.055f, 0f, (u - 0.62f) / 0.38f);         // Smooth recovery
+                if (u < 0.24f) x = Mathf.SmoothStep(0f, 0.090f, u / 0.24f);
+                else if (u < 0.48f) x = Mathf.SmoothStep(0.090f, -0.150f, (u - 0.24f) / 0.24f);
+                else if (u < 0.62f) x = Mathf.SmoothStep(-0.150f, -0.050f, (u - 0.48f) / 0.14f);
+                else x = Mathf.SmoothStep(-0.050f, 0f, (u - 0.62f) / 0.38f);
 
-                float y = 0.30f + Mathf.Sin(u * Mathf.PI * 2f * 1.5f - 0.8f) * 0.055f;
-                if (u < 0.24f) y += Mathf.SmoothStep(0f, 0.04f, u / 0.24f);
-                else if (u < 0.48f) y += Mathf.SmoothStep(0.04f, -0.03f, (u - 0.24f) / 0.24f);
-                else y += Mathf.SmoothStep(-0.03f, 0f, (u - 0.48f) / 0.52f);
-
+                float y = 0.30f - AsymmetricFlap(u * 1.5f - 0.14f) * 0.055f;
+                if (u < 0.24f) y += Mathf.SmoothStep(0f, 0.045f, u / 0.24f);
+                else if (u < 0.48f) y += Mathf.SmoothStep(0.045f, -0.030f, (u - 0.24f) / 0.24f);
+                else y += Mathf.SmoothStep(-0.030f, 0f, (u - 0.48f) / 0.52f);
                 return new Vector2(x, y);
-            }, 20);
+            }, 22);
 
-            // Purely visual forward lunge on Pelvis/Chest, counter-stabilized through Neck/Head
-            // so the dragon keeps its eyes & MouthSocket locked level toward the enemy target!
-            SetRotZ(clip, P_Pelvis,    (0f, 5f),  (0.22f, -4f), (0.45f, 8f),  (0.58f, 6f),  (d, 5f));
-            SetRotZ(clip, P_Chest,     (0f, 4f),  (0.22f, -6f), (0.45f, 9f),  (0.58f, 5f),  (d, 4f));
+            SetRotZ(clip, P_Pelvis,    (0f, 5f),  (0.22f, -5f), (0.45f, 8f),  (0.58f, 6f),  (d, 5f));
+            SetRotZ(clip, P_Chest,     (0f, 4f),  (0.22f, -7f), (0.45f, 9f),  (0.58f, 5f),  (d, 4f));
             SetRotZ(clip, P_NeckBase,  (0f, -3f), (0.22f, -4f), (0.45f, 1f),  (0.58f, -2f), (d, -3f));
-            SetRotZ(clip, P_NeckUpper, (0f, -3f), (0.22f, 4f),  (0.45f, -7f), (0.58f, -4f), (d, -3f));
-            SetRotZ(clip, P_Head,      (0f, -3f), (0.22f, 8f),  (0.45f, -11f),(0.55f, -15f),(0.74f, -5f), (d, -3f));
+            SetRotZ(clip, P_NeckUpper, (0f, -3f), (0.22f, 5f),  (0.45f, -7f), (0.58f, -4f), (d, -3f));
+            SetRotZ(clip, P_Head,      (0f, -3f), (0.22f, 9f),  (0.45f, -11f),(0.55f, -15f),(0.74f, -5f), (d, -3f));
 
-            // Jaw opens dramatically at peak launch (+35 deg) & reveals vivid fiery open-mouth cavity!
+            // REAL LOWER JAW physically drops wide open (+36°) uncovering real sculpted tongue & fiery throat!
             SetRotZ(clip, P_Jaw,
-                (0.00f, 2f),
-                (0.16f, 14f),
-                (0.32f, 28f),
-                (0.46f, 35f), // Launch peak!
+                (0.00f,  2f),
+                (0.16f, 15f),
+                (0.32f, 30f),
+                (0.46f, 36f),
                 (0.58f, 26f),
-                (0.76f, 6f),
-                (d,     2f));
-            SetScaleUniform(clip, P_MouthOpen,
+                (0.76f,  6f),
+                (d,      2f));
+            SetScaleUniform(clip, P_MouthBack,
                 (0.00f, 0.00f),
-                (0.14f, 0.35f),
-                (0.30f, 0.90f),
-                (0.46f, 1.12f), // Wide open fiery roar at launch!
+                (0.14f, 0.50f),
+                (0.30f, 0.95f),
+                (0.46f, 1.08f),
                 (0.60f, 0.80f),
-                (0.76f, 0.12f),
+                (0.76f, 0.15f),
                 (d,     0.00f));
 
-            // GDB §9.5 MANDATORY: Both wings KEEP FLAPPING vigorously throughout the entire attack!
-            AddWingFlap(clip, d, upperCenter: -2f, upperAmp: 33f, foreAmp: 23f, tipAmp: 25f, cycles: 1.5f);
-
-            // Counter-whipping tail adds dynamic weight to the lunge & recoil
-            AddTailWave(clip, d, baseAmp: 13f, baseCenter: -6f, cycles: 1.5f);
+            AddLivingWingbeat(clip, d, upperCenter: 0f, upperAmp: 34f, foreAmp: 24f, tipAmp: 26f, cycles: 1.5f);
+            AddOrganicTailWave(clip, d, baseAmp: 13f, baseCenter: -6f, cycles: 1.5f);
             SetTuckedFlyingLegs(clip, d, amp: 7f);
 
             EditorUtility.SetDirty(clip);
@@ -1341,7 +1454,6 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             ctrl.AddParameter(FireDragonSpeciesContract.ParamState, AnimatorControllerParameterType.Int);
             ctrl.AddParameter(FireDragonSpeciesContract.ParamMoveSpeed, AnimatorControllerParameterType.Float);
             ctrl.AddParameter(FireDragonSpeciesContract.ParamGrounded, AnimatorControllerParameterType.Bool);
-            // Intentionally NO AttackTrigger / CombatAttack / CombatFly state on Baby!
 
             AnimatorStateMachine sm = ctrl.layers[0].stateMachine;
             AnimatorState sIdle = AddState(sm, "Idle", idle, new Vector3(260, 0, 0));
@@ -1352,12 +1464,12 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             AnimatorState sSleep = AddState(sm, "Sleep", sleep, new Vector3(260, 350, 0));
             sm.defaultState = sIdle;
 
-            AddStateIntTransition(sm, sIdle, (int)DragonVisualState.Idle, 0.16f);
+            AddStateIntTransition(sm, sIdle, (int)DragonVisualState.Idle, 0.18f);
             AddStateIntTransition(sm, sWalk, (int)DragonVisualState.Walk, 0.12f);
             AddStateIntTransition(sm, sFly, (int)DragonVisualState.Fly, 0.14f);
             AddStateIntTransition(sm, sEat, (int)DragonVisualState.Eat, 0.12f);
-            AddStateIntTransition(sm, sRest, (int)DragonVisualState.Rest, 0.22f);
-            AddStateIntTransition(sm, sSleep, (int)DragonVisualState.Sleep, 0.24f);
+            AddStateIntTransition(sm, sRest, (int)DragonVisualState.Rest, 0.24f);
+            AddStateIntTransition(sm, sSleep, (int)DragonVisualState.Sleep, 0.28f);
 
             EditorUtility.SetDirty(ctrl);
             return ctrl;
@@ -1365,19 +1477,32 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
 
         static AnimationClip BuildBabyIdleClip(string path)
         {
-            const float d = 2.00f;
+            const float d = 2.80f;
             AnimationClip clip = CreateClipAsset(path, true);
-            // Bouncy cheerful baby breath + curious head tilt
-            SetPosXY(clip, P_Root, d, u => new Vector2(0f, Mathf.Sin(u * Mathf.PI * 2f) * 0.015f), 12);
-            SetSineRotZ(clip, P_Pelvis, d, 0f, 1.8f);
-            SetSineRotZ(clip, P_Chest, d, 0f, 3.2f, -0.3f);
-            SetSineRotZ(clip, P_NeckBase, d, 0f, -2.0f, -0.5f);
-            SetSineRotZ(clip, P_NeckUpper, d, 0f, -1.6f, -0.8f);
-            SetSineRotZ(clip, P_Head, d, 0f, 4.5f, -1.0f);
-            SetScaleUniform(clip, P_Jaw, (0f, 0f), (d, 0f));
+            SetPosXY(clip, P_Root, d, u => Vector2.zero, 8);
+            SetScaleXY(clip, P_Chest, d, u =>
+            {
+                float b = BreathWave(u);
+                return new Vector2(1f + b * 0.022f, 1f + b * 0.032f);
+            }, 16);
+            SetSampledRotZ(clip, P_Pelvis, d, u => BreathWave(u) * 1.4f, 16);
+            SetSampledRotZ(clip, P_Chest, d, u => BreathWave(u) * 2.5f, 16);
+            SetSampledRotZ(clip, P_NeckBase, d, u => -BreathWave(u) * 1.6f, 16);
+            SetSampledRotZ(clip, P_NeckUpper, d, u => -BreathWave(u) * 1.2f, 16);
+            // Cute curious puppy-like head tilt pause!
+            SetRotZ(clip, P_Head, (0f, 0f), (0.85f, 1.2f), (1.45f, -6.5f), (2.05f, -5.0f), (d, 0f));
+            SetRotZ(clip, P_Jaw, (0f, 0f), (d, 0f));
+            SetScaleUniform(clip, P_MouthBack, (0f, 0f), (d, 0f));
 
-            AddWingFlap(clip, d, upperCenter: -1f, upperAmp: 7.5f, foreAmp: 5.5f, tipAmp: 6.5f);
-            AddTailWave(clip, d, baseAmp: 7.5f, baseCenter: 2f, cycles: 2f);
+            // Playful gentle mini-wing settle
+            SetSampledRotZ(clip, P_WingUN, d, u => -2f + BreathWave(u - 0.08f) * 6.0f, 16);
+            SetSampledRotZ(clip, P_WingFN, d, u => BreathWave(u - 0.16f) * 4.0f, 16);
+            SetSampledRotZ(clip, P_WingTN, d, u => BreathWave(u - 0.24f) * 4.5f, 16);
+            SetSampledRotZ(clip, P_WingUF, d, u => 2f + BreathWave(u - 0.05f) * 5.2f, 16);
+            SetSampledRotZ(clip, P_WingFF, d, u => BreathWave(u - 0.13f) * 3.5f, 16);
+            SetSampledRotZ(clip, P_WingTF, d, u => BreathWave(u - 0.21f) * 4.0f, 16);
+
+            AddOrganicTailWave(clip, d, baseAmp: 7.0f, baseCenter: 2f, cycles: 2f);
             SetPlantedLegs(clip, d);
             EditorUtility.SetDirty(clip);
             return clip;
@@ -1385,65 +1510,85 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
 
         static AnimationClip BuildBabyWalkClip(string path)
         {
-            const float d = 0.76f;
+            const float d = 0.74f;
             AnimationClip clip = CreateClipAsset(path, true);
-            SetPosXY(clip, P_Root, d, u => new Vector2(0f, Mathf.Abs(Mathf.Sin(u * Mathf.PI * 2f)) * 0.040f), 16);
-            SetSineRotZ(clip, P_Pelvis, d, 0f, 4.2f);
-            SetSineRotZ(clip, P_Chest, d, -2f, 5.0f, -0.5f);
-            SetSineRotZ(clip, P_NeckBase, d, 2f, 3.5f, -0.9f);
-            SetSineRotZ(clip, P_NeckUpper, d, 2f, 2.5f, -1.2f);
-            SetSineRotZ(clip, P_Head, d, -2f, 6.0f, -1.5f);
-            SetScaleUniform(clip, P_Jaw, (0f, 0f), (d, 0f));
+            SetPosXY(clip, P_Root, d, u =>
+            {
+                float step = Mathf.Sin((u * 2f - 0.14f) * Mathf.PI * 2f);
+                return new Vector2(0f, (step * 0.5f + 0.5f) * 0.032f - 0.008f);
+            }, 18);
+            SetSampledRotZ(clip, P_Pelvis, d, u => Mathf.Sin(u * Mathf.PI * 2f) * 3.2f, 16);
+            SetSampledRotZ(clip, P_Chest, d, u => -1.5f + Mathf.Sin(u * Mathf.PI * 4f - 0.5f) * 3.8f, 16);
+            SetSampledRotZ(clip, P_NeckBase, d, u => 1.5f + Mathf.Sin(u * Mathf.PI * 4f - 0.9f) * 2.5f, 16);
+            SetSampledRotZ(clip, P_NeckUpper, d, u => 1.2f + Mathf.Sin(u * Mathf.PI * 4f - 1.2f) * 2.0f, 16);
+            SetSampledRotZ(clip, P_Head, d, u => -2.0f - Mathf.Sin(u * Mathf.PI * 4f - 1.5f) * 4.0f, 16);
+            SetRotZ(clip, P_Jaw, (0f, 0f), (d, 0f));
+            SetScaleUniform(clip, P_MouthBack, (0f, 0f), (d, 0f));
 
-            AddWingFlap(clip, d, upperCenter: 2f, upperAmp: 12f, foreAmp: 8f, tipAmp: 10f, cycles: 2f);
-            AddTailWave(clip, d, baseAmp: 10f, baseCenter: 4f, cycles: 2f);
-            AddQuadrupedWalkLegs(clip, d, strideAmp: 20f, kneeAmp: 15f);
+            SetSampledRotZ(clip, P_WingUN, d, u => 2f + Mathf.Sin(u * Mathf.PI * 4f - 0.3f) * 10f, 16);
+            SetSampledRotZ(clip, P_WingFN, d, u => Mathf.Sin(u * Mathf.PI * 4f - 0.9f) * 7f, 16);
+            SetSampledRotZ(clip, P_WingTN, d, u => Mathf.Sin(u * Mathf.PI * 4f - 1.5f) * 8f, 16);
+            SetSampledRotZ(clip, P_WingUF, d, u => 5f + Mathf.Sin(u * Mathf.PI * 4f - 0.1f) * 9f, 16);
+            SetSampledRotZ(clip, P_WingFF, d, u => Mathf.Sin(u * Mathf.PI * 4f - 0.7f) * 6f, 16);
+            SetSampledRotZ(clip, P_WingTF, d, u => Mathf.Sin(u * Mathf.PI * 4f - 1.3f) * 7f, 16);
+
+            AddOrganicTailWave(clip, d, baseAmp: 9.5f, baseCenter: 4f, cycles: 2f);
+            AddGroundedQuadrupedWalk(clip, d, strideAmp: 17f, liftKnee: 19f);
             EditorUtility.SetDirty(clip);
             return clip;
         }
 
         static AnimationClip BuildBabyFlyClip(string path)
         {
-            const float d = 0.56f;
+            const float d = 0.58f;
             AnimationClip clip = CreateClipAsset(path, true);
-            // Faster energetic fluttering mini-wing beat!
-            SetPosXY(clip, P_Root, d, u => new Vector2(0f, 0.22f + Mathf.Sin(u * Mathf.PI * 2f - 0.85f) * 0.058f), 16);
-            SetSineRotZ(clip, P_Pelvis, d, 8f, 5.0f, -0.5f);
-            SetSineRotZ(clip, P_Chest, d, 5f, 5.5f, -0.8f);
-            SetSineRotZ(clip, P_NeckBase, d, -3f, 3.2f, -1.1f);
-            SetSineRotZ(clip, P_NeckUpper, d, -2f, 2.5f, -1.4f);
-            SetSineRotZ(clip, P_Head, d, -4f, 4.2f, -1.6f);
-            SetScaleUniform(clip, P_Jaw, (0f, 0f), (d, 0f));
+            SetPosXY(clip, P_Root, d, u => new Vector2(0f, 0.22f - AsymmetricFlap(u - 0.14f) * 0.056f), 20);
+            SetSampledRotZ(clip, P_Pelvis, d, u => 7f + AsymmetricFlap(u - 0.10f) * 4.5f, 18);
+            SetSampledRotZ(clip, P_Chest, d, u => 4f + AsymmetricFlap(u - 0.14f) * 5.0f, 18);
+            SetSampledRotZ(clip, P_NeckBase, d, u => -3f - AsymmetricFlap(u - 0.18f) * 2.8f, 18);
+            SetSampledRotZ(clip, P_NeckUpper, d, u => -2f - AsymmetricFlap(u - 0.22f) * 2.2f, 18);
+            SetSampledRotZ(clip, P_Head, d, u => -3f - AsymmetricFlap(u - 0.26f) * 3.2f, 18);
+            SetRotZ(clip, P_Jaw, (0f, 0f), (d, 0f));
+            SetScaleUniform(clip, P_MouthBack, (0f, 0f), (d, 0f));
 
-            AddWingFlap(clip, d, upperCenter: 2f, upperAmp: 34f, foreAmp: 22f, tipAmp: 24f);
-            AddTailWave(clip, d, baseAmp: 11f, baseCenter: -3f);
-            SetTuckedFlyingLegs(clip, d, amp: 8f);
+            AddLivingWingbeat(clip, d, upperCenter: 2f, upperAmp: 34f, foreAmp: 22f, tipAmp: 24f);
+            AddOrganicTailWave(clip, d, baseAmp: 10.5f, baseCenter: -3f);
+            SetTuckedFlyingLegs(clip, d, amp: 7f);
             EditorUtility.SetDirty(clip);
             return clip;
         }
 
         static AnimationClip BuildBabyEatClip(string path)
         {
-            const float d = 1.15f;
+            const float d = 1.25f;
             AnimationClip clip = CreateClipAsset(path, true);
-            SetPosXY(clip, P_Root, d, u => new Vector2(-Mathf.Sin(u * Mathf.PI) * 0.025f, Mathf.Abs(Mathf.Sin(u * Mathf.PI * 2f)) * 0.018f), 14);
-            SetRotZ(clip, P_Pelvis, (0f, 0f), (0.28f, 5f), (0.72f, 4f), (d, 0f));
-            SetRotZ(clip, P_Chest, (0f, 0f), (0.25f, 9f), (0.60f, 5f), (0.86f, 8f), (d, 0f));
-            SetRotZ(clip, P_NeckBase, (0f, 0f), (0.24f, 10f), (0.56f, 4f), (0.84f, 9f), (d, 0f));
-            SetRotZ(clip, P_NeckUpper, (0f, 0f), (0.24f, 8f), (0.56f, 3f), (0.84f, 7f), (d, 0f));
-            SetRotZ(clip, P_Head, (0f, 0f), (0.20f, 9f), (0.44f, -6f), (0.68f, 8f), (0.92f, -5f), (d, 0f));
-            // Cute animated open-mouth munch overlay!
-            SetScaleUniform(clip, P_Jaw,
-                (0.00f, 0.0f),
-                (0.18f, 1.0f),
-                (0.36f, 0.15f),
-                (0.58f, 0.95f),
-                (0.78f, 0.10f),
-                (0.96f, 0.70f),
-                (d,     0.0f));
+            SetPosXY(clip, P_Root, d, u => new Vector2(-Mathf.Sin(u * Mathf.PI) * 0.022f, Mathf.Abs(Mathf.Sin(u * Mathf.PI * 2f)) * 0.015f), 16);
+            SetRotZ(clip, P_Pelvis,    (0f, 0f), (0.28f, 4f), (0.78f, 3f), (d, 0f));
+            SetRotZ(clip, P_Chest,     (0f, 0f), (0.26f, 8f), (0.64f, 4f), (0.94f, 6f), (d, 0f));
+            SetRotZ(clip, P_NeckBase,  (0f, 0f), (0.24f, 9f), (0.60f, 3f), (0.90f, 7f), (d, 0f));
+            SetRotZ(clip, P_NeckUpper, (0f, 0f), (0.24f, 7f), (0.60f, 2f), (0.90f, 5f), (d, 0f));
+            SetRotZ(clip, P_Head,      (0f, 0f), (0.22f, 7f), (0.46f, -6f),(0.74f, 6f), (1.00f, -4f), (d, 0f));
 
-            AddWingFlap(clip, d, upperCenter: 4f, upperAmp: 14f, foreAmp: 10f, tipAmp: 12f, cycles: 2f);
-            AddTailWave(clip, d, baseAmp: 12f, baseCenter: 6f, cycles: 3f);
+            // REAL BABY HINGED JAW opening & munching! (ZERO sticker on cheek!)
+            SetRotZ(clip, P_Jaw,
+                (0.00f,  0f),
+                (0.20f, 28f), // Happy wide baby bite!
+                (0.38f,  2f),
+                (0.62f, 22f), // Munch 1
+                (0.82f,  2f),
+                (1.02f, 16f), // Munch 2
+                (d,      0f));
+            SetScaleUniform(clip, P_MouthBack,
+                (0.00f, 0.00f),
+                (0.20f, 0.92f),
+                (0.38f, 0.06f),
+                (0.62f, 0.78f),
+                (0.82f, 0.06f),
+                (1.02f, 0.58f),
+                (d,     0.00f));
+
+            AddLivingWingbeat(clip, d, upperCenter: 4f, upperAmp: 14f, foreAmp: 10f, tipAmp: 12f, cycles: 2f);
+            AddOrganicTailWave(clip, d, baseAmp: 12f, baseCenter: 6f, cycles: 3f);
             SetPlantedLegs(clip, d);
             EditorUtility.SetDirty(clip);
             return clip;
@@ -1451,74 +1596,87 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
 
         static AnimationClip BuildBabyRestClip(string path)
         {
-            const float d = 2.60f;
+            const float d = 2.90f;
             AnimationClip clip = CreateClipAsset(path, true);
-            SetPosXY(clip, P_Root, d, u => new Vector2(0f, -0.095f + Mathf.Sin(u * Mathf.PI * 2f) * 0.009f), 12);
-            SetSineRotZ(clip, P_Pelvis, d, -5f, 1.2f);
-            SetSineRotZ(clip, P_Chest, d, 8f, 2.2f, -0.3f);
-            SetSineRotZ(clip, P_NeckBase, d, 12f, 1.8f, -0.6f);
-            SetSineRotZ(clip, P_NeckUpper, d, 8f, 1.4f, -0.9f);
-            SetSineRotZ(clip, P_Head, d, -6f, 1.8f, -1.1f);
-            SetScaleUniform(clip, P_Jaw, (0f, 0f), (d, 0f));
+            // Adorable curled baby belly loaf matching approved design sheet "Nghỉ"!
+            SetPosXY(clip, P_Root, d, u => new Vector2(0f, -0.115f), 8);
+            SetScaleXY(clip, P_Chest, d, u =>
+            {
+                float b = BreathWave(u);
+                return new Vector2(1f + b * 0.028f, 0.95f + b * 0.050f);
+            }, 16);
+            SetSampledRotZ(clip, P_Pelvis, d, u => -8f + BreathWave(u) * 1.4f, 16);
+            SetSampledRotZ(clip, P_Chest, d, u => 10f + BreathWave(u) * 2.2f, 16);
+            SetSampledRotZ(clip, P_NeckBase, d, u => 9f + BreathWave(u) * 1.4f, 16);
+            SetSampledRotZ(clip, P_NeckUpper, d, u => 6f + BreathWave(u) * 1.0f, 16);
+            SetSampledRotZ(clip, P_Head, d, u => -8f - BreathWave(u) * 1.4f, 16);
+            SetRotZ(clip, P_Jaw, (0f, 0f), (d, 0f));
+            SetScaleUniform(clip, P_MouthBack, (0f, 0f), (d, 0f));
 
-            SetSineRotZ(clip, P_WingUN, d, -18f, 2.0f);
-            SetSineRotZ(clip, P_WingFN, d, -12f, 1.5f, -0.6f);
-            SetSineRotZ(clip, P_WingTN, d, -8f, 1.5f, -1.2f);
-            SetSineRotZ(clip, P_WingUF, d, -15f, 1.8f, 0.2f);
-            SetSineRotZ(clip, P_WingFF, d, -10f, 1.4f, -0.4f);
-            SetSineRotZ(clip, P_WingTF, d, -6f, 1.4f, -1.0f);
+            SetSampledRotZ(clip, P_WingUN, d, u => -22f + BreathWave(u - 0.1f) * 2.0f, 16);
+            SetSampledRotZ(clip, P_WingFN, d, u => -14f + BreathWave(u - 0.2f) * 1.4f, 16);
+            SetSampledRotZ(clip, P_WingTN, d, u => -10f + BreathWave(u - 0.3f) * 1.2f, 16);
+            SetSampledRotZ(clip, P_WingUF, d, u => -18f + BreathWave(u - 0.08f) * 1.8f, 16);
+            SetSampledRotZ(clip, P_WingFF, d, u => -12f + BreathWave(u - 0.18f) * 1.2f, 16);
+            SetSampledRotZ(clip, P_WingTF, d, u => -8f + BreathWave(u - 0.28f) * 1.0f, 16);
 
-            AddTailWave(clip, d, baseAmp: 3.0f, baseCenter: -10f);
+            AddOrganicTailWave(clip, d, baseAmp: 2.5f, baseCenter: -12f);
 
-            SetRotZ(clip, P_ForeUN, (0f, -24f), (d, -24f));
-            SetRotZ(clip, P_ForeLN, (0f, 30f), (d, 30f));
-            SetRotZ(clip, P_ForeFtN, (0f, -6f), (d, -6f));
-            SetRotZ(clip, P_ForeUF, (0f, -22f), (d, -22f));
-            SetRotZ(clip, P_ForeLF, (0f, 28f), (d, 28f));
-            SetRotZ(clip, P_ForeFtF, (0f, -6f), (d, -6f));
-            SetRotZ(clip, P_HindUN, (0f, -24f), (d, -24f));
-            SetRotZ(clip, P_HindLN, (0f, 30f), (d, 30f));
-            SetRotZ(clip, P_HindFtN, (0f, -6f), (d, -6f));
-            SetRotZ(clip, P_HindUF, (0f, -22f), (d, -22f));
-            SetRotZ(clip, P_HindLF, (0f, 28f), (d, 28f));
-            SetRotZ(clip, P_HindFtF, (0f, -6f), (d, -6f));
+            SetRotZ(clip, P_ForeUN,  (0f, -50f), (d, -50f));
+            SetRotZ(clip, P_ForeLN,  (0f,  16f), (d,  16f));
+            SetRotZ(clip, P_ForeFtN, (0f,  34f), (d,  34f));
+            SetRotZ(clip, P_ForeUF,  (0f, -44f), (d, -44f));
+            SetRotZ(clip, P_ForeLF,  (0f,  14f), (d,  14f));
+            SetRotZ(clip, P_ForeFtF, (0f,  30f), (d,  30f));
+            SetRotZ(clip, P_HindUN,  (0f, -42f), (d, -42f));
+            SetRotZ(clip, P_HindLN,  (0f,  50f), (d,  50f));
+            SetRotZ(clip, P_HindFtN, (0f,  -8f), (d,  -8f));
+            SetRotZ(clip, P_HindUF,  (0f, -38f), (d, -38f));
+            SetRotZ(clip, P_HindLF,  (0f,  46f), (d,  46f));
+            SetRotZ(clip, P_HindFtF, (0f,  -8f), (d,  -8f));
             EditorUtility.SetDirty(clip);
             return clip;
         }
 
         static AnimationClip BuildBabySleepClip(string path)
         {
-            const float d = 3.40f;
+            const float d = 3.80f;
             AnimationClip clip = CreateClipAsset(path, true);
-            SetPosXY(clip, P_Root, d, u => new Vector2(0f, -0.120f + Mathf.Sin(u * Mathf.PI * 2f) * 0.011f), 12);
-            SetSineRotZ(clip, P_Pelvis, d, -7f, 1.6f);
-            SetSineRotZ(clip, P_Chest, d, 11f, 3.0f, -0.3f);
-            SetSineRotZ(clip, P_NeckBase, d, 16f, 2.2f, -0.7f);
-            SetSineRotZ(clip, P_NeckUpper, d, 12f, 1.8f, -1.0f);
-            SetSineRotZ(clip, P_Head, d, -10f, 2.2f, -1.3f);
-            SetScaleUniform(clip, P_Jaw, (0f, 0f), (d, 0f));
+            SetPosXY(clip, P_Root, d, u => new Vector2(0f, -0.140f), 8);
+            SetScaleXY(clip, P_Chest, d, u =>
+            {
+                float b = BreathWave(u);
+                return new Vector2(1f + b * 0.034f, 0.93f + b * 0.060f);
+            }, 16);
+            SetSampledRotZ(clip, P_Pelvis, d, u => -10f + BreathWave(u) * 1.6f, 16);
+            SetSampledRotZ(clip, P_Chest, d, u => 12f + BreathWave(u) * 2.8f, 16);
+            SetSampledRotZ(clip, P_NeckBase, d, u => 14f + BreathWave(u) * 1.6f, 16);
+            SetSampledRotZ(clip, P_NeckUpper, d, u => 10f + BreathWave(u) * 1.2f, 16);
+            SetSampledRotZ(clip, P_Head, d, u => -12f - BreathWave(u) * 1.6f, 16);
+            SetRotZ(clip, P_Jaw, (0f, 0f), (d, 0f));
+            SetScaleUniform(clip, P_MouthBack, (0f, 0f), (d, 0f));
 
-            SetSineRotZ(clip, P_WingUN, d, -24f, 1.6f);
-            SetSineRotZ(clip, P_WingFN, d, -16f, 1.2f, -0.6f);
-            SetSineRotZ(clip, P_WingTN, d, -12f, 1.2f, -1.2f);
-            SetSineRotZ(clip, P_WingUF, d, -20f, 1.4f, 0.2f);
-            SetSineRotZ(clip, P_WingFF, d, -14f, 1.1f, -0.4f);
-            SetSineRotZ(clip, P_WingTF, d, -10f, 1.1f, -1.0f);
+            SetSampledRotZ(clip, P_WingUN, d, u => -28f + BreathWave(u - 0.1f) * 1.8f, 16);
+            SetSampledRotZ(clip, P_WingFN, d, u => -18f + BreathWave(u - 0.2f) * 1.2f, 16);
+            SetSampledRotZ(clip, P_WingTN, d, u => -14f + BreathWave(u - 0.3f) * 1.0f, 16);
+            SetSampledRotZ(clip, P_WingUF, d, u => -24f + BreathWave(u - 0.08f) * 1.6f, 16);
+            SetSampledRotZ(clip, P_WingFF, d, u => -16f + BreathWave(u - 0.18f) * 1.1f, 16);
+            SetSampledRotZ(clip, P_WingTF, d, u => -12f + BreathWave(u - 0.28f) * 1.0f, 16);
 
-            AddTailWave(clip, d, baseAmp: 2.0f, baseCenter: -14f);
+            AddOrganicTailWave(clip, d, baseAmp: 1.6f, baseCenter: -16f);
 
-            SetRotZ(clip, P_ForeUN, (0f, -30f), (d, -30f));
-            SetRotZ(clip, P_ForeLN, (0f, 36f), (d, 36f));
-            SetRotZ(clip, P_ForeFtN, (0f, -6f), (d, -6f));
-            SetRotZ(clip, P_ForeUF, (0f, -26f), (d, -26f));
-            SetRotZ(clip, P_ForeLF, (0f, 32f), (d, 32f));
-            SetRotZ(clip, P_ForeFtF, (0f, -6f), (d, -6f));
-            SetRotZ(clip, P_HindUN, (0f, -30f), (d, -30f));
-            SetRotZ(clip, P_HindLN, (0f, 36f), (d, 36f));
-            SetRotZ(clip, P_HindFtN, (0f, -6f), (d, -6f));
-            SetRotZ(clip, P_HindUF, (0f, -26f), (d, -26f));
-            SetRotZ(clip, P_HindLF, (0f, 32f), (d, 32f));
-            SetRotZ(clip, P_HindFtF, (0f, -6f), (d, -6f));
+            SetRotZ(clip, P_ForeUN,  (0f, -56f), (d, -56f));
+            SetRotZ(clip, P_ForeLN,  (0f,  18f), (d,  18f));
+            SetRotZ(clip, P_ForeFtN, (0f,  38f), (d,  38f));
+            SetRotZ(clip, P_ForeUF,  (0f, -50f), (d, -50f));
+            SetRotZ(clip, P_ForeLF,  (0f,  16f), (d,  16f));
+            SetRotZ(clip, P_ForeFtF, (0f,  34f), (d,  34f));
+            SetRotZ(clip, P_HindUN,  (0f, -46f), (d, -46f));
+            SetRotZ(clip, P_HindLN,  (0f,  54f), (d,  54f));
+            SetRotZ(clip, P_HindFtN, (0f,  -8f), (d,  -8f));
+            SetRotZ(clip, P_HindUF,  (0f, -42f), (d, -42f));
+            SetRotZ(clip, P_HindLF,  (0f,  50f), (d,  50f));
+            SetRotZ(clip, P_HindFtF, (0f,  -8f), (d,  -8f));
             EditorUtility.SetDirty(clip);
             return clip;
         }
@@ -1541,9 +1699,6 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
             tr.AddCondition(AnimatorConditionMode.Equals, stateValue, FireDragonSpeciesContract.ParamState);
         }
 
-        // =========================================================================
-        // PREVIEW & QA SCENE
-        // =========================================================================
         static void BuildPreviewScene(Material fireballMat, Mesh quadMesh)
         {
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);

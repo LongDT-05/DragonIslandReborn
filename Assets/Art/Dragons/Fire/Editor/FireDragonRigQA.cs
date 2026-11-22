@@ -266,7 +266,7 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
                 anim.Update(0.20f);
                 presenter.TryDispatchCue(new DragonPresentationCue(presenter.DragonId, "qa-live-atk", DragonCueKind.AttackStart, 1, Vector2.left));
                 Transform jawTf = inst.transform.Find("RigRoot/Root/Pelvis/Chest/NeckBase/NeckUpper/Head/Jaw");
-                Transform mouthTf = inst.transform.Find("RigRoot/Root/Pelvis/Chest/NeckBase/NeckUpper/Head/MouthOpen");
+                Transform mouthTf = inst.transform.Find("RigRoot/Root/Pelvis/Chest/NeckBase/NeckUpper/Head/MouthBack");
                 float peakJawZ = 0f, peakMouthScale = 0f;
                 bool stayedInCombatAttack = false;
                 for (int step = 0; step < 12; step++)
@@ -280,8 +280,8 @@ namespace DragonIslandReborn.Art.FireDragon.Editor
                     if (mouthTf.localScale.x > peakMouthScale) peakMouthScale = mouthTf.localScale.x;
                 }
                 Assert(stayedInCombatAttack, "Live Animator never entered/stayed in CombatAttack!");
-                Assert(peakJawZ > 28f && peakMouthScale > 0.95f,
-                    $"Live Animator failed to open mouth wide at attack peak: peakJawZ={peakJawZ:F1}°, peakMouthScale={peakMouthScale:F2}");
+                Assert(peakJawZ > 30f && peakMouthScale > 0.90f,
+                    $"Live Animator failed to open true jaw at attack peak: peakJawZ={peakJawZ:F1}°, peakMouthBack={peakMouthScale:F2}");
             }
             finally
             {
