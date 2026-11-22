@@ -32,3 +32,7 @@ Gemini chạy Unity 6000.3.28f1 trên Windows với SHA `7605952`. Batch đạt 
 - **Tự động ngoài Unity** — .NET 8 chạy FOOD-001 4/4 và DRAGON-001 4/4. Kiểm tra save v1, lựa chọn, cấp player và các mốc ảnh, điều kiện đói, cả ba bình, xác nhận kẹo, EXP còn thiếu, giảm thời gian, khóa lồng, restart và trần 30 sao.
 - **Tĩnh** — Compile runtime netstandard2.1 với API tham chiếu Unity. Không đổi Game Design Bible nguồn.
 - **Unity** — Chờ log từ Unity 6000.3.28f1. Lệnh `Unity -batchmode -projectPath <project> -executeMethod DragonIslandReborn.FoodBoatValidation.RunBatch -logFile <log>` cần marker `FOOD-001 PASS 4/4` và exit 0. Cũng có menu **Dragon Island → Baseline → Run food boat checks**.
+
+## GDB-003 · Bảng đề xuất cân bằng
+
+- Dùng Python kiểm tra đường EXP Baby tăng qua 30 mốc, các neo 10/15/20/24, báo giá 23★ là 477 Bòn Bon hoặc 1 Kobe và thời gian 4.600 giây. Đối chiếu ví dụ sau khi nuôi 100.000 EXP là 3.638 giây. Kiểm tra đường EXP Tầng Sinh Mệnh đến cấp 70 và mốc 30.800. Đây là kiểm tra phép tính tài liệu.

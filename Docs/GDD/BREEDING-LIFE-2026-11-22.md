@@ -1,0 +1,78 @@
+# Lai Rồng, Ấp Rồng và Tầng Sinh Mệnh · 22-11-2026
+
+Nguồn quyết định là chỉ dẫn của chủ dự án ngày 22-11-2026. Mục **APPROVED** cập nhật luật hiện hành của Game Design Bible. Bản v1.0 ngày 17-11 lưu làm tài liệu lịch sử. Mục **PROPOSED** dành cho thẩm định cân bằng.
+
+## Quyết định của chủ dự án · APPROVED
+
+- Hai Adult tạo Baby trực tiếp. Trứng Đảo 1 có **12 cấp**. Các mốc đã nêu cho trần Baby là **10★ ở cấp 1**, **28★ ở cấp 12**. Baby chúc phúc một lần +1★. Trưởng thành +1★, trần 30★.
+- Rồng **Phổ biến** là bộ cơ bản đơn hệ, gồm Lửa, Sấm, Băng, Đất và Cây. Rồng **Hiếm**, **Cực hiếm**, **Nguyên liệu** và **Event** mang hai hệ. Hiếm chủ yếu có giá trị ở hai hệ. Cực hiếm có thêm công dụng. Rồng Nguyên liệu có hai đầu và phần lớn dùng để hóa bụi, luật hóa bụi sẽ được bổ sung sau.
+- Baby có thể nhận hệ bố, hệ mẹ hoặc kết hợp hai hệ. Rồng Event đến từ event. Rồng Event dùng làm bố mẹ có thể cho con Hiếm, Cực hiếm hoặc Nguyên liệu. Loài Event đó không xuất hiện lại như kết quả lai. Danh mục loài, cặp hệ hợp lệ, công dụng và xác suất của từng nhóm chờ dữ liệu chủ dự án.
+- Phí lai được biết và trả trước. Hổ Phách dùng cho nhóm đến 15★, Thạch Anh cho 16–24★, **Hồng Ngọc** cho 25–28★. Hồng Ngọc đến từ event hoặc công trình cấp cao. Phí chúc phúc bằng Huyền Tinh dựa trên Baby thực tế sau lượt lai.
+- Bòn Bon cho 1.000 EXP, Kobe cho 500.000 EXP. Cho ăn kẹo ngoài đảo cần xác nhận và có 15 giây tiêu hóa. Hai phương án ấp báo riêng số lượng và thời gian, chỉ dùng phương án đã chọn.
+- Tầng Sinh Mệnh nhận EXP theo thứ tự **Phổ biến +20**, **Hiếm +100**, **Cực hiếm +500**, **Event +2.000**. Đột phá cộng dồn theo từng thuộc tính của các mốc trong ảnh. Đột phá II và III lần lượt mở lồng thứ 2 và thứ 3.
+
+### Đột phá cộng dồn
+
+| Mốc | Cộng mới | Tổng giảm thời gian | Tổng giảm Bòn Bon |
+| --- | --- | ---: | ---: |
+| I | Thời gian 3 điểm % | 3% | 0% |
+| II | Bòn Bon 3 điểm % | 3% | 3% |
+| III | Thời gian 7 điểm % | 10% | 3% |
+| IV | Bòn Bon 7 điểm % | 10% | 10% |
+| V | Thời gian 11 điểm % | 21% | 10% |
+| VI | Bòn Bon 11 điểm % | 21% | 21% |
+| VII | Thời gian 15 điểm % | 36% | 21% |
+| VIII | Bòn Bon 15 điểm % | 36% | 36% |
+
+Ảnh ghi rõ Bòn Bon tại các mốc giảm nguyên liệu. Ví dụ cấp 70 giảm thời gian cơ bản 10,5% thì sau Đột phá III tổng giảm thời gian là **20,5%**. Mốc nguyên liệu từng đột phá, công thức giảm cơ bản qua các cấp và trần giảm vẫn cần dữ liệu.
+
+## Sao Baby và phí lai · PROPOSED
+
+1. Cho phép khoảng **trung tâm ±2★**. Trung tâm là trung bình sao bố mẹ làm tròn xuống, giới hạn bởi trần cấp trứng. Phân bố trước khi áp biên là **10% / 20% / 40% / 20% / 10%**. Cắt kết quả dưới 1★ hoặc trên trần về điểm biên, cộng xác suất trùng. Ví dụ **10★ × 20★** khi trần đủ cao ra **13–17★**, thường nhất 15★. **1★ × 1★** có thể cho 1★ với xác suất 70%.
+2. Đề xuất trần 12 cấp theo thứ tự **10 / 12 / 14 / 16 / 18 / 20 / 22 / 24 / 25 / 26 / 27 / 28★**. Mở rộng khoảng sao cấp đầu hoặc thu hẹp ở cấp cao có thể cân bằng sau khi thử phân bố.
+3. Báo giá trước theo **sao cao nhất có thể ra ở lượt đó**. Nếu khoảng là 13–17★, cả lượt dùng Thạch Anh và hiển thị rõ trước khi trừ. Như vậy nhóm tài nguyên không phụ thuộc kết quả ngẫu nhiên. Nếu muốn cho người chơi chủ động dùng Hổ Phách, có thể duyệt thêm tùy chọn giới hạn lượt lai ở 15★.
+4. Giá thử để đánh giá thu nhập mỏ. Với trần kết quả lượt lai là S, dùng **10 + 2 × (S−1) Hổ Phách** cho 1–15★, **10 + 3 × (S−16) Thạch Anh** cho 16–24★, **S−24 Hồng Ngọc** cho 25–28★. Ví dụ 15★ giá 38 Hổ Phách, 17★ giá 13 Thạch Anh, 28★ giá 4 Hồng Ngọc. Chờ đối chiếu sản lượng và giá bán trước khi chốt.
+
+## EXP trưởng thành và giá ấp · PROPOSED
+
+Các mốc chủ dự án nhớ là **10★ 2.733**, **15★ 20.754**, **20★ 157.764**, **24★ 1.500.000**. Báo giá 23★ là **477 Bòn Bon hoặc 1 Kobe** phù hợp với EXP còn thiếu từ **476.001 đến 477.000** nếu chưa giảm kẹo. Tạm dùng **477.000** làm mốc 23★ với giả định Baby bắt đầu từ 0 EXP. Nếu các mốc cùng đo theo cách đó, 23→24 tăng khoảng **3,14 lần**.
+
+- Lấy các mốc trên làm điểm neo. Nội suy theo tỷ lệ giữa các điểm neo và làm tròn đến EXP nguyên. Tạm lấy 1★ = 25 EXP, 3★ = 150 EXP để tạo đường tăng đầu game. Trên 24★ tạm tăng 40% mỗi sao.
+- Trừ EXP đã nuôi ngoài đảo trước khi báo giá. Với Baby trên 3★ còn thiếu R EXP, số kẹo là `ceil(R / EXP mỗi viên)`. Hai lựa chọn có cùng thời gian gốc theo EXP còn thiếu `11 + ceil(4.589 × R / 477.000)` giây, rồi áp giảm từ Tầng Sinh Mệnh. Đề xuất Baby **1–3★ miễn kẹo, 11 giây**. Mở rộng miễn kẹo xuống 1–2★ là đề xuất, vì nguồn chỉ nêu 3★.
+- Ví dụ 23★ từ 0 EXP mất **1 giờ 16 phút 40 giây** và có giá **477 Bòn Bon hoặc 1 Kobe**. Nếu đã nuôi được **100.000 EXP**, còn **377.000 EXP**, giá **377 Bòn Bon hoặc 1 Kobe**, thời gian **1 giờ 00 phút 38 giây**, trước giảm.
+
+| Sao | EXP | Sao | EXP | Sao | EXP |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1★ | 25 | 11★ | 4.100 | 21★ | 228.128 |
+| 2★ | 61 | 12★ | 6.149 | 22★ | 329.874 |
+| 3★ | 150 | 13★ | 9.224 | 23★ | 477.000 |
+| 4★ | 227 | 14★ | 13.836 | 24★ | 1.500.000 |
+| 5★ | 344 | 15★ | 20.754 | 25★ | 2.100.000 |
+| 6★ | 520 | 16★ | 31.137 | 26★ | 2.940.000 |
+| 7★ | 788 | 17★ | 46.716 | 27★ | 4.116.000 |
+| 8★ | 1.193 | 18★ | 70.088 | 28★ | 5.762.400 |
+| 9★ | 1.805 | 19★ | 105.154 | 29★ | 8.067.360 |
+| 10★ | 2.733 | 20★ | 157.764 | 30★ | 11.294.304 |
+
+## Tầng Sinh Mệnh · Bảng EXP đề xuất
+
+Đọc **30.800** trong ảnh là EXP cần từ cấp hiện tại **70 → 71**. Đề xuất:
+
+`EXP lên cấp từ L = 20 × ceil(11 × L² / 35)`
+
+Làm tròn theo bội số 20 để khớp đơn vị nhỏ nhất của Thuốc Tiên. Đây là chi phí cho **một cấp kế tiếp**, không phải tổng EXP tích lũy từ cấp 1. Nếu ảnh ghi ngưỡng để đạt cấp 70, dịch chỉ số cấp của bảng sau khi xác nhận.
+
+| Cấp | EXP | Cấp | EXP | Cấp | EXP | Cấp | EXP | Cấp | EXP | Cấp | EXP |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 20 | 13 | 1.080 | 25 | 3.940 | 37 | 8.620 | 49 | 15.100 | 61 | 23.400 |
+| 2 | 40 | 14 | 1.240 | 26 | 4.260 | 38 | 9.080 | 50 | 15.720 | 62 | 24.180 |
+| 3 | 60 | 15 | 1.420 | 27 | 4.600 | 39 | 9.580 | 51 | 16.360 | 63 | 24.960 |
+| 4 | 120 | 16 | 1.620 | 28 | 4.940 | 40 | 10.060 | 52 | 17.000 | 64 | 25.760 |
+| 5 | 160 | 17 | 1.820 | 29 | 5.300 | 41 | 10.580 | 53 | 17.660 | 65 | 26.560 |
+| 6 | 240 | 18 | 2.040 | 30 | 5.660 | 42 | 11.100 | 54 | 18.340 | 66 | 27.400 |
+| 7 | 320 | 19 | 2.280 | 31 | 6.060 | 43 | 11.640 | 55 | 19.020 | 67 | 28.220 |
+| 8 | 420 | 20 | 2.520 | 32 | 6.440 | 44 | 12.180 | 56 | 19.720 | 68 | 29.080 |
+| 9 | 520 | 21 | 2.780 | 33 | 6.860 | 45 | 12.740 | 57 | 20.440 | 69 | 29.940 |
+| 10 | 640 | 22 | 3.060 | 34 | 7.280 | 46 | 13.320 | 58 | 21.160 | 70 | 30.800 |
+| 11 | 780 | 23 | 3.340 | 35 | 7.700 | 47 | 13.900 | 59 | 21.900 | — | — |
+| 12 | 920 | 24 | 3.640 | 36 | 8.160 | 48 | 14.500 | 60 | 22.640 | — | — |

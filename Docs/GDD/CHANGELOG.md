@@ -23,3 +23,7 @@
 
 - Thêm gameplay lựa chọn Thuyền Thức Ăn, nâng Hoa Quả và Thịt theo cấp player, xác nhận kẹo, tiêu hóa, bình giảm giờ và hai báo giá ấp cùng kho kẹo.
 - Roster save v2 lưu EXP, mốc tiêu hóa và ấp qua phiên. Ghi rõ mốc ảnh, thông số tạm tính và các điểm cần tích hợp. [FOOD-001](FOOD-001.md)
+
+## 22-11-2026 · Cập nhật luật Lai Rồng và Tầng Sinh Mệnh
+
+- Chốt 12 cấp trứng, Baby đơn/song hệ, phí lai thu trước, Hồng Ngọc cho 25–28★, EXP của bốn loại Thuốc Tiên và Đột phá cộng dồn. [Luật hiện hành và các bảng đề xuất](BREEDING-LIFE-2026-11-22.md)
