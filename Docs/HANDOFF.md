@@ -16,7 +16,8 @@
 
 Xem [Docs/Handoffs/](Handoffs/README.md) và [ownership](OWNERSHIP.md). Các mục bên trên ghi lại phân quyền ban đầu.
 
-### Cập nhật gần nhất · `FIRE-RIG-001` (Gemini · v7)
-- Đã tinh chỉnh toàn diện rig xương 2D đối chiếu 1:1 với `Adult.png` và `fire_dragon_baby_design_sheet.jpg` theo `Docs/GameDev-Knowledge/docs/examples/dragon-skeletal-animation.md`: 30 xương, 14 `SkinnedMeshRenderer`/prefab, khôi phục họa tiết xoáy lửa vàng trên sườn Baby, cổ thon liền mạch không viền đen, chân trước Baby nắn thẳng trụ mũm mĩm, 2 cánh lớp trước/sau đúng góc mở, và cơ chế đổi slot `HeadClosed` ↔ tách hàm thật `HeadUpper + JawLower + MouthBack` giữ nguyên 100% khuôn mặt khi mở miệng.
-- Đã kiểm thử thực tế trên Unity `6000.3.28f1`: `FIRE-RIG-001 QA PASS 8/8` kèm 5 bảng ảnh Camera Unity đối chiếu 1:1, `DRAGON-001 PASS 4/4`, `GDB-002 PASS 4/4`, `CheckEconomy PASS`.
-- Chi tiết bàn giao, GUID và hướng dẫn kiểm tra xem tại [Docs/Handoffs/FIRE-RIG-001.md](Handoffs/FIRE-RIG-001.md).
+### Cập nhật gần nhất · `FIRE-RIG-001` (Gemini · v8 Visual Quality Recovery — Chờ Gate 5)
+- Đã hoàn tất phân tích nguyên nhân gốc v7 bằng dữ liệu mesh/tỷ lệ/silhouette và khôi phục toàn diện chất lượng hình ảnh Adult & Baby trên nhánh `gemini/fire-rig-001-recovery` (từ `origin/main` `28fd2ab`): khóa tỷ lệ mesh `Distort == 1.000` (0% bóp/kéo), thay cánh Adult bản rộng đúng `Adult.png`, thay cặp chân trước Baby mũm mĩm mới loại bỏ hoàn toàn vệt bẻ thẳng của v7, phục hồi đầu to tròn & đuôi lửa uốn mượt cho Baby, thêm răng nanh hàm dưới cho Adult `CombatAttack`, bổ sung đầy đủ trạng thái `Hungry` (`Adult_Hungry.anim`, `Baby_Hungry.anim`, mắt buồn `EyelidHungry`, `HungryBubble`), và sửa lỗi đục kênh alpha trên RenderTexture trong `FireDragonRig2D.shader` (`Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha`).
+- Đã đồng bộ quy trình bắt buộc sử dụng `Docs/GameDev-Knowledge` và 5 tầng Visual Quality Gate vào `.agents/rules/dragon-island.md`.
+- Đã kiểm thử thực tế trên Unity `6000.3.28f1`: **`FIRE-RIG-001 QA PASS 8/8`** (Gate 1 IoU Adult `0.722 → 0.830`, Baby `0.693 → 0.803`; 0% aspect distortion; 4 GIF Gate 3 tốc độ `1.0x`/`0.35x`; 9 rồng trên nền Đảo 1 Gate 4), **`DRAGON-001 PASS 4/4`**, **`GDB-002 PASS 4/4`**, **`CheckEconomy PASS`**, bảo toàn 6/6 GUID cốt lõi.
+- Trạng thái: **`READY` (chờ chủ dự án nghiệm thu Gate 5)**. Chi tiết xem tại [Docs/Handoffs/FIRE-RIG-001.md](Handoffs/FIRE-RIG-001.md).

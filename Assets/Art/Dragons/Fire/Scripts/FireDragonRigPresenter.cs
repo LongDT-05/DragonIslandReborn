@@ -49,6 +49,8 @@ namespace DragonIslandReborn.Art.FireDragon
         [SerializeField] Renderer mouthBackRenderer;
         [SerializeField] Renderer eyelidHalfRenderer;
         [SerializeField] Renderer eyelidClosedRenderer;
+        [SerializeField] Renderer eyelidHungryRenderer;
+        [SerializeField] Renderer hungryBubbleRenderer;
         [SerializeField] Renderer mouthGlowRenderer;
         [SerializeField] Renderer shadowRenderer;
         [SerializeField] Renderer[] bodyRenderers;
@@ -103,7 +105,8 @@ namespace DragonIslandReborn.Art.FireDragon
         {
             EnsureInit();
             ApplyFacingScale();
-            SetEyelidState(false, false);
+            SetEyelidState(false, false, false);
+            UpdateHungryBubble(false, 0f);
             SyncHeadJawSlot();
             SetMouthGlow(0f);
             ResetSmokePuffs();
@@ -166,6 +169,8 @@ namespace DragonIslandReborn.Art.FireDragon
             Renderer configuredMouthBack,
             Renderer configuredEyelidHalf,
             Renderer configuredEyelidClosed,
+            Renderer configuredEyelidHungry,
+            Renderer configuredHungryBubble,
             Renderer configuredMouthGlow,
             Renderer configuredShadow,
             Renderer[] configuredBodyRenderers,
@@ -187,6 +192,8 @@ namespace DragonIslandReborn.Art.FireDragon
             mouthBackRenderer = configuredMouthBack;
             eyelidHalfRenderer = configuredEyelidHalf;
             eyelidClosedRenderer = configuredEyelidClosed;
+            eyelidHungryRenderer = configuredEyelidHungry;
+            hungryBubbleRenderer = configuredHungryBubble;
             mouthGlowRenderer = configuredMouthGlow;
             shadowRenderer = configuredShadow;
             bodyRenderers = configuredBodyRenderers;
@@ -477,7 +484,9 @@ namespace DragonIslandReborn.Art.FireDragon
                 sanitized != DragonVisualState.Fly && sanitized != DragonVisualState.CombatFly && sanitized != DragonVisualState.CombatAttack);
 
             bool sleepOrRest = forceEyesClosed || sanitized == DragonVisualState.Rest || sanitized == DragonVisualState.Sleep;
-            SetEyelidState(false, sleepOrRest);
+            bool hungry = !sleepOrRest && sanitized == DragonVisualState.Hungry;
+            SetEyelidState(false, sleepOrRest, hungry);
+            UpdateHungryBubble(hungry, 0.35f);
             float glow = isAttackVisualActive ? EvaluateAttackGlow(attackVisualElapsed) : 0f;
             SetMouthGlow(glow);
             ApplyTintAndGlow(isDeathDissolving ? 0.55f : 1f, glow * 0.25f);
@@ -495,6 +504,7 @@ namespace DragonIslandReborn.Art.FireDragon
             if (dt <= 0f) return;
 
             UpdateBlink(dt);
+            UpdateHungryBubble(currentState == DragonVisualState.Hungry || expression == DragonExpression.Hungry, Time.time);
             UpdateAttackVisual(dt);
             UpdateDeathVisual(dt);
         }
@@ -551,6 +561,28 @@ namespace DragonIslandReborn.Art.FireDragon
                 return;
             }
 
+            bool hungry = currentState == DragonVisualState.Hungry || expression == DragonExpression.Hungry;
+            if (hungry)
+            {
+                if (blinkTimer >= 0f)
+                {
+                    blinkTimer += dt;
+                    float tHalf1 = BlinkHalfSeconds;
+                    float tClosed = tHalf1 + BlinkClosedSeconds;
+                    float tTotal = tClosed + BlinkHalfSeconds;
+                    if (blinkTimer < tHalf1) SetEyelidState(true, false, false);
+                    else if (blinkTimer < tClosed) SetEyelidState(false, true, false);
+                    else if (blinkTimer < tTotal) SetEyelidState(true, false, false);
+                    else { blinkTimer = -1f; SetEyelidState(false, false, true); ScheduleNextBlink(); }
+                    return;
+                }
+                SetEyelidState(false, false, true);
+                if (!autoBlink) return;
+                nextBlinkCountdown -= dt;
+                if (nextBlinkCountdown <= 0f) blinkTimer = 0f;
+                return;
+            }
+
             if (blinkTimer >= 0f)
             {
                 blinkTimer += dt;
@@ -559,21 +591,21 @@ namespace DragonIslandReborn.Art.FireDragon
                 float tTotal = tClosed + BlinkHalfSeconds;
 
                 if (blinkTimer < tHalf1)
-                    SetEyelidState(true, false);
+                    SetEyelidState(true, false, false);
                 else if (blinkTimer < tClosed)
-                    SetEyelidState(false, true);
+                    SetEyelidState(false, true, false);
                 else if (blinkTimer < tTotal)
-                    SetEyelidState(true, false);
+                    SetEyelidState(true, false, false);
                 else
                 {
                     blinkTimer = -1f;
-                    SetEyelidState(false, false);
+                    SetEyelidState(false, false, false);
                     ScheduleNextBlink();
                 }
                 return;
             }
 
-            SetEyelidState(false, false);
+            SetEyelidState(false, false, false);
             if (!autoBlink) return;
 
             nextBlinkCountdown -= dt;
@@ -682,12 +714,28 @@ namespace DragonIslandReborn.Art.FireDragon
             animator.SetBool(GroundedHash, grounded);
         }
 
-        void SetEyelidState(bool halfVisible, bool closedVisible)
+        void SetEyelidState(bool halfVisible, bool closedVisible, bool hungryVisible = false)
         {
             if (eyelidHalfRenderer != null)
                 eyelidHalfRenderer.enabled = halfVisible;
             if (eyelidClosedRenderer != null)
                 eyelidClosedRenderer.enabled = closedVisible;
+            if (eyelidHungryRenderer != null)
+                eyelidHungryRenderer.enabled = hungryVisible && !halfVisible && !closedVisible;
+        }
+
+        void UpdateHungryBubble(bool visible, float t)
+        {
+            if (hungryBubbleRenderer == null) return;
+            bool show = visible && !isDeathDissolving && !isAttackVisualActive;
+            hungryBubbleRenderer.enabled = show;
+            if (!show) return;
+            float bob = Mathf.Sin(t * 2.4f) * 0.032f;
+            float pulse = 1f + Mathf.Sin(t * 4.8f) * 0.045f;
+            hungryBubbleRenderer.transform.localPosition = new Vector3(0.02f, 0.12f + bob, -0.04f);
+            // Keep bubble unflipped horizontally so the meat/thought icon reads naturally both Left & Right
+            float flipX = (rigRoot != null && rigRoot.localScale.x < 0f) ? -1f : 1f;
+            hungryBubbleRenderer.transform.localScale = new Vector3(0.28f * pulse * flipX, 0.28f * pulse, 1f);
         }
 
         void SetMouthGlow(float intensity)
@@ -791,7 +839,8 @@ namespace DragonIslandReborn.Art.FireDragon
             currentHeadAimOffsetDeg = 0f;
             isDeathDissolving = false;
             deathElapsed = 0f;
-            SetEyelidState(false, false);
+            SetEyelidState(false, false, false);
+            UpdateHungryBubble(false, 0f);
             SetMouthGlow(0f);
             ResetSmokePuffs();
         }
